@@ -1231,12 +1231,282 @@
     .thermal-sheet .th-grand { font-size: 14px; font-weight: 800; }
 
     /* =====================================================================
+       CUSTOM THEMED SELECT DROPDOWNS (Replaces boring native OS popups)
+    ===================================================================== */
+    select.cs-native-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+      pointer-events: none !important;
+    }
+    .cs-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+    .cs-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 32px 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      cursor: pointer;
+    }
+    .cs-wrap.cs-sm .cs-trigger {
+      min-height: 32px;
+      padding: 5px 28px 5px 9px;
+      font-size: 12.5px;
+    }
+    .cs-trigger:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #fcfdfc;
+    }
+    .cs-trigger:focus-visible,
+    .cs-wrap.open .cs-trigger {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 77, 0.14);
+    }
+    .cs-trigger:disabled {
+      opacity: 0.55;
+      background: var(--bg);
+      cursor: not-allowed;
+    }
+    .cs-trigger-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cs-chevron {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      transition: transform 160ms ease, color 160ms ease;
+      pointer-events: none;
+    }
+    .cs-wrap.open .cs-chevron {
+      transform: translateY(-50%) rotate(180deg);
+      color: var(--primary);
+    }
+
+    .cs-backdrop {
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      z-index: 210;
+    }
+    .cs-popover {
+      position: fixed;
+      z-index: 220;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(16, 32, 26, 0.18), 0 3px 10px rgba(16, 32, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 170px;
+      max-height: 320px;
+      animation: csIn 130ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes csIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cs-sheet-handle { display: none; }
+    .cs-sheet-title { display: none; }
+    .cs-search-wrap {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .cs-search-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .cs-search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 92, 77, 0.14);
+    }
+    .cs-list {
+      overflow-y: auto;
+      padding: 5px;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cs-option {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 110ms ease, color 110ms ease;
+    }
+    .cs-option:hover,
+    .cs-option.active {
+      background: var(--bg);
+    }
+    .cs-option.selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .cs-option:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .cs-option-check {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+    .cs-empty {
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 600px) {
+      .cs-backdrop {
+        background: rgba(15, 25, 21, 0.48);
+        backdrop-filter: blur(2px);
+      }
+      .cs-popover {
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 70vh;
+        border-radius: 18px 18px 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+        animation: csSheetUp 190ms cubic-bezier(0.2, 0.85, 0.25, 1);
+      }
+      @keyframes csSheetUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+      .cs-sheet-handle {
+        display: block;
+        width: 38px;
+        height: 4px;
+        border-radius: 99px;
+        background: var(--border-strong);
+        margin: 10px auto 4px;
+      }
+      .cs-sheet-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 16px 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        border-bottom: 1px solid var(--border);
+      }
+      .cs-option {
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+    }
+
+    /* Voice auto-add live history & cart row pulse */
+    .voice-history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .vh-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .vh-chip.ok { background: var(--success-soft); color: var(--success); border-color: #b7e3c9; }
+    .vh-chip.warn { background: var(--warning-soft); color: var(--warning); border-color: #f0cfa0; }
+    .vh-chip.err { background: var(--danger-soft); color: var(--danger); border-color: #f3c4be; }
+    .voice-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .voice-toggle-pill.on {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .cart-line.just-added {
+      animation: cartFlash 1.2s ease;
+    }
+    @keyframes cartFlash {
+      0% { background: #d4f3e2; border-radius: 6px; padding-left: 6px; padding-right: 6px; }
+      100% { background: transparent; padding-left: 0; padding-right: 0; }
+    }
+
+    /* =====================================================================
        PRINT STYLESHEET (Invoice A4 / Thermal 58mm / 80mm / Save as PDF)
     ===================================================================== */
     @media print {
       @page { margin: 8mm; size: auto; }
       html, body { background: #fff !important; height: auto !important; }
-      #app, #modal-root, #toast-root, .sidebar-backdrop { display: none !important; }
+      #app, #modal-root, #toast-root, .sidebar-backdrop, .cs-popover, .cs-backdrop { display: none !important; }
       #print-root { display: block !important; width: 100%; }
       .invoice-sheet { border: 0 !important; padding: 0 !important; box-shadow: none !important; }
       body.print-thermal-mode #print-root { margin: 0; padding: 0; }
@@ -1887,7 +2157,9 @@
       btDensity: 175,
       btChunkSize: 120,
       btDelayMs: 35,
-      pdfPaperFormat: 'a4'
+      pdfPaperFormat: 'a4',
+      voiceAutoAdd: true,
+      voiceContinuous: true
     };
   }
 
@@ -3363,46 +3635,55 @@
   };
 
   /* =========================================================================
-     MODULE 7: VOICE ENGINE — Deterministic Gujarati / Hindi / English Parser
+     MODULE 7: VOICE ENGINE — Enhanced Deterministic Gu/Hi/En Continuous Parser
+     Features: continuous auto-restart, maxAlternatives scoring, phonetic +
+     Dice bigram fuzzy matching, reverse product-then-qty order, dedupe window
      Uses native Web Speech API (zero AI APIs, zero external calls)
   ========================================================================= */
   const VoiceEngine = {
     recognition: null,
     isListening: false,
+    sessionActive: false,
+    _restartTimer: null,
+    _lastCallbacks: null,
+    _recentFinals: new Map(), // normalized transcript -> timestamp ms (dedupe guard)
     processedIndices: new Set(),
 
     NUMBER_WORDS: {
-      // Gujarati
-      'અડધો': 0.5, 'અડધી': 0.5, 'અડધું': 0.5, 'અડધા': 0.5,
-      'સવા': 1.25, 'દોઢ': 1.5, 'અઢી': 2.5,
-      'એક': 1, 'બે': 2, 'બબ્બે': 2, 'ત્રણ': 3, 'ચાર': 4, 'પાંચ': 5, 'પાચ': 5,
-      'છ': 6, 'સાત': 7, 'આઠ': 8, 'નવ': 9, 'દસ': 10,
-      'અગિયાર': 11, 'બાર': 12, 'ડઝન': 12, 'તેર': 13, 'ચૌદ': 14, 'પંદર': 15,
+      // Gujarati (including spoken / STT variants)
+      'અડધો': 0.5, 'અડધી': 0.5, 'અડધું': 0.5, 'અડધા': 0.5, 'અડધુ': 0.5,
+      'સવા': 1.25, 'દોઢ': 1.5, 'અઢી': 2.5, 'પોણો': 0.75,
+      'એક': 1, 'એકલુ': 1, 'એકજ': 1, 'બે': 2, 'બબ્બે': 2, 'ત્રણ': 3, 'ત્રન': 3,
+      'ચાર': 4, 'પાંચ': 5, 'પાચ': 5, 'પાંંચ': 5,
+      'છ': 6, 'છઃ': 6, 'સાત': 7, 'આઠ': 8, 'નવ': 9, 'દસ': 10,
+      'અગિયાર': 11, 'અગીયાર': 11, 'બાર': 12, 'ડઝન': 12, 'તેર': 13, 'ચૌદ': 14, 'પંદર': 15,
       'સોળ': 16, 'સત્તર': 17, 'અઢાર': 18, 'ઓગણીસ': 19, 'ઓગનીસ': 19,
-      'વીસ': 20, 'એકવીસ': 21, 'બાવીસ': 22, 'પચ્ચીસ': 25, 'ત્રીસ': 30,
+      'વીસ': 20, 'એકવીસ': 21, 'બાવીસ': 22, 'તેવીસ': 23, 'ચોવીસ': 24, 'પચ્ચીસ': 25,
+      'છવ્વીસ': 26, 'સત્તાવીસ': 27, 'અઠ્ઠાવીસ': 28, 'ઓગણત્રીસ': 29, 'ત્રીસ': 30,
       'ચાલીસ': 40, 'પચાસ': 50, 'સાઠ': 60, 'સિત્તેર': 70, 'એંસી': 80, 'નેવું': 90, 'સો': 100,
+      'દો': 2, 'તીન': 3, 'પાંચ': 5, // Hindi spoken in Gujarati script
       // Hindi
       'आधा': 0.5, 'आधी': 0.5, 'डेढ़': 1.5, 'ढाई': 2.5,
       'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5,
       'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
       'ग्यारह': 11, 'बारह': 12, 'दर्जन': 12, 'तेरह': 13, 'चौदह': 14, 'पंद्रह': 15,
       'सोलह': 16, 'सत्रह': 17, 'अठारह': 18, 'उन्नीस': 19, 'बीस': 20,
-      'पच्चीस': 25, 'तीस': 30, 'चालीस': 40, 'पचास': 50, 'सौ': 100,
+      'इक्कीस': 21, 'बाईस': 22, 'पच्चीस': 25, 'तीस': 30, 'चालीस': 40, 'पचास': 50, 'सौ': 100,
       // English
-      'half': 0.5, 'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
-      'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+      'half': 0.5, 'a': 1, 'an': 1, 'one': 1, 'ek': 1, 'two': 2, 'too': 2, 'be': 2,
+      'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
       'eleven': 11, 'twelve': 12, 'dozen': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
       'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20,
       'twentyfive': 25, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100
     },
 
     FILLER_WORDS: new Set([
-      'આપો', 'આપ', 'આપજો', 'દેજો', 'દે', 'લાવો', 'જોઈએ', 'જોઇએ', 'ઉમેરો', 'નાખો', 'એડ', 'બિલ', 'લો', 'મૂકો',
+      'આપો', 'આપ', 'આપજો', 'દેજો', 'દે', 'લાવો', 'જોઈએ', 'જોઇએ', 'ઉમેરો', 'નાખો', 'એડ', 'બિલ', 'લો', 'મૂકો', 'મૂકી', 'કરી',
       'पेकेट', 'पेकट', 'पैकेट', 'डिब्बी', 'पुड़िया', 'नग', 'पीस', 'पाउच', 'बोतल', 'बॉक्स',
-      'પેકેટ', 'પેક', 'ડબ્બી', 'પડીકી', 'નંગ', 'પીસ', 'પાઉચ', 'બોટલ', 'બોક્સ',
-      'દીજીએ', 'दीजिए', 'चाहिए', 'लाओ', 'जोड़ो', 'डालो', 'देदो', 'दे',
+      'પેકેટ', 'પેક', 'ડબ્બી', 'ડબલી', 'પડીકી', 'પુડિયા', 'નંગ', 'પીસ', 'પાઉચ', 'બોટલ', 'બોક્સ', 'બીજું', 'બીજી', 'સાથે', 'પણ',
+      'દીજીએ', 'दीजिए', 'चाहिए', 'लाओ', 'जोड़ो', 'डालो', 'देदो', 'दे', 'भैया', 'भाई', 'એટલે',
       'give', 'me', 'please', 'pls', 'add', 'packet', 'packets', 'pack', 'packs',
-      'piece', 'pieces', 'pcs', 'pc', 'box', 'bottle', 'bottles', 'pouch', 'and', 'to', 'cart', 'bill',
+      'piece', 'pieces', 'pcs', 'pc', 'box', 'bottle', 'bottles', 'pouch', 'and', 'to', 'cart', 'bill', 'also',
       'કરો', 'બદલો', 'રાખો', 'સેટ', 'ને', 'બદલે', 'करो', 'बदलो', 'रखो', 'से', 'सेट', 'make', 'set', 'change', 'update',
       'હટાવો', 'કાઢો', 'નહીં', 'રદ', 'हटाओ', 'निकालो', 'नहीं', 'remove', 'delete', 'cancel', 'minus'
     ]),
@@ -3414,25 +3695,51 @@
     normalizeText(s) {
       if (!s) return '';
       let out = Utils.normalizeDigits(String(s)).toLowerCase().trim();
-      // Normalize punctuation to spaces while keeping Unicode Gujarati/Devanagari/Latin letters & digits & dot
       out = out.replace(/[।|!?"'(){}[\]]+/g, ' ');
       out = out.replace(/\s+/g, ' ').trim();
       return out;
     },
 
-    // Phonetic fold for Gujarati/Hindi fuzzy matching (vowel length & sibilant folding)
+    // Aggressive phonetic fold for Gujarati/Hindi/English STT quirks
     phoneticKey(s) {
       let out = VoiceEngine.normalizeText(s);
       out = out.replace(/[\s\-_.,/]+/g, '');
-      // Gujarati phonetic folding
-      out = out.replace(/ી/g, 'િ').replace(/ૂ/g, 'ુ').replace(/ષ|શ/g, 'સ').replace(/ણ/g, 'ન')
-        .replace(/ૈ/g, 'ે').replace(/ૌ/g, 'ો').replace(/બિમલ/g, 'વિમલ').replace(/બ/g, 'વ');
+      // Gujarati phonetic folding (vowel length, sibilants, nasals, b/v/bh, l/lh, j/z)
+      out = out
+        .replace(/ી/g, 'િ').replace(/ૂ/g, 'ુ').replace(/ષ|શ/g, 'સ').replace(/ણ/g, 'ન')
+        .replace(/ળ/g, 'લ').replace(/ૈ/g, 'ે').replace(/ૌ/g, 'ો').replace(/ં/g, '')
+        .replace(/ઝ/g, 'જ').replace(/ભ|બ/g, 'વ').replace(/ઠ/g, 'ટ').replace(/ધ/g, 'દ')
+        .replace(/ફ્લેટ|ફ્લેગ/g, 'ફ્લેક').replace(/બિમલ|બીમલ|વેમલ|ભિમલ|ભીમલ/g, 'વિમલ');
       // Devanagari phonetic folding
-      out = out.replace(/ी/g, 'ि').replace(/ू/g, 'ु').replace(/ष|श/g, 'स').replace(/ण/g, 'न')
-        .replace(/ँ/g, 'ं');
-      // English phonetic folding minor
-      out = out.replace(/ph/g, 'f').replace(/ee/g, 'i').replace(/oo/g, 'u');
+      out = out
+        .replace(/ी/g, 'ि').replace(/ू/g, 'ु').replace(/ष|श/g, 'स').replace(/ण/g, 'न')
+        .replace(/ळ/g, 'ल').replace(/ै/g, 'े').replace(/ौ/g, 'ो').replace(/ँ|ं/g, '')
+        .replace(/ब/g, 'व').replace(/भ/g, 'व').replace(/ज़/g, 'ज');
+      // English phonetic folding
+      out = out.replace(/ph/g, 'f').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/ck/g, 'k')
+        .replace(/z/g, 'j').replace(/w/g, 'v').replace(/(.)\1+/g, '$1');
       return out;
+    },
+
+    diceSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      if (a.length < 2 || b.length < 2) return 0;
+      const bigrams = new Map();
+      for (let i = 0; i < a.length - 1; i++) {
+        const bg = a.slice(i, i + 2);
+        bigrams.set(bg, (bigrams.get(bg) || 0) + 1);
+      }
+      let inter = 0;
+      for (let i = 0; i < b.length - 1; i++) {
+        const bg = b.slice(i, i + 2);
+        const cnt = bigrams.get(bg) || 0;
+        if (cnt > 0) {
+          bigrams.set(bg, cnt - 1);
+          inter++;
+        }
+      }
+      return (2 * inter) / ((a.length - 1) + (b.length - 1));
     },
 
     parseNumberToken(tok) {
@@ -3504,6 +3811,7 @@
     scoreProduct(query, product) {
       const qNorm = VoiceEngine.normalizeText(query);
       if (!qNorm) return 0;
+      const qCompact = qNorm.replace(/\s+/g, '');
       const qPhon = VoiceEngine.phoneticKey(qNorm);
       const qTokens = qNorm.split(/\s+/).filter(Boolean);
 
@@ -3521,20 +3829,27 @@
         if (!aNorm) continue;
         if (qNorm === aNorm) return 1.0;
 
+        // Whitespace-insensitive match ("તાન સેન" === "તાનસેન", "રાજની ગંધા" === "રાજનીગંધા")
+        const aCompact = aNorm.replace(/\s+/g, '');
+        if (qCompact && aCompact && qCompact === aCompact) {
+          best = Math.max(best, 0.99);
+          continue;
+        }
+
         const aPhon = VoiceEngine.phoneticKey(aNorm);
         if (qPhon && aPhon && qPhon === aPhon) {
-          best = Math.max(best, 0.96);
+          best = Math.max(best, 0.97);
           continue;
         }
-        // Check exact phrase containment
+        // Prefix / containment
         if (aNorm.startsWith(qNorm) || qNorm.startsWith(aNorm)) {
           const lenRatio = Math.min(qNorm.length, aNorm.length) / Math.max(qNorm.length, aNorm.length);
-          best = Math.max(best, 0.78 + 0.16 * lenRatio);
+          best = Math.max(best, 0.80 + 0.16 * lenRatio);
           continue;
         }
-        if (aNorm.includes(qNorm) || qNorm.includes(aNorm)) {
-          const lenRatio = Math.min(qNorm.length, aNorm.length) / Math.max(qNorm.length, aNorm.length);
-          best = Math.max(best, 0.70 + 0.16 * lenRatio);
+        if (aNorm.includes(qNorm) || qNorm.includes(aNorm) || (qPhon.length >= 3 && aPhon.includes(qPhon))) {
+          const lenRatio = Math.min(qCompact.length, aCompact.length) / Math.max(qCompact.length, aCompact.length);
+          best = Math.max(best, 0.72 + 0.18 * lenRatio);
           continue;
         }
         // Token overlap
@@ -3545,15 +3860,17 @@
           if (aTokens.some(at => at === qt || VoiceEngine.phoneticKey(at) === qp)) hit++;
         });
         if (hit > 0) {
-          best = Math.max(best, 0.58 + 0.30 * (hit / Math.max(qTokens.length, aTokens.length)));
+          best = Math.max(best, 0.60 + 0.30 * (hit / Math.max(qTokens.length, aTokens.length)));
         }
-        // Edit distance on phonetic strings
+        // Blended Levenshtein + Dice bigram similarity on phonetic keys
         if (qPhon.length >= 2 && aPhon.length >= 2) {
           const dist = VoiceEngine.levenshtein(qPhon, aPhon);
           const maxLen = Math.max(qPhon.length, aPhon.length);
-          const sim = 1 - dist / maxLen;
-          if (sim > 0.55) {
-            best = Math.max(best, sim * 0.92);
+          const levSim = 1 - dist / maxLen;
+          const dice = VoiceEngine.diceSimilarity(qPhon, aPhon);
+          const blended = 0.6 * levSim + 0.4 * dice;
+          if (blended > 0.56) {
+            best = Math.max(best, blended * 0.94);
           }
         }
       }
@@ -3575,27 +3892,24 @@
 
       // Exact/high-confidence unique match vs ambiguous (close second score or tied aliases)
       if (second && second.score >= 0.72 && (top.score - second.score) < 0.10) {
-        return { status: 'ambiguous', best: top, candidates: scored.slice(0, 4) };
+        return { status: 'ambiguous', best: top, candidates: scored.slice(0, 5) };
       }
       if (top.score >= 0.80) {
-        return { status: 'matched', best: top, candidates: scored.slice(0, 4) };
+        return { status: 'matched', best: top, candidates: scored.slice(0, 5) };
       }
-      return { status: 'low_confidence', best: top, candidates: scored.slice(0, 4) };
+      return { status: 'low_confidence', best: top, candidates: scored.slice(0, 5) };
     },
 
     splitIntoClauses(transcript) {
       const norm = VoiceEngine.normalizeText(transcript);
       if (!norm) return [];
-      // First split by explicit punctuation & conjunctions
       const rawClauses = norm
         .split(/(?:,|;|\n|\s+અને\s+|\s+પછી\s+|\s+તેમજ\s+|\s+અથવા\s+|\s+और\s+|\s+तथा\s+|\s+फिर\s+|\s+and\s+|\s+plus\s+)/i)
         .map(c => c.trim())
         .filter(Boolean);
 
-      // Next, smart-split continuous speech like "એક વિમલ બે તાનસેન ત્રણ ગોલ્ડ ફ્લેક આપો"
       const finalClauses = [];
       for (const clause of rawClauses) {
-        // Don't split quantity-correction clauses like "વિમલ બે ને બદલે ચાર કરો"
         if (/ને\s+બદલે|बदले|instead\s+of|change|બદલો|કરો|करो|set\s+/i.test(clause)) {
           finalClauses.push(clause);
           continue;
@@ -3604,24 +3918,51 @@
         let current = [];
         let seenWord = false;
         let seenNumber = false;
+        let lastWasNumber = false;
         for (let i = 0; i < tokens.length; i++) {
           const tok = tokens[i];
           const num = VoiceEngine.parseNumberToken(tok);
-          // Contextual Hindi "दो" at the very end after a product name means "give"
           const isTrailingDo = tok === 'दो' && i === tokens.length - 1 && seenWord;
           const isFiller = VoiceEngine.FILLER_WORDS.has(tok) || isTrailingDo;
-          // Guard: trailing digit in product name like "તુલસી 00" or "થમ્સ અપ 250ml"
           const isPartOfProductCode = tok === '00' || /^\d+ml$/i.test(tok);
+          const isQtyNum = num !== null && !isTrailingDo && !isPartOfProductCode;
 
-          if (num !== null && !isTrailingDo && !isPartOfProductCode && seenWord) {
+          // Case 1: Qty-first continuous speech: "એક વિમલ [split] બે તાનસેન"
+          // Case 2: Product-first continuous speech: "વિમલ બે [split] તાનસેન ત્રણ"
+          if (isQtyNum && seenWord && seenNumber) {
             finalClauses.push(current.join(' '));
             current = [tok];
             seenWord = false;
             seenNumber = true;
+            lastWasNumber = true;
+          } else if (isQtyNum && seenWord && !seenNumber) {
+            // Check if next token is a non-filler product word: if yes, flush after this qty ("વિમલ બે | તાનસેન")
+            current.push(tok);
+            seenNumber = true;
+            lastWasNumber = true;
+            // Peek ahead: if current started with a product word (e.g. "વિમલ બે તાનસેન ત્રણ")
+            const firstNum = VoiceEngine.parseNumberToken(current[0]);
+            const nextTok = tokens[i + 1];
+            const nextIsWord = nextTok && VoiceEngine.parseNumberToken(nextTok) === null && !VoiceEngine.FILLER_WORDS.has(nextTok);
+            if (firstNum === null && nextIsWord) {
+              // Flush "વિમલ બે" right here before "તાનસેન"
+              finalClauses.push(current.join(' '));
+              current = [];
+              seenWord = false;
+              seenNumber = false;
+              lastWasNumber = false;
+            }
+          } else if (!isQtyNum && !isFiller && !isTrailingDo && lastWasNumber && seenWord) {
+            // Safety fallback for "વિમલ 2 તાનસેન"
+            finalClauses.push(current.join(' '));
+            current = [tok];
+            seenWord = true;
+            seenNumber = false;
+            lastWasNumber = false;
           } else {
             current.push(tok);
-            if (num !== null && !isTrailingDo && !isPartOfProductCode) seenNumber = true;
-            else if (!isFiller && !isTrailingDo) seenWord = true;
+            if (isQtyNum) { seenNumber = true; lastWasNumber = true; }
+            else if (!isFiller && !isTrailingDo) { seenWord = true; lastWasNumber = false; }
           }
         }
         if (current.length) finalClauses.push(current.join(' '));
@@ -3633,7 +3974,6 @@
       const tokens = clause.split(/\s+/).filter(Boolean);
       if (!tokens.length) return null;
 
-      // Detect intent
       let action = 'add';
       if (tokens.some(tk => ['હટાવો', 'કાઢો', 'हटाओ', 'निकालो', 'remove', 'delete', 'cancel'].includes(tk))) {
         action = 'remove';
@@ -3641,7 +3981,6 @@
         action = 'update_qty';
       }
 
-      // Extract quantities & product name tokens
       const qtyMatches = [];
       const queryTokens = [];
       for (let i = 0; i < tokens.length; i++) {
@@ -3656,7 +3995,6 @@
         }
       }
 
-      // For "X બે ને બદલે ચાર કરો", take the LAST number (4). For normal add "બે વિમલ", take the FIRST (2).
       let qty = 1;
       if (qtyMatches.length) {
         qty = (action === 'update_qty') ? qtyMatches[qtyMatches.length - 1] : qtyMatches[0];
@@ -3693,6 +4031,36 @@
       return { type: 'items', items, transcript: clean };
     },
 
+    // Scores all maxAlternatives from Web Speech API and picks the strongest product-matching one!
+    pickBestAlternative(alternatives, products, threshold = 0.48) {
+      if (!alternatives || !alternatives.length) return { transcript: '', confidence: 0, parsed: { type: 'empty', items: [], transcript: '' } };
+      let bestChoice = null;
+      let bestRank = -1;
+      for (let i = 0; i < alternatives.length; i++) {
+        const alt = alternatives[i];
+        const txt = String(alt.transcript || '').trim();
+        if (!txt) continue;
+        const parsed = VoiceEngine.parseTranscript(txt, products, threshold);
+        let rank = (alt.confidence || 0.5) * 0.2;
+        if (parsed.type === 'command') {
+          rank += 5;
+        } else if (parsed.type === 'items' && parsed.items.length) {
+          parsed.items.forEach(it => {
+            if (it.status === 'matched') rank += 2.0 + it.confidence;
+            else if (it.status === 'ambiguous') rank += 1.2 + it.confidence;
+            else if (it.status === 'low_confidence') rank += 0.6 + it.confidence;
+          });
+        }
+        // Slight tie-break favoring Google's primary hypothesis
+        rank += (alternatives.length - i) * 0.01;
+        if (rank > bestRank) {
+          bestRank = rank;
+          bestChoice = { transcript: txt, confidence: alt.confidence || 0, parsed };
+        }
+      }
+      return bestChoice || { transcript: String(alternatives[0].transcript || '').trim(), confidence: alternatives[0].confidence || 0, parsed: VoiceEngine.parseTranscript(alternatives[0].transcript || '', products, threshold) };
+    },
+
     speakText(text, lang = 'gu-IN') {
       try {
         if (!('speechSynthesis' in window)) return false;
@@ -3710,73 +4078,122 @@
       }
     },
 
-    startListening({ lang, onState, onInterim, onFinal, onError }) {
-      if (!VoiceEngine.isSupported()) {
-        if (onError) onError('unsupported', t('voiceUnsupported'));
-        return;
+    _isDuplicateUtterance(normText) {
+      const now = Date.now();
+      for (const [k, ts] of VoiceEngine._recentFinals.entries()) {
+        if (now - ts > 1600) VoiceEngine._recentFinals.delete(k);
       }
-      VoiceEngine.stopListening();
+      if (VoiceEngine._recentFinals.has(normText)) return true;
+      VoiceEngine._recentFinals.set(normText, now);
+      return false;
+    },
+
+    _spawnSession() {
+      const opts = VoiceEngine._lastCallbacks;
+      if (!opts || !VoiceEngine.sessionActive || !VoiceEngine.isSupported()) return;
+
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const rec = new SR();
-      rec.lang = lang || 'gu-IN';
-      rec.continuous = false;
+      rec.lang = opts.lang || 'gu-IN';
+      rec.continuous = Boolean(opts.continuous);
       rec.interimResults = true;
-      rec.maxAlternatives = 3;
+      rec.maxAlternatives = 5;
       VoiceEngine.processedIndices = new Set();
       VoiceEngine.recognition = rec;
       VoiceEngine.isListening = true;
 
-      let finalText = '';
-      let maxConf = 0;
+      let fatalError = false;
 
-      rec.onstart = () => { if (onState) onState('listening'); };
+      rec.onstart = () => {
+        if (opts.onState) opts.onState('listening');
+      };
+
       rec.onresult = (event) => {
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const res = event.results[i];
           if (!res || !res[0]) continue;
           if (res.isFinal) {
-            if (VoiceEngine.processedIndices.has(i)) continue; // duplicate event guard
+            if (VoiceEngine.processedIndices.has(i)) continue;
             VoiceEngine.processedIndices.add(i);
-            finalText += (finalText ? ' ' : '') + res[0].transcript.trim();
-            maxConf = Math.max(maxConf, res[0].confidence || 0);
+            const alts = [];
+            for (let a = 0; a < res.length; a++) {
+              if (res[a] && res[a].transcript) {
+                alts.push({ transcript: res[a].transcript, confidence: res[a].confidence || 0 });
+              }
+            }
+            const bestText = alts[0] ? alts[0].transcript.trim() : '';
+            const normKey = VoiceEngine.normalizeText(bestText);
+            if (!normKey || VoiceEngine._isDuplicateUtterance(normKey)) continue;
+            if (opts.onFinal) opts.onFinal(bestText, alts[0] ? alts[0].confidence : 0, alts);
           } else {
             interim += res[0].transcript;
           }
         }
-        if (interim && onInterim) onInterim(interim);
+        if (interim && opts.onInterim) opts.onInterim(interim.trim());
       };
+
       rec.onerror = (event) => {
-        VoiceEngine.isListening = false;
         const code = event.error || 'unknown';
+        // In continuous mode, ignore transient no-speech pauses and auto-keep listening!
+        if (code === 'no-speech' && VoiceEngine.sessionActive && opts.continuous) return;
+        if (code === 'aborted' && !VoiceEngine.sessionActive) return;
+
+        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(code)) {
+          fatalError = true;
+          VoiceEngine.sessionActive = false;
+        }
         const messages = {
           'not-allowed': 'Microphone permission denied. Allow mic access in browser settings.',
-          'no-speech': 'No speech detected. Tap the mic and speak clearly.',
+          'service-not-allowed': 'Speech service blocked by browser.',
+          'no-speech': 'No speech detected. Speak clearly after tapping mic.',
           'audio-capture': 'No microphone found on this device.',
-          'network': 'Speech recognition network error (browser cloud STT requires internet).',
-          'language-not-supported': `Voice language "${rec.lang}" is not supported here. Try switching to hi-IN or en-IN in Settings.`,
+          'network': 'Speech recognition network error (browser STT requires internet).',
+          'language-not-supported': `Voice language "${rec.lang}" is not supported here. Try hi-IN or en-IN in Settings.`,
           'aborted': 'Listening stopped.'
         };
-        if (onError) onError(code, messages[code] || `Speech error: ${code}`);
+        if (opts.onError && code !== 'no-speech') opts.onError(code, messages[code] || `Speech error: ${code}`);
       };
+
       rec.onend = () => {
-        VoiceEngine.isListening = false;
         VoiceEngine.recognition = null;
-        if (finalText.trim()) {
-          if (onFinal) onFinal(finalText.trim(), maxConf);
+        VoiceEngine.isListening = false;
+        // Seamless auto-restart while continuous session is active (so pauses NEVER kill billing!)
+        if (VoiceEngine.sessionActive && opts.continuous && !fatalError) {
+          clearTimeout(VoiceEngine._restartTimer);
+          VoiceEngine._restartTimer = setTimeout(() => {
+            if (VoiceEngine.sessionActive) VoiceEngine._spawnSession();
+          }, 220);
         } else {
-          if (onState) onState('idle');
+          VoiceEngine.sessionActive = false;
+          if (opts.onState) opts.onState('idle');
         }
       };
+
       try {
         rec.start();
       } catch (e) {
         VoiceEngine.isListening = false;
-        if (onError) onError('start-failed', e.message || 'Could not start speech recognition.');
+        VoiceEngine.sessionActive = false;
+        if (opts.onError) opts.onError('start-failed', e.message || 'Could not start speech recognition.');
       }
     },
 
+    startListening(opts) {
+      if (!VoiceEngine.isSupported()) {
+        if (opts && opts.onError) opts.onError('unsupported', t('voiceUnsupported'));
+        return;
+      }
+      VoiceEngine.stopListening();
+      VoiceEngine._lastCallbacks = Object.assign({ continuous: true }, opts || {});
+      VoiceEngine.sessionActive = true;
+      VoiceEngine._spawnSession();
+    },
+
     stopListening() {
+      VoiceEngine.sessionActive = false;
+      clearTimeout(VoiceEngine._restartTimer);
+      VoiceEngine._restartTimer = null;
       if (VoiceEngine.recognition) {
         try { VoiceEngine.recognition.stop(); } catch (_) {}
         VoiceEngine.recognition = null;
@@ -4073,6 +4490,313 @@
           <span><span class="legend-dot" style="background:${colorB}"></span>${Utils.escapeHtml(labelB)}</span>
         </div>
       `;
+    }
+  };
+
+  /* =========================================================================
+     MODULE 9B: CUSTOM SELECT — App-Themed Dropdowns & Mobile Bottom Sheets
+     Replaces all native <select> browser popups while keeping native .value
+     and 'change' event compatibility 100% intact!
+  ========================================================================= */
+  const CustomSelect = {
+    _open: null, // { select, trigger, wrap, backdrop, popover, activeIdx, opts }
+    _observer: null,
+    _initialized: false,
+
+    init() {
+      if (CustomSelect._initialized) return;
+      CustomSelect._initialized = true;
+
+      // Global Escape key closes active dropdown
+      document.addEventListener('keydown', (e) => {
+        if (!CustomSelect._open) return;
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          e.preventDefault();
+          const trg = CustomSelect._open.trigger;
+          CustomSelect.close();
+          if (trg) trg.focus();
+        }
+      }, true);
+
+      // Reposition or close on viewport resize
+      window.addEventListener('resize', () => {
+        if (!CustomSelect._open) return;
+        if (window.innerWidth <= 600) return;
+        CustomSelect.positionPopover(CustomSelect._open.trigger, CustomSelect._open.popover);
+      });
+
+      // Automatically enhance every <select> rendered in #view-root or #modal-root
+      CustomSelect._observer = new MutationObserver((mutations) => {
+        let shouldScan = false;
+        for (const m of mutations) {
+          if (m.type === 'childList' && m.addedNodes.length) {
+            for (const n of m.addedNodes) {
+              if (n.nodeType !== 1) continue;
+              if ((n.tagName === 'SELECT' && n.dataset.csEnhanced !== '1') || (n.querySelector && n.querySelector('select:not([data-cs-enhanced="1"]):not([data-cs-native])'))) {
+                shouldScan = true;
+                break;
+              }
+            }
+          }
+          if (shouldScan) break;
+        }
+        if (shouldScan) {
+          CustomSelect.enhanceAll(document);
+        }
+      });
+      CustomSelect._observer.observe(document.body, { childList: true, subtree: true });
+
+      CustomSelect.enhanceAll(document);
+    },
+
+    enhanceAll(root = document) {
+      if (!root || !root.querySelectorAll) return;
+      const selects = root.querySelectorAll('select:not([data-cs-native])');
+      selects.forEach(sel => CustomSelect.enhance(sel));
+    },
+
+    enhance(select) {
+      if (!select || select.dataset.csEnhanced === '1') {
+        if (select && select.dataset.csEnhanced === '1') CustomSelect.sync(select);
+        return;
+      }
+      if (select.multiple || (select.size && Number(select.size) > 1)) return;
+      select.dataset.csEnhanced = '1';
+
+      const isSm = select.classList.contains('select-sm');
+      const wrap = document.createElement('div');
+      wrap.className = 'cs-wrap' + (isSm ? ' cs-sm' : '');
+      // Preserve explicit inline widths / flex styles from the original <select>
+      if (select.style.width) wrap.style.width = select.style.width;
+      if (select.style.maxWidth) wrap.style.maxWidth = select.style.maxWidth;
+      if (select.style.flex) wrap.style.flex = select.style.flex;
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'cs-trigger';
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'cs-trigger-label';
+      const chev = document.createElement('span');
+      chev.className = 'cs-chevron';
+      chev.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+      trigger.appendChild(labelSpan);
+      trigger.appendChild(chev);
+
+      select.parentNode.insertBefore(wrap, select);
+      wrap.appendChild(select);
+      wrap.appendChild(trigger);
+      select.classList.add('cs-native-hidden');
+      select.tabIndex = -1;
+
+      select._csWrap = wrap;
+      select._csTrigger = trigger;
+      select._csLabel = labelSpan;
+
+      // Keep UI synced whenever JS repopulates <option>s or changes select.value
+      const optObserver = new MutationObserver(() => CustomSelect.sync(select));
+      optObserver.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected'] });
+      select.addEventListener('change', () => CustomSelect.sync(select));
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (select.disabled) return;
+        if (CustomSelect._open && CustomSelect._open.select === select) {
+          CustomSelect.close();
+        } else {
+          CustomSelect.open(select, trigger, wrap);
+        }
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (select.disabled) return;
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+          e.preventDefault();
+          CustomSelect.open(select, trigger, wrap);
+        }
+      });
+
+      CustomSelect.sync(select);
+    },
+
+    sync(select) {
+      if (!select || !select._csTrigger || !select._csLabel) return;
+      const selOpt = select.options[select.selectedIndex] || select.options[0];
+      select._csLabel.textContent = selOpt ? selOpt.textContent.trim() : '--';
+      select._csTrigger.disabled = Boolean(select.disabled);
+      select._csTrigger.title = selOpt ? selOpt.textContent.trim() : '';
+    },
+
+    getFieldTitle(select) {
+      if (select.id) {
+        const lbl = document.querySelector(`label[for="${select.id}"]`);
+        if (lbl) return lbl.textContent.trim();
+      }
+      const field = select.closest('.field');
+      if (field) {
+        const lbl = field.querySelector('label');
+        if (lbl) return lbl.textContent.trim();
+      }
+      return select.getAttribute('aria-label') || select.title || 'Select Option';
+    },
+
+    positionPopover(trigger, popover) {
+      if (!trigger || !popover || window.innerWidth <= 600) return;
+      const rect = trigger.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w = Math.min(Math.max(rect.width, 190), Math.min(360, vw - 24));
+      popover.style.width = `${w}px`;
+      let left = rect.left;
+      if (left + w > vw - 12) left = Math.max(12, vw - w - 12);
+      popover.style.left = `${left}px`;
+
+      const spaceBelow = vh - rect.bottom - 12;
+      const spaceAbove = rect.top - 12;
+      const popH = Math.min(320, popover.scrollHeight || 220);
+      if (spaceBelow >= Math.min(popH, 180) || spaceBelow >= spaceAbove) {
+        popover.style.top = `${rect.bottom + 5}px`;
+        popover.style.bottom = 'auto';
+        popover.style.maxHeight = `${Math.max(140, Math.min(320, spaceBelow))}px`;
+      } else {
+        popover.style.bottom = `${vh - rect.top + 5}px`;
+        popover.style.top = 'auto';
+        popover.style.maxHeight = `${Math.max(140, Math.min(320, spaceAbove))}px`;
+      }
+    },
+
+    open(select, trigger, wrap) {
+      CustomSelect.close();
+      const options = Array.from(select.options).map((o, idx) => ({
+        index: idx,
+        value: o.value,
+        text: o.textContent.trim(),
+        disabled: o.disabled,
+        selected: o.selected
+      }));
+      const showSearch = options.length >= 6;
+      const titleText = CustomSelect.getFieldTitle(select);
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'cs-backdrop';
+      backdrop.addEventListener('click', () => CustomSelect.close());
+
+      const popover = document.createElement('div');
+      popover.className = 'cs-popover';
+      popover.setAttribute('role', 'listbox');
+      popover.innerHTML = `
+        <div class="cs-sheet-handle"></div>
+        <div class="cs-sheet-title">
+          <span>${Utils.escapeHtml(titleText)}</span>
+          <button type="button" class="btn btn-ghost btn-icon sm" data-cs-close aria-label="Close">${Icons.svg(Icons.close, 16)}</button>
+        </div>
+        ${showSearch ? `<div class="cs-search-wrap"><input type="search" class="cs-search-input" placeholder="${Utils.escapeHtml(t('search'))}" aria-label="Search options"></div>` : ''}
+        <div class="cs-list"></div>
+      `;
+
+      const listEl = popover.querySelector('.cs-list');
+      const searchEl = popover.querySelector('.cs-search-input');
+      const closeBtn = popover.querySelector('[data-cs-close]');
+      if (closeBtn) closeBtn.addEventListener('click', () => CustomSelect.close());
+
+      let filtered = options.slice();
+      let activeIdx = Math.max(0, filtered.findIndex(o => o.value === select.value));
+
+      const choose = (opt) => {
+        if (!opt || opt.disabled) return;
+        const changed = select.value !== opt.value;
+        select.value = opt.value;
+        CustomSelect.sync(select);
+        CustomSelect.close();
+        if (changed) {
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        trigger.focus();
+      };
+
+      const renderList = () => {
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="cs-empty">${Utils.escapeHtml(t('noData'))}</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map((o, i) => `
+          <button type="button" role="option" aria-selected="${o.value === select.value ? 'true' : 'false'}" class="cs-option ${o.value === select.value ? 'selected' : ''} ${i === activeIdx ? 'active' : ''}" data-cs-opt="${i}" ${o.disabled ? 'disabled' : ''}>
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${Utils.escapeHtml(o.text)}</span>
+            ${o.value === select.value ? `<span class="cs-option-check">${Icons.svg(Icons.check, 15)}</span>` : ''}
+          </button>
+        `).join('');
+        listEl.querySelectorAll('[data-cs-opt]').forEach(btn => {
+          btn.addEventListener('click', () => choose(filtered[Number(btn.dataset.csOpt)]));
+        });
+        const actEl = listEl.querySelector('.cs-option.active');
+        if (actEl && actEl.scrollIntoView) actEl.scrollIntoView({ block: 'nearest' });
+      };
+
+      const handleKey = (e) => {
+        if (!filtered.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % filtered.length;
+          renderList();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          renderList();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activeIdx = 0;
+          renderList();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activeIdx = filtered.length - 1;
+          renderList();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          choose(filtered[activeIdx]);
+        }
+      };
+
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          const q = searchEl.value.trim().toLowerCase();
+          filtered = !q ? options.slice() : options.filter(o => o.text.toLowerCase().includes(q));
+          activeIdx = 0;
+          renderList();
+        });
+        searchEl.addEventListener('keydown', handleKey);
+      }
+      popover.addEventListener('keydown', (e) => {
+        if (e.target !== searchEl) handleKey(e);
+      });
+
+      document.body.appendChild(backdrop);
+      document.body.appendChild(popover);
+      wrap.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      renderList();
+      CustomSelect.positionPopover(trigger, popover);
+
+      CustomSelect._open = { select, trigger, wrap, backdrop, popover };
+      setTimeout(() => {
+        if (searchEl && window.innerWidth > 600) searchEl.focus();
+        else {
+          const selBtn = listEl.querySelector('.cs-option.selected') || listEl.querySelector('.cs-option');
+          if (selBtn) selBtn.focus();
+        }
+      }, 20);
+    },
+
+    close() {
+      if (!CustomSelect._open) return;
+      const { trigger, wrap, backdrop, popover } = CustomSelect._open;
+      if (backdrop && backdrop.isConnected) backdrop.remove();
+      if (popover && popover.isConnected) popover.remove();
+      if (wrap) wrap.classList.remove('open');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      CustomSelect._open = null;
     }
   };
 
@@ -5299,7 +6023,9 @@
       voiceMessage: '',
       voiceTranscript: '',
       voiceConfidence: null,
-      voiceParsed: null // { type, command, items[] }
+      voiceParsed: null, // { type, command, items[] }
+      voiceHistory: [], // [{ id, text, status, summary }]
+      lastAddedProdIds: new Set()
     },
 
     // Filter state per view
@@ -5625,16 +6351,23 @@
         item.action === 'update_qty' ? '<span class="badge badge-info">Set Qty</span>' :
         '<span class="badge badge-primary">Add</span>';
 
+      const allActiveProds = AppState.db.products.filter(p => p.active !== false);
       const candidateControls = (item.candidates && item.candidates.length) ? `
-        <select class="select select-sm" data-vp-prod="${item.id}" style="max-width:210px;">
+        <select class="select select-sm" data-vp-prod="${item.id}" style="max-width:220px;">
           ${item.candidates.map(c => `<option value="${c.product.id}" ${c.product.id === item.selectedProductId ? 'selected' : ''}>${Utils.escapeHtml(c.product.name)} (${Math.round(c.score * 100)}%)</option>`).join('')}
         </select>
-      ` : `<span class="small text-danger">No product matched "${Utils.escapeHtml(item.query)}"</span>`;
+      ` : `
+        <select class="select select-sm" data-vp-prod="${item.id}" style="max-width:220px;">
+          <option value="">-- Choose product for "${Utils.escapeHtml(item.query)}" --</option>
+          ${allActiveProds.map(p => `<option value="${p.id}" ${p.id === item.selectedProductId ? 'selected' : ''}>${Utils.escapeHtml(p.name)}</option>`).join('')}
+        </select>
+      `;
 
+      const canLearn = Boolean(item.selectedProductId && item.query && item.status !== 'matched');
       return `
         <div class="parsed-item ${item.status}">
           <div class="flex items-center gap-2 flex-wrap" style="min-width:0;flex:1;">
-            <input type="checkbox" ${item.checked ? 'checked' : ''} ${!item.candidates.length ? 'disabled' : ''} data-vp-check="${item.id}" aria-label="Include item">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} ${!item.selectedProductId ? 'disabled' : ''} data-vp-check="${item.id}" aria-label="Include item">
             ${actionLabel}
             ${statusBadge}
             <span class="xs muted">"${Utils.escapeHtml(item.query)}"</span>
@@ -5642,6 +6375,7 @@
             ${item.action !== 'remove' ? `<input type="number" step="any" min="0.1" class="input input-sm num" data-vp-qty="${item.id}" value="${Utils.formatQty(item.qty)}" style="width:72px;">` : ''}
             ${eff ? `<span class="xs fw-600 ${eff.source === 'custom' ? 'text-warning' : 'text-primary'}">${Utils.formatINR(eff.price, sym)}${eff.source === 'custom' ? ' ★' : ''}</span>` : ''}
             ${stockWarn ? `<span class="badge badge-danger">Low Stock (${Utils.formatQty(prod.stock)})</span>` : ''}
+            ${canLearn ? `<button type="button" class="btn btn-soft btn-sm" data-vp-learn="${item.id}" title="Save spoken word as voice alias for 100% future match">+ Learn Alias</button>` : ''}
           </div>
           <button type="button" class="btn btn-ghost btn-icon sm" data-vp-dismiss="${item.id}" title="Dismiss">${Icons.svg(Icons.close, 15)}</button>
         </div>
@@ -5649,10 +6383,11 @@
     }).join('');
 
     const hasApplicable = vp.items.some(i => i.checked && i.selectedProductId);
+    const isAutoReview = Boolean(AppState.db.settings.voiceAutoAdd !== false);
     return `
       <div class="voice-parsed-tray">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <span class="small fw-700">ઓળખાયેલ આદેશ (Review before adding to cart):</span>
+          <span class="small fw-700">${isAutoReview ? 'બાકી રહેલી / અસ્પષ્ટ વસ્તુઓ (Confirm below):' : 'ઓળખાયેલ આદેશ (Review before adding to cart):'}</span>
           <div class="flex gap-1">
             <button type="button" class="btn btn-secondary btn-sm" id="vp-clear-btn">${Utils.escapeHtml(t('clearTranscript'))}</button>
             <button type="button" class="btn btn-primary btn-sm" id="vp-apply-btn" ${hasApplicable ? '' : 'disabled'}>${Icons.svg(Icons.check, 14)} ${Utils.escapeHtml(t('applyParsed'))}</button>
@@ -5715,6 +6450,8 @@
                   <span class="voice-status-title">${Utils.escapeHtml(vTitle)}</span>
                   <span class="badge badge-neutral">${Utils.escapeHtml(db.settings.voiceLanguage || 'gu-IN')}</span>
                   ${AppState.pos.voiceConfidence ? `<span class="badge badge-info">Conf ${Math.round(AppState.pos.voiceConfidence * 100)}%</span>` : ''}
+                  <button type="button" class="voice-toggle-pill ${db.settings.voiceAutoAdd !== false ? 'on' : ''}" id="voice-toggle-autoadd" title="Add clear voice matches straight to cart without extra clicks">⚡ Auto-Add: ${db.settings.voiceAutoAdd !== false ? 'ON' : 'OFF'}</button>
+                  <button type="button" class="voice-toggle-pill ${db.settings.voiceContinuous !== false ? 'on' : ''}" id="voice-toggle-cont" title="Keep mic listening continuously across pauses">↻ Continuous: ${db.settings.voiceContinuous !== false ? 'ON' : 'OFF'}</button>
                 </div>
                 <div class="voice-hint">${Utils.escapeHtml(AppState.pos.voiceMessage || t('voiceExample'))}</div>
                 <div class="flex gap-1 flex-wrap mt-2">
@@ -5725,9 +6462,15 @@
               </div>
             </div>
 
+            ${AppState.pos.voiceHistory && AppState.pos.voiceHistory.length ? `
+              <div class="voice-history" aria-label="Voice history">
+                ${AppState.pos.voiceHistory.slice(0, 6).map(h => `<span class="vh-chip ${h.status}" title="${Utils.escapeHtml(h.text)}">${h.status === 'ok' ? '✓' : h.status === 'warn' ? '?' : '!'} ${Utils.escapeHtml(h.summary)}</span>`).join('')}
+              </div>
+            ` : ''}
+
             ${AppState.pos.voiceTranscript ? `
               <div class="voice-transcript" id="voice-transcript-box">
-                <span class="xs muted fw-700">TRANSCRIPT:</span> ${Utils.escapeHtml(AppState.pos.voiceTranscript)}
+                <span class="xs muted fw-700">${VoiceEngine.sessionActive ? 'LIVE:' : 'LAST:'}</span> ${Utils.escapeHtml(AppState.pos.voiceTranscript)}
               </div>
             ` : ''}
 
@@ -5809,7 +6552,7 @@
                   ? `<span class="badge badge-info">${t('manualRateTag')}</span>`
                   : `<span class="badge badge-neutral">${t('stdRateTag')}</span>`;
                 return `
-                  <div class="cart-line" data-cart-idx="${idx}">
+                  <div class="cart-line ${AppState.pos.lastAddedProdIds && AppState.pos.lastAddedProdIds.has(it.productId) ? 'just-added' : ''}" data-cart-idx="${idx}">
                     <div class="cart-line-top">
                       <div style="min-width:0;flex:1;">
                         <div class="cart-line-name">${Utils.escapeHtml(it.productNameSnapshot)}</div>
@@ -5897,35 +6640,56 @@
       });
     });
 
-    // Voice microphone button
+    // Auto-Add & Continuous toggles
+    const aaBtn = root.querySelector('#voice-toggle-autoadd');
+    if (aaBtn) aaBtn.addEventListener('click', () => {
+      AppState.db.settings.voiceAutoAdd = AppState.db.settings.voiceAutoAdd === false;
+      Store.commit();
+      UI.toast(`Voice Auto-Add ${AppState.db.settings.voiceAutoAdd ? 'ON (sidha cart me add hoga)' : 'OFF (pehle review dikhega)'}`, 'info', 2500);
+      App.renderView();
+    });
+    const contBtn = root.querySelector('#voice-toggle-cont');
+    if (contBtn) contBtn.addEventListener('click', () => {
+      AppState.db.settings.voiceContinuous = AppState.db.settings.voiceContinuous === false;
+      Store.commit();
+      UI.toast(`Continuous listening ${AppState.db.settings.voiceContinuous ? 'ON' : 'OFF'}`, 'info', 2200);
+      App.renderView();
+    });
+
+    // Voice microphone button (true continuous auto-restarting session!)
     const micBtn = root.querySelector('#voice-mic-btn');
     if (micBtn && VoiceEngine.isSupported()) {
       micBtn.addEventListener('click', () => {
-        if (VoiceEngine.isListening) {
+        if (VoiceEngine.sessionActive || VoiceEngine.isListening) {
           VoiceEngine.stopListening();
           AppState.pos.voiceStatus = 'idle';
+          AppState.pos.voiceMessage = 'Listening stopped. Previous cart items stay safe.';
           App.renderView();
           return;
         }
         AppState.pos.voiceStatus = 'listening';
-        AppState.pos.voiceMessage = '';
+        AppState.pos.voiceMessage = AppState.db.settings.voiceContinuous !== false
+          ? 'Continuous mic ON — speak items one by one, pauses won\'t stop it!'
+          : 'Listening... speak product name & quantity.';
         App.renderView();
         VoiceEngine.startListening({
           lang: AppState.db.settings.voiceLanguage || 'gu-IN',
+          continuous: AppState.db.settings.voiceContinuous !== false,
           onState: (st) => {
-            AppState.pos.voiceStatus = st;
+            AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : st;
             App.renderView();
           },
           onInterim: (txt) => {
             AppState.pos.voiceTranscript = txt;
-            const box = document.getElementById('voice-transcript-box');
-            if (box) box.textContent = 'TRANSCRIPT: ' + txt;
+            let box = document.getElementById('voice-transcript-box');
+            if (box) {
+              box.innerHTML = `<span class="xs muted fw-700">LIVE:</span> ${Utils.escapeHtml(txt)}`;
+            }
           },
-          onFinal: (txt, conf) => {
+          onFinal: (txt, conf, alts) => {
             AppState.pos.voiceTranscript = txt;
             AppState.pos.voiceConfidence = conf || null;
-            AppState.pos.voiceStatus = 'processing';
-            App.processVoiceTranscript(txt);
+            App.processVoiceTranscript(txt, alts);
           },
           onError: (code, msg) => {
             AppState.pos.voiceStatus = code === 'aborted' ? 'idle' : 'error';
@@ -5945,7 +6709,8 @@
       if (!txt) return UI.toast('Enter a Gujarati, Hindi or English command first.', 'warning');
       AppState.pos.voiceTranscript = txt;
       AppState.pos.voiceConfidence = null;
-      App.processVoiceTranscript(txt);
+      if (cmdInp) cmdInp.value = '';
+      App.processVoiceTranscript(txt, [{ transcript: txt, confidence: 1 }]);
     };
     if (parseBtn) parseBtn.addEventListener('click', runManualParse);
     if (cmdInp) cmdInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runManualParse(); } });
@@ -5962,8 +6727,7 @@
     const vpClear = root.querySelector('#vp-clear-btn');
     if (vpClear) vpClear.addEventListener('click', () => {
       AppState.pos.voiceParsed = null;
-      AppState.pos.voiceTranscript = '';
-      AppState.pos.voiceStatus = 'idle';
+      AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : 'idle';
       AppState.pos.voiceMessage = '';
       App.renderView();
     });
@@ -5979,8 +6743,65 @@
         const it = AppState.pos.voiceParsed && AppState.pos.voiceParsed.items.find(x => x.id === sel.dataset.vpProd);
         if (it) {
           it.selectedProductId = sel.value;
-          it.checked = true;
-          it.status = 'matched';
+          it.checked = Boolean(sel.value);
+          if (sel.value && it.status === 'not_found') it.status = 'low_confidence';
+          else if (sel.value) it.status = 'matched';
+        }
+        App.renderView();
+      });
+    });
+    root.querySelectorAll('[data-vp-learn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const vp = AppState.pos.voiceParsed;
+        const it = vp && vp.items.find(x => x.id === btn.dataset.vpLearn);
+        if (!it || !it.selectedProductId) return;
+        const prod = AppState.db.products.find(p => p.id === it.selectedProductId);
+        if (!prod) return;
+        const aliasClean = String(it.query || '').trim();
+        if (aliasClean) {
+          if (!Array.isArray(prod.aliases)) prod.aliases = [];
+          const exists = prod.aliases.some(a => VoiceEngine.normalizeText(a) === VoiceEngine.normalizeText(aliasClean));
+          if (!exists) {
+            prod.aliases.push(aliasClean);
+            prod.updatedAt = new Date().toISOString();
+            Store.logActivity('VOICE_ALIAS_LEARNED', 'products', 'product', prod.id, prod.sku || '', `Learned voice alias "${aliasClean}" → ${prod.name}`);
+            Store.commit();
+          }
+        }
+        // Also immediately apply this item to cart if stock allows
+        let appliedOk = false;
+        if (it.action === 'remove') {
+          AppState.pos.items = AppState.pos.items.filter(c => c.productId !== prod.id);
+          appliedOk = true;
+        } else if (it.action === 'update_qty') {
+          const ex = AppState.pos.items.find(c => c.productId === prod.id);
+          if (ex) {
+            if (!AppState.db.settings.allowNegativeStock && it.qty > Utils.toNum(prod.stock)) {
+              UI.toast(`Alias "${aliasClean}" saved, but insufficient stock for ${prod.name} (max ${Utils.formatQty(prod.stock)})`, 'warning', 4500);
+            } else {
+              ex.qty = Utils.round2(it.qty);
+              appliedOk = true;
+            }
+          } else {
+            appliedOk = addProductToCart(prod.id, it.qty, true);
+          }
+        } else {
+          appliedOk = addProductToCart(prod.id, it.qty, true);
+        }
+        if (appliedOk) {
+          if (it.action !== 'remove') {
+            AppState.pos.lastAddedProdIds = new Set([prod.id]);
+            App.scheduleFlashClear();
+          }
+          syncPosDefaultPayment();
+          vp.items = vp.items.filter(x => x.id !== it.id);
+          if (!vp.items.length) AppState.pos.voiceParsed = null;
+          AppState.pos.voiceHistory.unshift({ id: Utils.uid('vh'), text: it.rawClause, status: 'ok', summary: `${Utils.formatQty(it.qty)}× ${prod.name} (learned)` });
+          if (AppState.pos.voiceHistory.length > 8) AppState.pos.voiceHistory.length = 8;
+          UI.toast(`Saved "${aliasClean}" → ${prod.name} & added to cart!`, 'success', 3500);
+        } else {
+          AppState.pos.voiceHistory.unshift({ id: Utils.uid('vh'), text: it.rawClause, status: 'warn', summary: `Learned "${aliasClean}" · low stock` });
+          if (AppState.pos.voiceHistory.length > 8) AppState.pos.voiceHistory.length = 8;
         }
         App.renderView();
       });
@@ -6251,7 +7072,8 @@
           AppState.pos.paymentMode = db.settings.defaultPaymentMode || 'cash';
           AppState.pos.payCash = 0; AppState.pos.payUpi = 0; AppState.pos.payBank = 0;
           AppState.pos.usedVoice = false; AppState.pos.usedManual = false; AppState.pos.source = 'manual';
-          AppState.pos.voiceParsed = null; AppState.pos.voiceTranscript = ''; AppState.pos.voiceStatus = 'idle'; AppState.pos.voiceMessage = '';
+          AppState.pos.voiceParsed = null; AppState.pos.voiceTranscript = ''; AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : 'idle'; AppState.pos.voiceMessage = '';
+          AppState.pos.voiceHistory = []; AppState.pos.lastAddedProdIds = new Set();
           close();
           UI.toast(`Invoice ${res.sale.invoiceNo} saved!`, 'success', 3500);
           App.renderView();
@@ -8275,6 +9097,7 @@
         }
       });
 
+      CustomSelect.init();
       App.renderShell();
       App.renderView();
       App.updateStorageMeter();
@@ -8343,6 +9166,10 @@
     },
 
     renderView() {
+      CustomSelect.close();
+      const prevCmdEl = document.getElementById('voice-manual-cmd');
+      const prevCmdVal = prevCmdEl ? prevCmdEl.value : '';
+      const prevCmdFocused = prevCmdEl && document.activeElement === prevCmdEl;
       const root = document.getElementById('view-root');
       const viewFn = Views[AppState.view] || Views.dashboard;
       root.innerHTML = viewFn();
@@ -8351,6 +9178,18 @@
       });
       const bindFn = Views[AppState.view + 'Bind'];
       if (typeof bindFn === 'function') bindFn(root);
+      CustomSelect.enhanceAll(root);
+      if (prevCmdVal || prevCmdFocused) {
+        const nextCmdEl = document.getElementById('voice-manual-cmd');
+        if (nextCmdEl) {
+          if (prevCmdVal) nextCmdEl.value = prevCmdVal;
+          if (prevCmdFocused) {
+            nextCmdEl.focus();
+            const len = nextCmdEl.value.length;
+            try { nextCmdEl.setSelectionRange(len, len); } catch {}
+          }
+        }
+      }
       App.updateStorageMeter();
     },
 
@@ -8375,25 +9214,166 @@
       }
     },
 
-    processVoiceTranscript(transcript) {
+    _flashTimer: null,
+
+    pushVoiceHistory(text, status, summary) {
+      if (!Array.isArray(AppState.pos.voiceHistory)) AppState.pos.voiceHistory = [];
+      AppState.pos.voiceHistory.unshift({
+        id: Utils.uid('vh'),
+        text: String(text || ''),
+        status: status || 'ok',
+        summary: String(summary || '')
+      });
+      if (AppState.pos.voiceHistory.length > 8) AppState.pos.voiceHistory.length = 8;
+    },
+
+    scheduleFlashClear() {
+      if (App._flashTimer) clearTimeout(App._flashTimer);
+      App._flashTimer = setTimeout(() => {
+        AppState.pos.lastAddedProdIds = new Set();
+        document.querySelectorAll('.cart-line.just-added').forEach(el => el.classList.remove('just-added'));
+      }, 1350);
+    },
+
+    processVoiceTranscript(transcript, alternatives = null) {
       const threshold = Utils.toNum(AppState.db.settings.voiceConfidenceThreshold, 0.48);
-      const parsed = VoiceEngine.parseTranscript(transcript, AppState.db.products, threshold);
-      AppState.pos.voiceParsed = parsed;
+      let parsed;
+      let winningText = String(transcript || '').trim();
+      if (Array.isArray(alternatives) && alternatives.length) {
+        const best = VoiceEngine.pickBestAlternative(alternatives, AppState.db.products, threshold);
+        parsed = best.parsed;
+        winningText = best.transcript || winningText;
+        AppState.pos.voiceTranscript = winningText;
+        if (best.confidence) AppState.pos.voiceConfidence = best.confidence;
+      } else {
+        parsed = VoiceEngine.parseTranscript(winningText, AppState.db.products, threshold);
+        AppState.pos.voiceTranscript = winningText;
+      }
+
       if (parsed.type === 'command') {
-        AppState.pos.voiceStatus = 'success';
-        AppState.pos.voiceMessage = `Command: ${parsed.command}`;
+        const cmdLabels = { clear_cart: 'Clear Cart', undo_last: 'Undo Last', read_total: 'Read Total', finish_bill: 'Finish Bill' };
+        App.pushVoiceHistory(winningText, 'ok', `Cmd: ${cmdLabels[parsed.command] || parsed.command}`);
+        AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : 'success';
+        AppState.pos.voiceMessage = `Command: ${cmdLabels[parsed.command] || parsed.command}`;
         App.execVoiceCommand(parsed.command);
         return;
       }
-      if (!parsed.items.length) {
-        AppState.pos.voiceStatus = 'error';
+
+      if (!parsed.items || !parsed.items.length) {
+        const shortTxt = winningText.length > 26 ? `${winningText.slice(0, 26)}…` : winningText;
+        App.pushVoiceHistory(winningText, 'err', shortTxt || 'Unrecognized');
+        AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : 'error';
         AppState.pos.voiceMessage = 'No product command recognized. Try speaking product name & quantity clearly.';
+        App.renderView();
+        return;
+      }
+
+      const autoAddOn = AppState.db.settings.voiceAutoAdd !== false;
+      const existingReview = (AppState.pos.voiceParsed && Array.isArray(AppState.pos.voiceParsed.items))
+        ? AppState.pos.voiceParsed.items.slice()
+        : [];
+
+      if (autoAddOn) {
+        const autoAddedSummaries = [];
+        const flashIds = new Set();
+        const reviewItems = [];
+        let addedCount = 0, updatedCount = 0, removedCount = 0;
+
+        parsed.items.forEach(item => {
+          if (item.status === 'matched' && item.selectedProductId) {
+            const prod = AppState.db.products.find(p => p.id === item.selectedProductId);
+            if (!prod) {
+              reviewItems.push(item);
+              return;
+            }
+            if (item.action === 'remove') {
+              const before = AppState.pos.items.length;
+              AppState.pos.items = AppState.pos.items.filter(c => c.productId !== prod.id);
+              if (AppState.pos.items.length < before) {
+                removedCount++;
+                autoAddedSummaries.push(`-${prod.name}`);
+                App.pushVoiceHistory(item.rawClause, 'ok', `Removed ${prod.name}`);
+              } else {
+                App.pushVoiceHistory(item.rawClause, 'warn', `${prod.name} not in cart`);
+              }
+            } else if (item.action === 'update_qty') {
+              const existing = AppState.pos.items.find(c => c.productId === prod.id);
+              if (existing) {
+                if (!AppState.db.settings.allowNegativeStock && item.qty > Utils.toNum(prod.stock)) {
+                  item.checked = false;
+                  item.status = 'low_confidence';
+                  reviewItems.push(item);
+                  App.pushVoiceHistory(item.rawClause, 'warn', `${prod.name}: low stock`);
+                  UI.toast(`Insufficient stock for ${prod.name} (max ${Utils.formatQty(prod.stock)})`, 'warning', 4000);
+                } else {
+                  existing.qty = Utils.round2(item.qty);
+                  updatedCount++;
+                  flashIds.add(prod.id);
+                  autoAddedSummaries.push(`${Utils.formatQty(item.qty)}× ${prod.name}`);
+                  App.pushVoiceHistory(item.rawClause, 'ok', `Set ${Utils.formatQty(item.qty)}× ${prod.name}`);
+                }
+              } else if (addProductToCart(prod.id, item.qty, true)) {
+                addedCount++;
+                flashIds.add(prod.id);
+                autoAddedSummaries.push(`${Utils.formatQty(item.qty)}× ${prod.name}`);
+                App.pushVoiceHistory(item.rawClause, 'ok', `${Utils.formatQty(item.qty)}× ${prod.name}`);
+              } else {
+                item.checked = false;
+                reviewItems.push(item);
+                App.pushVoiceHistory(item.rawClause, 'warn', `${prod.name}: low stock`);
+              }
+            } else {
+              if (addProductToCart(prod.id, item.qty, true)) {
+                addedCount++;
+                flashIds.add(prod.id);
+                autoAddedSummaries.push(`${Utils.formatQty(item.qty)}× ${prod.name}`);
+                App.pushVoiceHistory(item.rawClause, 'ok', `${Utils.formatQty(item.qty)}× ${prod.name}`);
+              } else {
+                item.checked = false;
+                reviewItems.push(item);
+                App.pushVoiceHistory(item.rawClause, 'warn', `${prod.name}: low stock`);
+              }
+            }
+          } else {
+            reviewItems.push(item);
+            const tag = item.status === 'ambiguous' ? 'Ambiguous' : item.status === 'not_found' ? 'Not found' : 'Check';
+            App.pushVoiceHistory(item.rawClause, item.status === 'not_found' ? 'err' : 'warn', `${tag}: ${item.query}`);
+          }
+        });
+
+        if (flashIds.size) {
+          syncPosDefaultPayment();
+          AppState.pos.lastAddedProdIds = flashIds;
+          App.scheduleFlashClear();
+        } else if (removedCount) {
+          syncPosDefaultPayment();
+        }
+
+        const mergedReview = existingReview.concat(reviewItems);
+        AppState.pos.voiceParsed = mergedReview.length
+          ? { type: 'items', items: mergedReview, transcript: winningText }
+          : null;
+
+        const totalAuto = addedCount + updatedCount + removedCount;
+        AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : (reviewItems.length && !totalAuto ? 'error' : 'success');
+        if (totalAuto && reviewItems.length) {
+          AppState.pos.voiceMessage = `Auto-added ${totalAuto} item(s). ${reviewItems.length} item(s) need confirmation below.`;
+          UI.toast(`✓ ${autoAddedSummaries.join(', ')} added!`, 'success', 2600);
+        } else if (totalAuto) {
+          AppState.pos.voiceMessage = `Auto-added ${totalAuto} item(s) straight to cart! Keep speaking next item.`;
+          UI.toast(`✓ ${autoAddedSummaries.join(', ')}`, 'success', 2200);
+        } else {
+          AppState.pos.voiceMessage = `${reviewItems.length} item(s) need quick confirmation below (select product & tap "+ Learn Alias" to teach).`;
+        }
       } else {
+        // Manual review mode (Auto-Add OFF): append instead of wiping previous pending items
+        const merged = existingReview.concat(parsed.items);
+        AppState.pos.voiceParsed = { type: 'items', items: merged, transcript: winningText };
         const needsReview = parsed.items.some(i => i.status !== 'matched');
-        AppState.pos.voiceStatus = 'success';
+        AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : 'success';
         AppState.pos.voiceMessage = needsReview
           ? 'Some items need review (ambiguous / low confidence / unknown). Select carefully before applying.'
-          : `${parsed.items.length} item(s) matched. Tap "${t('applyParsed')}" to add to cart.`;
+          : `${parsed.items.length} item(s) queued. Tap "${t('applyParsed')}" to add to cart.`;
       }
       App.renderView();
     },
@@ -8401,6 +9381,9 @@
     execVoiceCommand(cmd) {
       if (cmd === 'clear_cart') {
         AppState.pos.items = [];
+        AppState.pos.voiceParsed = null;
+        AppState.pos.voiceHistory = [];
+        AppState.pos.lastAddedProdIds = new Set();
         syncPosDefaultPayment();
         UI.toast('Cart cleared.', 'info');
         App.renderView();
@@ -8432,6 +9415,7 @@
       const vp = AppState.pos.voiceParsed;
       if (!vp || !vp.items) return;
       let added = 0, updated = 0, removed = 0;
+      const flashIds = new Set();
       vp.items.forEach(item => {
         if (!item.checked || !item.selectedProductId) return;
         const prod = AppState.db.products.find(p => p.id === item.selectedProductId);
@@ -8439,7 +9423,10 @@
         if (item.action === 'remove') {
           const before = AppState.pos.items.length;
           AppState.pos.items = AppState.pos.items.filter(c => c.productId !== prod.id);
-          if (AppState.pos.items.length < before) removed++;
+          if (AppState.pos.items.length < before) {
+            removed++;
+            App.pushVoiceHistory(item.rawClause, 'ok', `Removed ${prod.name}`);
+          }
         } else if (item.action === 'update_qty') {
           const existing = AppState.pos.items.find(c => c.productId === prod.id);
           if (existing) {
@@ -8449,16 +9436,28 @@
             }
             existing.qty = Utils.round2(item.qty);
             updated++;
+            flashIds.add(prod.id);
+            App.pushVoiceHistory(item.rawClause, 'ok', `Set ${Utils.formatQty(item.qty)}× ${prod.name}`);
           } else if (addProductToCart(prod.id, item.qty, true)) {
             added++;
+            flashIds.add(prod.id);
+            App.pushVoiceHistory(item.rawClause, 'ok', `${Utils.formatQty(item.qty)}× ${prod.name}`);
           }
         } else {
-          if (addProductToCart(prod.id, item.qty, true)) added++;
+          if (addProductToCart(prod.id, item.qty, true)) {
+            added++;
+            flashIds.add(prod.id);
+            App.pushVoiceHistory(item.rawClause, 'ok', `${Utils.formatQty(item.qty)}× ${prod.name}`);
+          }
         }
       });
+      if (flashIds.size) {
+        AppState.pos.lastAddedProdIds = flashIds;
+        App.scheduleFlashClear();
+      }
       syncPosDefaultPayment();
       AppState.pos.voiceParsed = null;
-      AppState.pos.voiceStatus = 'idle';
+      AppState.pos.voiceStatus = VoiceEngine.sessionActive ? 'listening' : 'idle';
       AppState.pos.voiceMessage = `Applied: ${added} added, ${updated} updated, ${removed} removed.`;
       UI.toast(`Cart updated (${added} added, ${updated} updated, ${removed} removed)`, 'success');
       App.renderView();
@@ -8488,6 +9487,8 @@
       AppState.pos.items = [];
       AppState.pos.customerId = '';
       AppState.pos.voiceParsed = null;
+      AppState.pos.voiceHistory = [];
+      AppState.pos.lastAddedProdIds = new Set();
       Store.commit();
       App.renderShell();
       App.renderView();
