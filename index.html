@@ -1500,6 +1500,119 @@
       100% { background: transparent; padding-left: 0; padding-right: 0; }
     }
 
+    /* POS Live Customer Search Bar */
+    .pos-cust-search-wrap { position: relative; }
+    .pos-cust-search-wrap .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .pos-cust-search-input {
+      padding-left: 30px !important;
+      padding-right: 28px !important;
+      font-size: 12.5px !important;
+      background: var(--surface) !important;
+    }
+    .pos-cust-clear-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .pos-cust-clear-btn:hover { background: var(--surface-alt); color: var(--ink); }
+    .pos-cust-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      max-height: 230px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .pos-cust-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .pos-cust-item:hover, .pos-cust-item.active { background: var(--primary-soft); color: var(--primary); }
+    .pos-cust-item-meta { display: flex; flex-direction: column; min-width: 0; }
+    .pos-cust-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pos-cust-item-sub { font-size: 11px; color: var(--ink-muted); }
+    .pos-cust-empty { padding: 10px 12px; font-size: 12px; color: var(--ink-muted); text-align: center; }
+
+    /* Voice Stock-In Panel (Products & Stock View) */
+    .sv-panel {
+      background: linear-gradient(135deg, #eefaf3 0%, #f7fbf8 100%);
+      border: 1px solid #bce3cc;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .sv-queue {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sv-row {
+      display: grid;
+      grid-template-columns: 24px minmax(120px, 1fr) minmax(160px, 1.3fr) 86px minmax(105px, auto) auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .sv-row.needs-review { border-color: #f0cfa0; background: #fffcf5; }
+    .sv-stock-preview {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      .sv-row {
+        grid-template-columns: 24px 1fr auto;
+      }
+      .sv-row > .sv-prod-col,
+      .sv-row > .sv-qty-col,
+      .sv-row > .sv-stock-preview {
+        grid-column: 1 / -1;
+      }
+    }
+
     /* =====================================================================
        PRINT STYLESHEET (Invoice A4 / Thermal 58mm / 80mm / Save as PDF)
     ===================================================================== */
@@ -1865,7 +1978,12 @@
       confirmBeforeSave: 'કન્ફર્મ કર્યા વગર બિલ સાચવવામાં કે સ્ટોક ઘટાડવામાં આવતો નથી.',
       cartTitle: 'બિલ કાર્ટ',
       voiceCmdPlaceholder: 'અહીં બોલેલો/ટેસ્ટ આદેશ લખો: દા.ત. "એક વિમલ, બે તાનસેન, ત્રણ ગોલ્ડ ફ્લેક આપો"',
-      posSearchPlaceholder: 'પ્રોડક્ટ શોધો (ગુજરાતી / Hindi / English / SKU)...'
+      posSearchPlaceholder: 'પ્રોડક્ટ શોધો (ગુજરાતી / Hindi / English / SKU)...',
+      custSearchPlaceholder: 'ગ્રાહક શોધો (નામ / ફોન)...',
+      voiceStockTitle: 'વૉઇસથી નવો સ્ટોક ઉમેરો',
+      voiceStockHint: 'બોલો: "દસ વિમલ નો નવો સ્ટોક આવ્યો, વીસ તાનસેન"',
+      voiceStockPlaceholder: 'ટાઇપ / બોલો: દા.ત. દસ વિમલ નવો સ્ટોક આવ્યો, 20 તાનસેન',
+      confirmAddStock: 'કન્ફર્મ કરો & સ્ટોક ઉમેરો'
     },
     hi: {
       appTagline: 'वॉइस बिलिंग & खाता',
@@ -1982,7 +2100,12 @@
       confirmBeforeSave: 'पुष्टि के बिना बिल सहेजा या स्टॉक घटाया नहीं जाता।',
       cartTitle: 'बिल कार्ट',
       voiceCmdPlaceholder: 'यहाँ बोला हुआ/टेस्ट आदेश लिखें: उदा. "एक विमल, दो तानसेन, तीन गोल्ड फ्लेक दो"',
-      posSearchPlaceholder: 'प्रोडक्ट खोजें (ગુજરાતી / Hindi / English / SKU)...'
+      posSearchPlaceholder: 'प्रोडक्ट खोजें (ગુજરાતી / Hindi / English / SKU)...',
+      custSearchPlaceholder: 'ग्राहक खोजें (नाम / फोन)...',
+      voiceStockTitle: 'वॉइस से नया स्टॉक जोड़ें',
+      voiceStockHint: 'बोलें: "दस विमल नया स्टॉक आया, बीस तानसेन"',
+      voiceStockPlaceholder: 'टाइप / बोलें: उदा. दस विमल नया स्टॉक आया, 20 तानसेन',
+      confirmAddStock: 'कन्फर्म करें & स्टॉक जोड़ें'
     },
     en: {
       appTagline: 'Voice Billing & Ledger',
@@ -2099,7 +2222,12 @@
       confirmBeforeSave: 'Bills and stock deductions are never saved without explicit confirmation.',
       cartTitle: 'Bill Cart',
       voiceCmdPlaceholder: 'Type voice/test command: e.g. "એક વિમલ, બે તાનસેન" or "two vimal, one tansen"',
-      posSearchPlaceholder: 'Search products (Gujarati / Hindi / English / SKU)...'
+      posSearchPlaceholder: 'Search products (Gujarati / Hindi / English / SKU)...',
+      custSearchPlaceholder: 'Search customer (name / phone)...',
+      voiceStockTitle: 'Add New Stock by Voice',
+      voiceStockHint: 'Say: "10 Vimal new stock arrived, 20 Tansen"',
+      voiceStockPlaceholder: 'Type / speak: e.g. 10 Vimal new stock, 20 Tansen',
+      confirmAddStock: 'Confirm & Add Stock'
     }
   };
 
@@ -3631,6 +3759,45 @@
         reason || '');
       Store.commit();
       return { ok: true, prev, next };
+    },
+
+    batchStockIn(entries, reason = 'Voice Stock-In') {
+      const db = AppState.db;
+      const valid = (entries || []).filter(e => e && e.productId && Utils.toNum(e.qty) > 0);
+      if (!valid.length) return { ok: false, error: 'No valid stock items to add.' };
+      const refNo = Store.nextRef('stockAdj', 'STK', Utils.todayISO());
+      const nowISO = new Date().toISOString();
+      const updated = [];
+      valid.forEach(e => {
+        const prod = db.products.find(p => p.id === e.productId);
+        if (!prod) return;
+        const delta = Utils.round2(Utils.toNum(e.qty));
+        if (delta <= 0) return;
+        const prev = Utils.round2(prod.stock || 0);
+        const next = Utils.round2(prev + delta);
+        prod.stock = next;
+        prod.updatedAt = nowISO;
+        Store.addStockMovement({
+          productId: prod.id,
+          productNameSnapshot: prod.name,
+          type: 'adjustment',
+          qtyChange: delta,
+          prevStock: prev,
+          newStock: next,
+          unitCostSnapshot: Utils.round2(prod.purchasePrice || 0),
+          refType: 'voice_stock_in',
+          refId: refNo,
+          refNo,
+          reason: String(e.reason || reason || 'Voice Stock-In').trim()
+        });
+        updated.push({ productId: prod.id, name: prod.name, delta, prev, next, unit: prod.unit || '' });
+      });
+      if (!updated.length) return { ok: false, error: 'No matching products found.' };
+      const summaryText = updated.map(u => `${u.name} +${Utils.formatQty(u.delta)} (${Utils.formatQty(u.prev)}→${Utils.formatQty(u.next)})`).join(', ');
+      Store.logActivity('VOICE_STOCK_IN', 'products', 'stock_batch', refNo, refNo,
+        `Voice Stock-In (${updated.length} item(s)): ${summaryText}`, reason || '');
+      Store.commit();
+      return { ok: true, refNo, updated };
     }
   };
 
@@ -3660,7 +3827,8 @@
       'સોળ': 16, 'સત્તર': 17, 'અઢાર': 18, 'ઓગણીસ': 19, 'ઓગનીસ': 19,
       'વીસ': 20, 'એકવીસ': 21, 'બાવીસ': 22, 'તેવીસ': 23, 'ચોવીસ': 24, 'પચ્ચીસ': 25,
       'છવ્વીસ': 26, 'સત્તાવીસ': 27, 'અઠ્ઠાવીસ': 28, 'ઓગણત્રીસ': 29, 'ત્રીસ': 30,
-      'ચાલીસ': 40, 'પચાસ': 50, 'સાઠ': 60, 'સિત્તેર': 70, 'એંસી': 80, 'નેવું': 90, 'સો': 100,
+      'પાંત્રીસ': 35, 'ચાલીસ': 40, 'પિસ્તાલીસ': 45, 'પચાસ': 50, 'સાઠ': 60, 'સિત્તેર': 70,
+      'એંસી': 80, 'નેવું': 90, 'સો': 100, 'બસો': 200, 'પાંચસો': 500, 'હજાર': 1000,
       'દો': 2, 'તીન': 3, 'પાંચ': 5, // Hindi spoken in Gujarati script
       // Hindi
       'आधा': 0.5, 'आधी': 0.5, 'डेढ़': 1.5, 'ढाई': 2.5,
@@ -3668,13 +3836,14 @@
       'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
       'ग्यारह': 11, 'बारह': 12, 'दर्जन': 12, 'तेरह': 13, 'चौदह': 14, 'पंद्रह': 15,
       'सोलह': 16, 'सत्रह': 17, 'अठारह': 18, 'उन्नीस': 19, 'बीस': 20,
-      'इक्कीस': 21, 'बाईस': 22, 'पच्चीस': 25, 'तीस': 30, 'चालीस': 40, 'पचास': 50, 'सौ': 100,
+      'इक्कीस': 21, 'बाईस': 22, 'पच्चीस': 25, 'तीस': 30, 'पैंतीस': 35, 'चालीस': 40,
+      'पैंतालीस': 45, 'पचास': 50, 'साठ': 60, 'सौ': 100, 'हजार': 1000,
       // English
       'half': 0.5, 'a': 1, 'an': 1, 'one': 1, 'ek': 1, 'two': 2, 'too': 2, 'be': 2,
       'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
       'eleven': 11, 'twelve': 12, 'dozen': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
       'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20,
-      'twentyfive': 25, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100
+      'twentyfive': 25, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100, 'thousand': 1000
     },
 
     FILLER_WORDS: new Set([
@@ -3685,7 +3854,11 @@
       'give', 'me', 'please', 'pls', 'add', 'packet', 'packets', 'pack', 'packs',
       'piece', 'pieces', 'pcs', 'pc', 'box', 'bottle', 'bottles', 'pouch', 'and', 'to', 'cart', 'bill', 'also',
       'કરો', 'બદલો', 'રાખો', 'સેટ', 'ને', 'બદલે', 'करो', 'बदलो', 'रखो', 'से', 'सेट', 'make', 'set', 'change', 'update',
-      'હટાવો', 'કાઢો', 'નહીં', 'રદ', 'हटाओ', 'निकालो', 'नहीं', 'remove', 'delete', 'cancel', 'minus'
+      'હટાવો', 'કાઢો', 'નહીં', 'રદ', 'हटाओ', 'निकालो', 'नहीं', 'remove', 'delete', 'cancel', 'minus',
+      // Stock-in / restock arrival words (Gu / Hi / En)
+      'નવો', 'નવી', 'નવું', 'સ્ટોક', 'સ્ટોકમાં', 'આવ્યો', 'આવી', 'આવ્યું', 'આવ્યા', 'મળ્યો', 'મળ્યા', 'ભરો', 'ભરવો', 'માલ', 'નો', 'ની', 'નું', 'ના', 'માં', 'વધારો', 'જમા',
+      'नया', 'नयी', 'नई', 'स्टॉक', 'आया', 'आई', 'आए', 'आये', 'माल', 'मिला', 'भरो', 'बढ़ाओ', 'का', 'की', 'के', 'में', 'अंदर', 'जमा',
+      'new', 'stock', 'in', 'stockin', 'arrived', 'received', 'came', 'plus', 'of', 'into', 'inventory', 'restock', 'refill', 'added', 'entry', 'carton', 'cartons'
     ]),
 
     isSupported() {
@@ -4677,7 +4850,7 @@
         disabled: o.disabled,
         selected: o.selected
       }));
-      const showSearch = options.length >= 6;
+      const showSearch = options.length >= 6 || select.dataset.csSearch === '1';
       const titleText = CustomSelect.getFieldTitle(select);
 
       const backdrop = document.createElement('div');
@@ -6025,7 +6198,19 @@
       voiceConfidence: null,
       voiceParsed: null, // { type, command, items[] }
       voiceHistory: [], // [{ id, text, status, summary }]
-      lastAddedProdIds: new Set()
+      lastAddedProdIds: new Set(),
+      custSearch: ''
+    },
+
+    // Voice Stock-In state (Products & Stock view)
+    stockVoice: {
+      status: 'idle', // idle | listening | success | error
+      message: '',
+      transcript: '',
+      confidence: null,
+      autoAdd: false, // safe confirm by default; owner can toggle ON for instant stock-in
+      items: [], // [{ id, rawClause, query, qty, status, confidence, selectedProductId, candidates, checked }]
+      history: [] // [{ id, text, status, summary }]
     },
 
     // Filter state per view
@@ -6525,12 +6710,18 @@
                 <strong style="font-size:15px;">${Icons.svg(Icons.billing, 16)} ${Utils.escapeHtml(t('cartTitle'))} (${AppState.pos.items.length})</strong>
                 <button type="button" class="btn btn-ghost btn-sm" id="pos-clear-cart" ${AppState.pos.items.length ? '' : 'disabled'}>${Utils.escapeHtml(t('clearCart'))}</button>
               </div>
+              <div class="pos-cust-search-wrap">
+                <span class="search-icon">${Icons.svg(Icons.search, 14)}</span>
+                <input type="search" id="pos-cust-search" class="input input-sm pos-cust-search-input" placeholder="${Utils.escapeHtml(t('custSearchPlaceholder'))}" value="${Utils.escapeHtml(AppState.pos.custSearch || '')}" autocomplete="off">
+                ${AppState.pos.custSearch ? `<button type="button" class="pos-cust-clear-btn" id="pos-cust-clear" title="Clear" aria-label="Clear search">×</button>` : ''}
+                <div class="pos-cust-results" id="pos-cust-results" style="display:none;"></div>
+              </div>
               <div class="flex gap-2 items-center">
-                <select id="pos-customer-select" class="select select-sm" style="flex:1;">
+                <select id="pos-customer-select" class="select select-sm" data-cs-search="1" style="flex:1;">
                   <option value="">${Utils.escapeHtml(t('walkIn'))}</option>
                   ${db.customers.filter(c => c.active !== false).map(c => {
                     const customCount = Object.keys(c.customPrices || {}).length;
-                    return `<option value="${c.id}" ${c.id === AppState.pos.customerId ? 'selected' : ''}>${Utils.escapeHtml(c.name)}${customCount ? ' ★' : ''}</option>`;
+                    return `<option value="${c.id}" ${c.id === AppState.pos.customerId ? 'selected' : ''}>${Utils.escapeHtml(c.name)}${c.phone ? ' · ' + Utils.escapeHtml(c.phone) : ''}${customCount ? ' ★' : ''}</option>`;
                   }).join('')}
                 </select>
                 <button type="button" class="btn btn-secondary btn-icon sm" id="pos-quick-add-cust" title="Add Customer">${Icons.svg(Icons.plus, 15)}</button>
@@ -6850,19 +7041,104 @@
       });
     });
 
+    // Customer live search bar (filters instantly without re-rendering)
+    const custSearchInp = root.querySelector('#pos-cust-search');
+    const custResults = root.querySelector('#pos-cust-results');
+    const custClearBtn = root.querySelector('#pos-cust-clear');
+    const selectPosCustomerById = (cid) => {
+      AppState.pos.customerId = cid || '';
+      AppState.pos.custSearch = '';
+      refreshCartRatesForCustomer();
+      syncPosDefaultPayment();
+      const cust = getPosCustomer();
+      if (cust && Object.keys(cust.customPrices || {}).length) {
+        UI.toast(`Applied custom rates for ${cust.name}`, 'info', 2200);
+      } else if (cust) {
+        UI.toast(`Customer: ${cust.name}`, 'info', 1600);
+      }
+      App.renderView();
+    };
+    if (custClearBtn) {
+      custClearBtn.addEventListener('click', () => {
+        AppState.pos.custSearch = '';
+        if (custSearchInp) { custSearchInp.value = ''; custSearchInp.focus(); }
+        if (custResults) custResults.style.display = 'none';
+        custClearBtn.style.display = 'none';
+      });
+    }
+    if (custSearchInp && custResults) {
+      let matchesCache = [];
+      let activeCustIdx = 0;
+      const symLocal = AppState.db.settings.currencySymbol || '₹';
+      const renderCustMatches = (query) => {
+        const q = String(query || '').trim().toLowerCase();
+        const activeCusts = AppState.db.customers.filter(c => c.active !== false);
+        const walkInMatch = !q || t('walkIn').toLowerCase().includes(q) || 'walk'.includes(q) || 'સામાન્ય'.includes(q) || 'सामान्य'.includes(q);
+        const filtered = activeCusts.filter(c => {
+          if (!q) return true;
+          return [c.name, c.phone, c.address, c.notes].join(' ').toLowerCase().includes(q);
+        }).slice(0, 12);
+        matchesCache = [];
+        if (walkInMatch) matchesCache.push({ id: '', label: t('walkIn'), phone: '', customCount: 0, bal: 0, isWalkIn: true });
+        filtered.forEach(c => {
+          const bal = Accounting.getCustomerBalance(AppState.db, c.id).outstanding;
+          matchesCache.push({ id: c.id, label: c.name, phone: c.phone || '', customCount: Object.keys(c.customPrices || {}).length, bal, isWalkIn: false });
+        });
+        if (!matchesCache.length) {
+          custResults.innerHTML = `<div class="pos-cust-empty">${Utils.escapeHtml(t('noData'))}</div>`;
+          custResults.style.display = 'block';
+          return;
+        }
+        activeCustIdx = Math.min(activeCustIdx, matchesCache.length - 1);
+        custResults.innerHTML = matchesCache.map((m, i) => `
+          <button type="button" class="pos-cust-item ${i === activeCustIdx ? 'active' : ''}" data-pick-cust="${Utils.escapeHtml(m.id)}">
+            <span class="pos-cust-item-meta">
+              <span class="pos-cust-item-name">${Utils.escapeHtml(m.label)}${m.customCount ? ' <span class="text-warning">★</span>' : ''}</span>
+              ${m.phone ? `<span class="pos-cust-item-sub">${Utils.escapeHtml(m.phone)}${m.customCount ? ` · ${m.customCount} custom rate(s)` : ''}</span>` : (m.customCount ? `<span class="pos-cust-item-sub">${m.customCount} custom rate(s)</span>` : '')}
+            </span>
+            ${m.isWalkIn ? '' : (m.bal > 0 ? `<span class="xs text-danger fw-700 nowrap">${Utils.formatINR(m.bal, symLocal)}</span>` : `<span class="xs text-success fw-600 nowrap">✓</span>`)}
+          </button>
+        `).join('');
+        custResults.style.display = 'block';
+        custResults.querySelectorAll('[data-pick-cust]').forEach(btn => {
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // prevent input blur before click
+            selectPosCustomerById(btn.dataset.pickCust);
+          });
+        });
+      };
+      custSearchInp.addEventListener('focus', () => renderCustMatches(custSearchInp.value));
+      custSearchInp.addEventListener('input', () => {
+        AppState.pos.custSearch = custSearchInp.value;
+        activeCustIdx = 0;
+        renderCustMatches(custSearchInp.value);
+      });
+      custSearchInp.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' && matchesCache.length) {
+          e.preventDefault();
+          activeCustIdx = (activeCustIdx + 1) % matchesCache.length;
+          renderCustMatches(custSearchInp.value);
+        } else if (e.key === 'ArrowUp' && matchesCache.length) {
+          e.preventDefault();
+          activeCustIdx = (activeCustIdx - 1 + matchesCache.length) % matchesCache.length;
+          renderCustMatches(custSearchInp.value);
+        } else if (e.key === 'Enter' && matchesCache.length) {
+          e.preventDefault();
+          selectPosCustomerById(matchesCache[activeCustIdx].id);
+        } else if (e.key === 'Escape') {
+          custResults.style.display = 'none';
+          custSearchInp.blur();
+        }
+      });
+      custSearchInp.addEventListener('blur', () => {
+        setTimeout(() => { if (custResults) custResults.style.display = 'none'; }, 120);
+      });
+    }
+
     // Customer selector -> recalculate prices dynamically!
     const custSel = root.querySelector('#pos-customer-select');
     if (custSel) {
-      custSel.addEventListener('change', () => {
-        AppState.pos.customerId = custSel.value;
-        refreshCartRatesForCustomer();
-        syncPosDefaultPayment();
-        const cust = getPosCustomer();
-        if (cust && Object.keys(cust.customPrices || {}).length) {
-          UI.toast(`Applied custom rates for ${cust.name}`, 'info', 2200);
-        }
-        App.renderView();
-      });
+      custSel.addEventListener('change', () => selectPosCustomerById(custSel.value));
     }
     const quickCustBtn = root.querySelector('#pos-quick-add-cust');
     if (quickCustBtn) quickCustBtn.addEventListener('click', () => Views.openCustomerModal(null, (c) => {
@@ -7787,6 +8063,56 @@
   };
 
   /* --------------------- VIEW F: PRODUCTS & INVENTORY --------------------- */
+  function renderVoiceStockQueue() {
+    const sv = AppState.stockVoice;
+    if (!sv || !sv.items || !sv.items.length) return '';
+    const allProds = AppState.db.products.filter(p => p.active !== false);
+    const readyCount = sv.items.filter(i => i.checked && i.selectedProductId && Utils.toNum(i.qty) > 0).length;
+    return `
+      <div class="sv-queue">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <strong class="small">${sv.items.length} item(s) ready to add to stock:</strong>
+          <div class="flex gap-1">
+            <button type="button" class="btn btn-ghost btn-sm" id="sv-clear-btn">Clear</button>
+            <button type="button" class="btn btn-primary btn-sm" id="sv-confirm-btn" ${readyCount ? '' : 'disabled'}>${Icons.svg(Icons.check, 14)} ${Utils.escapeHtml(t('confirmAddStock'))} (${readyCount})</button>
+          </div>
+        </div>
+        ${sv.items.map(it => {
+          const prod = allProds.find(p => p.id === it.selectedProductId);
+          const badge =
+            it.status === 'matched' ? `<span class="badge badge-success">Matched ${Math.round(it.confidence * 100)}%</span>` :
+            it.status === 'ambiguous' ? `<span class="badge badge-warning">Ambiguous</span>` :
+            it.status === 'low_confidence' ? `<span class="badge badge-warning">Check ${Math.round(it.confidence * 100)}%</span>` :
+            `<span class="badge badge-danger">Not found</span>`;
+          const qtyVal = Utils.round2(Utils.toNum(it.qty, 1));
+          const prevStock = prod ? Utils.round2(prod.stock || 0) : 0;
+          const nextStock = Utils.round2(prevStock + qtyVal);
+          const selectOpts = (it.status === 'ambiguous' || it.status === 'low_confidence') && it.candidates && it.candidates.length
+            ? it.candidates.map(c => `<option value="${c.product.id}" ${c.product.id === it.selectedProductId ? 'selected' : ''}>${Utils.escapeHtml(c.product.name)} (${Math.round(c.score * 100)}%)</option>`).join('')
+            : `<option value="">-- Choose product --</option>` + allProds.map(p => `<option value="${p.id}" ${p.id === it.selectedProductId ? 'selected' : ''}>${Utils.escapeHtml(p.name)}</option>`).join('');
+          return `
+            <div class="sv-row ${it.status !== 'matched' ? 'needs-review' : ''}">
+              <input type="checkbox" data-sv-check="${it.id}" ${it.checked ? 'checked' : ''} ${it.selectedProductId ? '' : 'disabled'} style="width:16px;height:16px;accent-color:var(--primary);">
+              <div>
+                <div class="small fw-700">"${Utils.escapeHtml(it.query || it.rawClause)}"</div>
+                <div class="flex items-center gap-1 flex-wrap mt-1">${badge}</div>
+              </div>
+              <div class="sv-prod-col">
+                <select class="select select-sm" data-sv-prod="${it.id}" data-cs-search="1">${selectOpts}</select>
+                ${it.status !== 'matched' && it.selectedProductId && it.query ? `<button type="button" class="btn btn-soft btn-sm mt-1" data-sv-learn="${it.id}" title="Save this spoken word as a permanent alias">+ Learn Alias</button>` : ''}
+              </div>
+              <div class="sv-qty-col">
+                <input type="number" step="any" min="0.1" class="input input-sm num" data-sv-qty="${it.id}" value="${it.qty}" title="Qty to add">
+              </div>
+              <div class="sv-stock-preview" data-sv-prev="${it.id}">${prod ? `${Utils.formatQty(prevStock)} → ${Utils.formatQty(nextStock)}` : '—'}</div>
+              <button type="button" class="btn btn-ghost btn-icon sm text-danger" data-sv-del="${it.id}" title="Dismiss">${Icons.svg(Icons.close, 15)}</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
   Views.products = function () {
     const db = AppState.db;
     const sym = db.settings.currencySymbol || '₹';
@@ -7801,6 +8127,15 @@
       if (!q) return true;
       return [p.name, p.nameGu, p.nameHi, p.sku, p.category, ...(p.aliases || [])].join(' ').toLowerCase().includes(q);
     });
+    const sv = AppState.stockVoice;
+    const svSupported = VoiceEngine.isSupported();
+    const svState = svSupported ? sv.status : 'unsupported';
+    const svTitle =
+      !svSupported ? t('voiceUnsupported') :
+      svState === 'listening' ? t('voiceListening') :
+      svState === 'success' ? t('voiceSuccess') :
+      svState === 'error' ? t('voiceError') :
+      t('voiceStockTitle');
 
     return `
       <div class="grid grid-3 mb-3">
@@ -7808,6 +8143,39 @@
         ${kpiCard('Stock Value (Cost)', Utils.formatINR(stockSum.stockValueCost, sym), 'At purchase price', Icons.wallet, 'info')}
         ${kpiCard('Stock Value (Sale)', Utils.formatINR(stockSum.stockValueSale, sym), 'At default selling price', Icons.trending, 'success')}
       </div>
+
+      <div class="sv-panel">
+        <div class="voice-row">
+          <button type="button" class="mic-btn ${svState}" id="sv-mic-btn" title="${Utils.escapeHtml(svTitle)}" ${svSupported ? '' : 'disabled'}>
+            ${Icons.svg(svSupported ? Icons.mic : Icons.micOff, 26)}
+          </button>
+          <div class="voice-meta">
+            <div class="voice-status-line">
+              <span class="voice-status-title">${Utils.escapeHtml(svTitle)}</span>
+              <span class="badge badge-neutral">${Utils.escapeHtml(db.settings.voiceLanguage || 'gu-IN')}</span>
+              ${sv.confidence ? `<span class="badge badge-info">Conf ${Math.round(sv.confidence * 100)}%</span>` : ''}
+              <button type="button" class="voice-toggle-pill ${sv.autoAdd ? 'on' : ''}" id="sv-toggle-autoadd" title="When ON, clear exact matches immediately increment stock">⚡ Auto-Add Stock: ${sv.autoAdd ? 'ON' : 'OFF'}</button>
+            </div>
+            <div class="voice-hint">${Utils.escapeHtml(sv.message || t('voiceStockHint'))}</div>
+          </div>
+        </div>
+        ${sv.history && sv.history.length ? `
+          <div class="voice-history">
+            ${sv.history.slice(0, 6).map(h => `<span class="vh-chip ${h.status}" title="${Utils.escapeHtml(h.text)}">${h.status === 'ok' ? '✓' : h.status === 'warn' ? '?' : '!'} ${Utils.escapeHtml(h.summary)}</span>`).join('')}
+          </div>
+        ` : ''}
+        ${sv.transcript ? `
+          <div class="voice-transcript" id="sv-transcript-box">
+            <span class="xs muted fw-700">${VoiceEngine.sessionActive ? 'LIVE:' : 'LAST:'}</span> ${Utils.escapeHtml(sv.transcript)}
+          </div>
+        ` : ''}
+        <div class="voice-cmd-input">
+          <input type="text" id="sv-manual-cmd" class="input input-sm" placeholder="${Utils.escapeHtml(t('voiceStockPlaceholder'))}" value="">
+          <button type="button" class="btn btn-soft btn-sm" id="sv-parse-btn">Parse</button>
+        </div>
+        ${renderVoiceStockQueue()}
+      </div>
+
       <div class="toolbar">
         <div class="toolbar-group" style="flex:1;">
           <div class="search-box">
@@ -7865,6 +8233,126 @@
   };
 
   Views.productsBind = function (root) {
+    // Voice Stock-In bindings
+    const svAutoBtn = root.querySelector('#sv-toggle-autoadd');
+    if (svAutoBtn) svAutoBtn.addEventListener('click', () => {
+      AppState.stockVoice.autoAdd = !AppState.stockVoice.autoAdd;
+      UI.toast(`Voice Stock Auto-Add ${AppState.stockVoice.autoAdd ? 'ON (exact matches seedha stock me judenge)' : 'OFF (pehle confirmation dikhega)'}`, 'info', 2800);
+      App.renderView();
+    });
+    const svMic = root.querySelector('#sv-mic-btn');
+    if (svMic && VoiceEngine.isSupported()) {
+      svMic.addEventListener('click', () => {
+        if (VoiceEngine.sessionActive || VoiceEngine.isListening) {
+          VoiceEngine.stopListening();
+          AppState.stockVoice.status = 'idle';
+          AppState.stockVoice.message = 'Listening stopped. Queued stock items stay safe.';
+          App.renderView();
+          return;
+        }
+        AppState.stockVoice.status = 'listening';
+        AppState.stockVoice.message = 'Listening for stock-in... speak product & new quantity.';
+        App.renderView();
+        VoiceEngine.startListening({
+          lang: AppState.db.settings.voiceLanguage || 'gu-IN',
+          continuous: AppState.db.settings.voiceContinuous !== false,
+          onState: (st) => {
+            AppState.stockVoice.status = VoiceEngine.sessionActive ? 'listening' : st;
+            App.renderView();
+          },
+          onInterim: (txt) => {
+            AppState.stockVoice.transcript = txt;
+            const box = document.getElementById('sv-transcript-box');
+            if (box) box.innerHTML = `<span class="xs muted fw-700">LIVE:</span> ${Utils.escapeHtml(txt)}`;
+          },
+          onFinal: (txt, conf, alts) => {
+            AppState.stockVoice.transcript = txt;
+            AppState.stockVoice.confidence = conf || null;
+            App.processStockVoiceTranscript(txt, alts);
+          },
+          onError: (code, msg) => {
+            AppState.stockVoice.status = code === 'aborted' ? 'idle' : 'error';
+            AppState.stockVoice.message = msg;
+            if (code !== 'aborted') UI.toast(msg, 'warning', 4500);
+            App.renderView();
+          }
+        });
+      });
+    }
+    const svParseBtn = root.querySelector('#sv-parse-btn');
+    const svCmdInp = root.querySelector('#sv-manual-cmd');
+    const runSvParse = () => {
+      const txt = svCmdInp ? svCmdInp.value.trim() : '';
+      if (!txt) return UI.toast('Speak or enter a stock-in command first.', 'warning');
+      AppState.stockVoice.transcript = txt;
+      AppState.stockVoice.confidence = null;
+      if (svCmdInp) svCmdInp.value = '';
+      App.processStockVoiceTranscript(txt, [{ transcript: txt, confidence: 1 }]);
+    };
+    if (svParseBtn) svParseBtn.addEventListener('click', runSvParse);
+    if (svCmdInp) svCmdInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runSvParse(); } });
+    const svClearBtn = root.querySelector('#sv-clear-btn');
+    if (svClearBtn) svClearBtn.addEventListener('click', () => {
+      AppState.stockVoice.items = [];
+      AppState.stockVoice.message = '';
+      AppState.stockVoice.status = VoiceEngine.sessionActive ? 'listening' : 'idle';
+      App.renderView();
+    });
+    const svConfirmBtn = root.querySelector('#sv-confirm-btn');
+    if (svConfirmBtn) svConfirmBtn.addEventListener('click', () => App.applyStockVoiceItems());
+    root.querySelectorAll('[data-sv-check]').forEach(chk => chk.addEventListener('change', () => {
+      const it = AppState.stockVoice.items.find(x => x.id === chk.dataset.svCheck);
+      if (it) it.checked = chk.checked;
+      App.renderView();
+    }));
+    root.querySelectorAll('[data-sv-prod]').forEach(sel => sel.addEventListener('change', () => {
+      const it = AppState.stockVoice.items.find(x => x.id === sel.dataset.svProd);
+      if (it) {
+        it.selectedProductId = sel.value;
+        it.checked = Boolean(sel.value);
+        if (sel.value && it.status === 'not_found') it.status = 'low_confidence';
+        else if (sel.value) it.status = 'matched';
+      }
+      App.renderView();
+    }));
+    root.querySelectorAll('[data-sv-qty]').forEach(inp => inp.addEventListener('input', () => {
+      const it = AppState.stockVoice.items.find(x => x.id === inp.dataset.svQty);
+      if (!it) return;
+      it.qty = Math.max(0.1, Utils.round2(Utils.toNum(inp.value, 1)));
+      const prevEl = root.querySelector(`[data-sv-prev="${it.id}"]`);
+      const prod = AppState.db.products.find(p => p.id === it.selectedProductId);
+      if (prevEl && prod) {
+        const pStock = Utils.round2(prod.stock || 0);
+        prevEl.textContent = `${Utils.formatQty(pStock)} → ${Utils.formatQty(Utils.round2(pStock + it.qty))}`;
+      }
+    }));
+    root.querySelectorAll('[data-sv-learn]').forEach(btn => btn.addEventListener('click', () => {
+      const it = AppState.stockVoice.items.find(x => x.id === btn.dataset.svLearn);
+      if (!it || !it.selectedProductId) return;
+      const prod = AppState.db.products.find(p => p.id === it.selectedProductId);
+      if (!prod) return;
+      const aliasClean = String(it.query || '').trim();
+      if (aliasClean) {
+        if (!Array.isArray(prod.aliases)) prod.aliases = [];
+        const exists = prod.aliases.some(a => VoiceEngine.normalizeText(a) === VoiceEngine.normalizeText(aliasClean));
+        if (!exists) {
+          prod.aliases.push(aliasClean);
+          prod.updatedAt = new Date().toISOString();
+          Store.logActivity('VOICE_ALIAS_LEARNED', 'products', 'product', prod.id, prod.sku || '', `Learned voice alias "${aliasClean}" → ${prod.name}`);
+          Store.commit();
+        }
+      }
+      it.status = 'matched';
+      it.confidence = 1;
+      it.checked = true;
+      UI.toast(`Saved alias "${aliasClean}" → ${prod.name}`, 'success', 3000);
+      App.renderView();
+    }));
+    root.querySelectorAll('[data-sv-del]').forEach(btn => btn.addEventListener('click', () => {
+      AppState.stockVoice.items = AppState.stockVoice.items.filter(x => x.id !== btn.dataset.svDel);
+      App.renderView();
+    }));
+
     const sInp = root.querySelector('#prod-search');
     if (sInp) sInp.addEventListener('input', () => {
       AppState.prodSearch = sInp.value;
@@ -9111,9 +9599,10 @@
 
     navigate(viewId) {
       if (!Views[viewId]) return;
-      if (VoiceEngine.isListening && viewId !== 'billing') {
+      if ((VoiceEngine.sessionActive || VoiceEngine.isListening) && viewId !== AppState.view) {
         VoiceEngine.stopListening();
         AppState.pos.voiceStatus = 'idle';
+        AppState.stockVoice.status = 'idle';
       }
       AppState.view = viewId;
       App.toggleSidebar(false);
@@ -9463,6 +9952,107 @@
       App.renderView();
     },
 
+    pushStockVoiceHistory(text, status, summary) {
+      if (!Array.isArray(AppState.stockVoice.history)) AppState.stockVoice.history = [];
+      AppState.stockVoice.history.unshift({
+        id: Utils.uid('svh'),
+        text: String(text || ''),
+        status: status || 'ok',
+        summary: String(summary || '')
+      });
+      if (AppState.stockVoice.history.length > 8) AppState.stockVoice.history.length = 8;
+    },
+
+    processStockVoiceTranscript(transcript, alternatives = null) {
+      const sv = AppState.stockVoice;
+      const threshold = Utils.toNum(AppState.db.settings.voiceConfidenceThreshold, 0.48);
+      let parsed;
+      let winningText = String(transcript || '').trim();
+      if (Array.isArray(alternatives) && alternatives.length) {
+        const best = VoiceEngine.pickBestAlternative(alternatives, AppState.db.products, threshold);
+        parsed = best.parsed;
+        winningText = best.transcript || winningText;
+        sv.transcript = winningText;
+        if (best.confidence) sv.confidence = best.confidence;
+      } else {
+        parsed = VoiceEngine.parseTranscript(winningText, AppState.db.products, threshold);
+        sv.transcript = winningText;
+      }
+
+      if (!parsed || parsed.type !== 'items' || !parsed.items || !parsed.items.length) {
+        const shortTxt = winningText.length > 26 ? `${winningText.slice(0, 26)}…` : winningText;
+        App.pushStockVoiceHistory(winningText, 'err', shortTxt || 'Unrecognized');
+        sv.status = VoiceEngine.sessionActive ? 'listening' : 'error';
+        sv.message = 'No stock item recognized. Example: "દસ વિમલ નો નવો સ્ટોક આવ્યો".';
+        App.renderView();
+        return;
+      }
+
+      if (sv.autoAdd) {
+        const autoEntries = [];
+        const reviewItems = [];
+        parsed.items.forEach(item => {
+          if (item.status === 'matched' && item.selectedProductId && Utils.toNum(item.qty) > 0) {
+            autoEntries.push({ productId: item.selectedProductId, qty: item.qty, reason: `Voice Stock-In: ${item.rawClause}` });
+          } else {
+            reviewItems.push(item);
+            const tag = item.status === 'ambiguous' ? 'Ambiguous' : item.status === 'not_found' ? 'Not found' : 'Check';
+            App.pushStockVoiceHistory(item.rawClause, item.status === 'not_found' ? 'err' : 'warn', `${tag}: ${item.query}`);
+          }
+        });
+        if (autoEntries.length) {
+          const res = Store.batchStockIn(autoEntries, 'Voice Stock-In (Auto)');
+          if (res.ok) {
+            res.updated.forEach(u => App.pushStockVoiceHistory(winningText, 'ok', `+${Utils.formatQty(u.delta)} ${u.name} (${Utils.formatQty(u.next)})`));
+            UI.toast(`✓ Stock updated: ${res.updated.map(u => `${u.name} +${Utils.formatQty(u.delta)}`).join(', ')}`, 'success', 3200);
+          }
+        }
+        sv.items = (sv.items || []).concat(reviewItems);
+        sv.status = VoiceEngine.sessionActive ? 'listening' : (reviewItems.length && !autoEntries.length ? 'error' : 'success');
+        sv.message = autoEntries.length && reviewItems.length
+          ? `Added ${autoEntries.length} item(s) to stock. ${reviewItems.length} item(s) need quick confirmation below.`
+          : autoEntries.length
+          ? `Directly added ${autoEntries.length} item(s) to stock!`
+          : `${reviewItems.length} item(s) need confirmation below before updating stock.`;
+      } else {
+        // Safe confirm mode: append parsed items to queue (never overwrite earlier queued items!)
+        sv.items = (sv.items || []).concat(parsed.items);
+        const matchedCount = parsed.items.filter(i => i.status === 'matched').length;
+        const reviewCount = parsed.items.length - matchedCount;
+        parsed.items.forEach(item => {
+          const prod = AppState.db.products.find(p => p.id === item.selectedProductId);
+          if (item.status === 'matched' && prod) {
+            App.pushStockVoiceHistory(item.rawClause, 'ok', `Queued +${Utils.formatQty(item.qty)} ${prod.name}`);
+          } else {
+            App.pushStockVoiceHistory(item.rawClause, item.status === 'not_found' ? 'err' : 'warn', `Check: ${item.query}`);
+          }
+        });
+        sv.status = VoiceEngine.sessionActive ? 'listening' : 'success';
+        sv.message = reviewCount
+          ? `Queued ${parsed.items.length} item(s) (${reviewCount} need review). Tap "${t('confirmAddStock')}" to update stock.`
+          : `Queued ${matchedCount} item(s). Check preview & tap "${t('confirmAddStock')}".`;
+      }
+      App.renderView();
+    },
+
+    applyStockVoiceItems() {
+      const sv = AppState.stockVoice;
+      if (!sv || !sv.items || !sv.items.length) return;
+      const toAdd = sv.items
+        .filter(i => i.checked && i.selectedProductId && Utils.toNum(i.qty) > 0)
+        .map(i => ({ productId: i.selectedProductId, qty: i.qty, reason: `Voice Stock-In: ${i.rawClause}` }));
+      if (!toAdd.length) return UI.toast('Select at least one valid product & quantity.', 'warning');
+      const res = Store.batchStockIn(toAdd, 'Voice Stock-In');
+      if (!res.ok) return UI.toast(res.error, 'error');
+      res.updated.forEach(u => App.pushStockVoiceHistory(res.refNo, 'ok', `+${Utils.formatQty(u.delta)} ${u.name} (${Utils.formatQty(u.next)})`));
+      const remaining = sv.items.filter(i => !(i.checked && i.selectedProductId && Utils.toNum(i.qty) > 0));
+      sv.items = remaining;
+      sv.status = VoiceEngine.sessionActive ? 'listening' : 'success';
+      sv.message = `Added ${res.updated.length} item(s) to stock (${res.refNo}).`;
+      UI.toast(`Stock updated (${res.refNo}): ${res.updated.map(u => `${u.name} +${Utils.formatQty(u.delta)}`).join(', ')}`, 'success', 4000);
+      App.renderView();
+    },
+
     async loadDemoData() {
       const hasData = AppState.db.products.length > 0 || AppState.db.sales.length > 0 || AppState.db.customers.length > 0;
       if (hasData) {
@@ -9486,9 +10076,11 @@
       AppState.db = built;
       AppState.pos.items = [];
       AppState.pos.customerId = '';
+      AppState.pos.custSearch = '';
       AppState.pos.voiceParsed = null;
       AppState.pos.voiceHistory = [];
       AppState.pos.lastAddedProdIds = new Set();
+      AppState.stockVoice = { status: 'idle', message: '', transcript: '', confidence: null, autoAdd: false, items: [], history: [] };
       Store.commit();
       App.renderShell();
       App.renderView();
