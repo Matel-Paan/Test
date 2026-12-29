@@ -1221,7 +1221,8 @@
       line-height: 1.32;
     }
     .thermal-sheet.w58 { width: 58mm; font-size: 11px; }
-    .thermal-sheet.w80 { width: 80mm; font-size: 12px; }
+    .thermal-sheet.w78 { width: 78mm; font-size: 12px; color: #000; -webkit-font-smoothing: none; text-rendering: geometricPrecision; }
+    .thermal-sheet.w80 { width: 80mm; font-size: 12px; color: #000; }
     .thermal-sheet .th-center { text-align: center; }
     .thermal-sheet .th-title { font-size: 15px; font-weight: 800; margin: 0 0 2px; }
     .thermal-sheet .th-hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
@@ -1229,6 +1230,53 @@
     .thermal-sheet .th-row { display: flex; justify-content: space-between; gap: 6px; }
     .thermal-sheet .th-item { margin-bottom: 4px; }
     .thermal-sheet .th-grand { font-size: 14px; font-weight: 800; }
+    /* PDF Theme Swatches & Mini Live Preview */
+    .theme-swatch-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .theme-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 6px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform .12s, border-color .15s, box-shadow .15s;
+    }
+    .theme-swatch:hover { transform: translateY(-1px); border-color: var(--ink-muted); }
+    .theme-swatch.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15, 92, 77, 0.16); }
+    .theme-swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .pdf-color-picker {
+      width: 42px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .pdf-mini-preview {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      font-size: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pdf-mini-head { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pdf-mini-body { padding: 8px 12px 10px; }
+    .pdf-mini-th { padding: 4px 8px; border-radius: 4px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .pdf-mini-row { display: flex; justify-content: space-between; padding: 3px 8px; border-bottom: 1px solid #eef0ef; }
+    .pdf-mini-total { margin-top: 6px; padding: 5px 8px; border-radius: 5px; display: flex; justify-content: space-between; font-weight: 800; }
 
     /* =====================================================================
        CUSTOM THEMED SELECT DROPDOWNS (Replaces boring native OS popups)
@@ -1856,7 +1904,9 @@
     ban: '<circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/>',
     database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>',
     bluetooth: '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
-    pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h1.5a1.5 1.5 0 0 0 0-3H9v5M14 12v5m0-2.5h2M14 12h2.5"/>'
+    pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h1.5a1.5 1.5 0 0 0 0-3H9v5M14 12v5m0-2.5h2M14 12h2.5"/>',
+    usb: '<circle cx="12" cy="19" r="2"/><path d="M12 17V4"/><path d="m9 7 3-3 3 3"/><path d="M12 13 7 10V7"/><circle cx="7" cy="6" r="1.5"/><path d="m12 11 5-3V6"/><rect x="15.5" y="4" width="3" height="3" rx=".5"/>',
+    palette: '<circle cx="13.5" cy="6.5" r=".7"/><circle cx="17.5" cy="10.5" r=".7"/><circle cx="8.5" cy="7.5" r=".7"/><circle cx="6.5" cy="12.5" r=".7"/><path d="M12 2a10 10 0 0 0-1 19.95 2.5 2.5 0 0 0 2.5-2.5v-1a1.5 1.5 0 0 1 1.5-1.5h1.5A5.5 5.5 0 0 0 22 11.5C22 6.25 17.52 2 12 2z"/>'
   };
 
   /* =========================================================================
@@ -2278,14 +2328,24 @@
       voiceConfidenceThreshold: 0.48,
       invoiceFooterNote: 'આભાર! ફરી પધારજો. માલ પરત લેવાની નીતિ દુકાનના નિયમ મુજબ.',
       whatsappTemplate: '{biz}\nબિલ નં: {inv}\nતારીખ: {date}\nગ્રાહક: {customer}\n---\n{items}\n---\nકુલ રકમ: {total}\nચૂકવેલ: {paid}\nબાકી: {due}\nઆભાર!',
-      btPaperWidth: '58',
+      btPaperWidth: '78', // '78' (RP3150Star default), '80', '58'
       btPrintMode: 'raster',
       btAutoCut: true,
-      btFeedLines: 3,
-      btDensity: 175,
-      btChunkSize: 120,
-      btDelayMs: 35,
+      btFeedLines: 4,
+      btDensity: 162, // Crisp threshold tuned for 48 GSM thin thermal paper
+      btChunkSize: 2048, // High-speed wired USB transfer chunk size
+      btDelayMs: 5,
+      printerModel: 'RP3150Star',
+      printerConnection: 'usb', // 'usb' (WebUSB) | 'serial' (WebSerial) | 'browser' (OS Driver 78mm)
+      paperGsm: '48', // '48' | '55' | '65'
+      printerHeatTime: 8, // ESC 7 heating density (1-15); 8 optimal for 48 GSM crisp print
+      printerSupersample: 3, // 3x HiDPI supersampling before thresholding to 576 dots
       pdfPaperFormat: 'a4',
+      pdfQuality: 'ultra', // 'ultra' (300 DPI ~2480x3508) | 'standard' (1240x1754)
+      pdfPrimaryColor: '#0f5c4d', // Emerald primary theme colour
+      pdfAccentColor: '#d97706', // Warm amber/saffron accent colour
+      pdfHeaderStyle: 'gradient', // 'gradient' | 'tint' | 'clean'
+      pdfShowStatusBadge: true,
       voiceAutoAdd: true,
       voiceContinuous: true
     };
@@ -4974,22 +5034,85 @@
   };
 
   /* =========================================================================
-     MODULE 10: INVOICE PRINTER & WHATSAPP SHARE
+     MODULE 10: PDF THEME, COLOURFUL INVOICE PRINTER & WHATSAPP PDF SHARE
   ========================================================================= */
+  const PdfTheme = {
+    PRESETS: [
+      { id: 'emerald', name: 'Emerald Classic', primary: '#0f5c4d', accent: '#d97706' },
+      { id: 'royal', name: 'Royal Blue', primary: '#1e40af', accent: '#0891b2' },
+      { id: 'saffron', name: 'Gujarat Saffron', primary: '#c2410c', accent: '#f59e0b' },
+      { id: 'maroon', name: 'Premium Maroon', primary: '#881337', accent: '#d97706' },
+      { id: 'indigo', name: 'Modern Indigo', primary: '#4338ca', accent: '#ec4899' },
+      { id: 'slate', name: 'Minimal Slate', primary: '#1e293b', accent: '#10b981' }
+    ],
+
+    normalizeHex(hex, fallback = '#0f5c4d') {
+      const s = String(hex || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
+    },
+
+    hexToRgb(hex) {
+      const h = PdfTheme.normalizeHex(hex).slice(1);
+      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+    },
+
+    shade(hex, pct = -18) {
+      const { r, g, b } = PdfTheme.hexToRgb(hex);
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      const f = (v) => clamp(pct >= 0 ? v + (255 - v) * (pct / 100) : v * (1 + pct / 100));
+      return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    },
+
+    fromSettings(s = AppState.db.settings) {
+      const primary = PdfTheme.normalizeHex(s.pdfPrimaryColor, '#0f5c4d');
+      const accent = PdfTheme.normalizeHex(s.pdfAccentColor, '#d97706');
+      const headerStyle = ['gradient', 'tint', 'clean'].includes(s.pdfHeaderStyle) ? s.pdfHeaderStyle : 'gradient';
+      return {
+        primary,
+        primaryDark: PdfTheme.shade(primary, -22),
+        primarySoft: PdfTheme.shade(primary, 92),
+        primaryBorder: PdfTheme.shade(primary, 74),
+        accent,
+        accentSoft: PdfTheme.shade(accent, 90),
+        headerStyle,
+        showStatusBadge: s.pdfShowStatusBadge !== false
+      };
+    },
+
+    getPaymentBadge(sale, paidDue) {
+      if (sale.status === 'cancelled') return { label: 'CANCELLED / રદ', bg: '#fef2f2', fg: '#b42318', border: '#fecaca' };
+      if (paidDue.due <= 0.01) return { label: 'PAID / ચૂકતે', bg: '#ecfdf3', fg: '#12704a', border: '#a9e4c5' };
+      if (paidDue.paid > 0.01) return { label: 'PARTIAL / આંશિક', bg: '#fff8eb', fg: '#b45309', border: '#fbd38d' };
+      return { label: 'UDHAAR / બાકી', bg: '#fef2f2', fg: '#b42318', border: '#fecaca' };
+    }
+  };
+
   const InvoicePrinter = {
     buildInvoiceHTML(sale, db = AppState.db) {
       const s = db.settings;
       const sym = s.currencySymbol || '₹';
+      const th = PdfTheme.fromSettings(s);
       const paidDue = sale.status === 'cancelled'
         ? { paid: 0, due: 0 }
         : Accounting.getSalePaidAndDue(db, sale);
+      const pBadge = PdfTheme.getPaymentBadge(sale, paidDue);
+
+      const headerStyleCss =
+        th.headerStyle === 'gradient'
+          ? `background:linear-gradient(135deg, ${th.primary} 0%, ${th.primaryDark} 75%, ${th.accent} 145%); color:#ffffff; padding:16px 18px; border-radius:8px; border-bottom:0;`
+          : th.headerStyle === 'tint'
+          ? `background:${th.primarySoft}; border-left:5px solid ${th.primary}; border-bottom:2px solid ${th.primaryBorder}; padding:14px 16px; border-radius:8px; color:#17211d;`
+          : `background:#ffffff; border-top:6px solid ${th.primary}; border-bottom:2px solid ${th.accent}; padding:14px 4px 12px; color:#17211d;`;
+
+      const headTextMuted = th.headerStyle === 'gradient' ? 'rgba(255,255,255,0.88)' : '#4a5752';
+      const bizColor = th.headerStyle === 'gradient' ? '#ffffff' : th.primary;
 
       const rows = (sale.items || []).map((it, idx) => `
-        <tr>
+        <tr style="${idx % 2 === 1 ? `background:${th.primarySoft};` : ''}">
           <td>${idx + 1}</td>
           <td>
             <strong>${Utils.escapeHtml(it.productNameSnapshot)}</strong>
-            ${it.priceSource === 'custom' ? '<span style="font-size:10px;color:#8a5300;"> (ખાસ ભાવ)</span>' : ''}
+            ${it.priceSource === 'custom' ? `<span style="font-size:10px;color:${th.accent};font-weight:700;"> (ખાસ ભાવ)</span>` : ''}
           </td>
           <td class="r num">${Utils.formatQty(it.qty)} ${Utils.escapeHtml(it.unitSnapshot || '')}</td>
           <td class="r num">${Utils.formatINR(it.appliedPrice, sym)}</td>
@@ -4999,36 +5122,36 @@
       `).join('');
 
       return `
-        <div class="invoice-sheet">
-          <div class="inv-header">
+        <div class="invoice-sheet" style="border-top:4px solid ${th.primary};">
+          <div class="inv-header" style="${headerStyleCss}">
             <div>
-              <h2 class="inv-biz-name">${Utils.escapeHtml(s.businessName || 'Pan Shop')}</h2>
-              <div>${Utils.escapeHtml(s.businessAddress || '')}</div>
-              <div>${s.businessPhone ? 'Ph: ' + Utils.escapeHtml(s.businessPhone) : ''}${s.gstNumber ? ' | GST: ' + Utils.escapeHtml(s.gstNumber) : ''}</div>
+              <h2 class="inv-biz-name" style="color:${bizColor};">${Utils.escapeHtml(s.businessName || 'Pan Shop')}</h2>
+              <div style="color:${headTextMuted};">${Utils.escapeHtml(s.businessAddress || '')}</div>
+              <div style="color:${headTextMuted};font-weight:600;">${s.businessPhone ? 'Ph: ' + Utils.escapeHtml(s.businessPhone) : ''}${s.gstNumber ? ' | GST: ' + Utils.escapeHtml(s.gstNumber) : ''}</div>
             </div>
             <div class="inv-meta">
-              <div><strong>TAX/RETAIL INVOICE</strong></div>
+              <div style="color:${th.headerStyle === 'gradient' ? '#fde68a' : th.accent};font-weight:800;letter-spacing:.04em;">TAX / RETAIL INVOICE</div>
               <div>બિલ નં: <strong class="mono">${Utils.escapeHtml(sale.invoiceNo)}</strong></div>
-              <div>તારીખ: ${Utils.escapeHtml(Utils.formatDate(sale.date, s.dateFormat))}</div>
-              <div>માધ્યમ: ${Utils.escapeHtml(modeLabel(sale.paymentMode))}</div>
-              ${sale.status === 'cancelled' ? '<div style="margin-top:6px;"><span class="inv-watermark">CANCELLED / રદ</span></div>' : ''}
+              <div style="color:${headTextMuted};">તારીખ: ${Utils.escapeHtml(Utils.formatDate(sale.date, s.dateFormat))}</div>
+              <div style="color:${headTextMuted};">માધ્યમ: ${Utils.escapeHtml(modeLabel(sale.paymentMode))}</div>
+              ${th.showStatusBadge ? `<div style="margin-top:6px;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:${pBadge.bg};color:${pBadge.fg};border:1px solid ${pBadge.border};">${pBadge.label}</span></div>` : ''}
             </div>
           </div>
 
-          <div style="margin-bottom:8px;">
-            <strong>ગ્રાહક / Customer:</strong> ${Utils.escapeHtml(sale.customerNameSnapshot || t('walkIn'))}
+          <div style="margin:10px 0;padding:8px 12px;border-radius:6px;background:${th.primarySoft};border-left:4px solid ${th.accent};font-size:12px;">
+            <strong style="color:${th.primary};">ગ્રાહક / Customer:</strong> ${Utils.escapeHtml(sale.customerNameSnapshot || t('walkIn'))}
             ${sale.customerPhoneSnapshot ? ` &nbsp;·&nbsp; ${Utils.escapeHtml(sale.customerPhoneSnapshot)}` : ''}
           </div>
 
           <table class="inv-tbl">
             <thead>
               <tr>
-                <th style="width:28px;">#</th>
-                <th>વસ્તુ / Item</th>
-                <th class="r">જથ્થો</th>
-                <th class="r">ભાવ</th>
-                <th class="r">ડિસ્કા.</th>
-                <th class="r">રકમ</th>
+                <th style="width:28px;background:${th.primary};color:#fff;">#</th>
+                <th style="background:${th.primary};color:#fff;">વસ્તુ / Item</th>
+                <th class="r" style="background:${th.primary};color:#fff;">જથ્થો</th>
+                <th class="r" style="background:${th.primary};color:#fff;">ભાવ</th>
+                <th class="r" style="background:${th.primary};color:#fff;">ડિસ્કા.</th>
+                <th class="r" style="background:${th.primary};color:#fff;">રકમ</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -5038,18 +5161,19 @@
             <div><span>${Utils.escapeHtml(t('subtotal'))}:</span><span class="num">${Utils.formatINR(sale.subtotal, sym)}</span></div>
             ${sale.discountAmount > 0 ? `<div><span>${Utils.escapeHtml(t('discount'))}:</span><span class="num">-${Utils.formatINR(sale.discountAmount, sym)}</span></div>` : ''}
             ${sale.taxEnabled && sale.taxAmount > 0 ? `<div><span>GST (${Utils.formatQty(sale.taxRate)}%${sale.taxInclusive ? ' Incl.' : ''}):</span><span class="num">${Utils.formatINR(sale.taxAmount, sym)}</span></div>` : ''}
-            <div class="grand"><span>${Utils.escapeHtml(t('grandTotal'))}:</span><span class="num">${Utils.formatINR(sale.grandTotal, sym)}</span></div>
-            <div><span>${Utils.escapeHtml(t('paid'))}:</span><span class="num">${Utils.formatINR(paidDue.paid, sym)}</span></div>
-            <div><span><strong>${Utils.escapeHtml(t('due'))}:</strong></span><span class="num"><strong>${Utils.formatINR(paidDue.due, sym)}</strong></span></div>
+            <div class="grand" style="background:${th.primary};color:#ffffff;padding:6px 10px;border-radius:6px;border:0;margin:4px 0;"><span>${Utils.escapeHtml(t('grandTotal'))}:</span><span class="num">${Utils.formatINR(sale.grandTotal, sym)}</span></div>
+            <div><span>${Utils.escapeHtml(t('paid'))}:</span><span class="num" style="color:#12704a;font-weight:700;">${Utils.formatINR(paidDue.paid, sym)}</span></div>
+            <div><span><strong>${Utils.escapeHtml(t('due'))}:</strong></span><span class="num" style="color:${paidDue.due > 0 ? '#b42318' : '#17211d'};"><strong>${Utils.formatINR(paidDue.due, sym)}</strong></span></div>
           </div>
 
           ${sale.notes ? `<div style="margin-top:10px;font-size:11.5px;"><strong>નોંધ:</strong> ${Utils.escapeHtml(sale.notes)}</div>` : ''}
           ${sale.status === 'cancelled' && sale.cancelReason ? `<div style="margin-top:8px;color:#b42318;font-size:11.5px;"><strong>Cancel Reason:</strong> ${Utils.escapeHtml(sale.cancelReason)}</div>` : ''}
 
-          <div class="inv-foot">
-            <div>${Utils.escapeHtml(s.invoiceFooterNote || '')}</div>
-            <div style="text-align:right;">Signature / સહી<br><br>________________</div>
+          <div class="inv-foot" style="border-top:2px solid ${th.primaryBorder};">
+            <div style="color:#4a5752;">${Utils.escapeHtml(s.invoiceFooterNote || '')}</div>
+            <div style="text-align:right;color:${th.primary};font-weight:700;">Signature / સહી<br><br>________________</div>
           </div>
+          <div style="height:5px;background:linear-gradient(90deg, ${th.primary} 0%, ${th.accent} 100%);margin-top:10px;border-radius:3px;"></div>
         </div>
       `;
     },
@@ -5084,29 +5208,48 @@
     openWhatsAppModal(saleId) {
       const sale = AppState.db.sales.find(s => s.id === saleId);
       if (!sale) return;
+      const s = AppState.db.settings;
       const msg = InvoicePrinter.buildWhatsAppMessage(sale);
+      const defaultFmt = s.pdfPaperFormat || 'a4';
+      const canFileShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
       const waPhone = Utils.sanitizePhoneForWhatsApp(sale.customerPhoneSnapshot);
       const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
       UI.openModal({
-        title: t('whatsapp'),
+        title: `WhatsApp — Colourful PDF Invoice (${sale.invoiceNo})`,
         bodyHtml: `
-          <div class="alert alert-info mb-3">${Icons.svg(Icons.info)}<span>This opens WhatsApp with a prefilled message. <strong>Messages are NOT sent automatically</strong> — please review and press Send in WhatsApp yourself.</span></div>
-          <div class="field mb-2">
-            <label>${Utils.escapeHtml(t('phone'))} (WhatsApp)</label>
-            <input id="wa-phone-inp" class="input" type="tel" value="${Utils.escapeHtml(sale.customerPhoneSnapshot || '')}" placeholder="10-digit mobile number">
+          <div class="alert alert-info mb-3">${Icons.svg(Icons.info)}<span>${canFileShare
+            ? 'Tap <strong>Share Colourful PDF</strong> to open your device Share Sheet with the actual high-quality PDF attached — then pick <strong>WhatsApp → Contact → Send</strong>.'
+            : 'Desktop browsers cannot auto-attach PDFs into WhatsApp Web. Tap <strong>Share Colourful PDF</strong> to <strong>download the colourful PDF</strong> &amp; open WhatsApp chat, then attach the saved PDF.'} <strong>Nothing is sent automatically.</strong></span></div>
+          <div class="grid grid-2 mb-2">
+            <div class="field">
+              <label>${Utils.escapeHtml(t('phone'))} (WhatsApp)</label>
+              <input id="wa-phone-inp" class="input" type="tel" value="${Utils.escapeHtml(sale.customerPhoneSnapshot || '')}" placeholder="10-digit mobile number">
+            </div>
+            <div class="field">
+              <label>PDF Format (Colourful)</label>
+              <select id="wa-pdf-fmt" class="select">
+                <option value="a4" ${defaultFmt === 'a4' ? 'selected' : ''}>A4 Colourful PDF (300 DPI)</option>
+                <option value="78" ${defaultFmt === '78' ? 'selected' : ''}>Thermal 78mm PDF</option>
+                <option value="80" ${defaultFmt === '80' ? 'selected' : ''}>Thermal 80mm PDF</option>
+                <option value="58" ${defaultFmt === '58' ? 'selected' : ''}>Thermal 58mm PDF</option>
+              </select>
+            </div>
           </div>
           <div class="field">
-            <label>Prefilled Message</label>
-            <textarea id="wa-msg-area" class="textarea" rows="8">${Utils.escapeHtml(msg)}</textarea>
+            <label>Caption / Message with PDF</label>
+            <textarea id="wa-msg-area" class="textarea" rows="6">${Utils.escapeHtml(msg)}</textarea>
           </div>
         `,
         footerHtml: `
           <button type="button" class="btn btn-secondary" id="wa-copy-btn">Copy Text</button>
-          <a id="wa-open-link" class="btn btn-primary" href="${Utils.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${Icons.svg(Icons.share, 15)} Open WhatsApp</a>
+          <button type="button" class="btn btn-soft" id="wa-dl-pdf">${Icons.svg(Icons.pdf, 15)} Download PDF</button>
+          <a id="wa-open-link" class="btn btn-secondary" href="${Utils.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${Icons.svg(Icons.share, 15)} Text Only</a>
+          <button type="button" class="btn btn-primary" id="wa-share-pdf-btn">${Icons.svg(Icons.share, 15)} Share Colourful PDF</button>
         `,
         onMount: (ov) => {
           const phoneInp = ov.querySelector('#wa-phone-inp');
           const msgArea = ov.querySelector('#wa-msg-area');
+          const fmtSel = ov.querySelector('#wa-pdf-fmt');
           const link = ov.querySelector('#wa-open-link');
           const syncUrl = () => {
             const p = Utils.sanitizePhoneForWhatsApp(phoneInp.value);
@@ -5123,6 +5266,20 @@
               UI.toast('Message copied!', 'success');
             }
           });
+          ov.querySelector('#wa-dl-pdf').addEventListener('click', async () => {
+            const b = ov.querySelector('#wa-dl-pdf');
+            b.disabled = true;
+            try { await PdfInvoice.downloadSalePdf(sale.id, fmtSel.value || 'a4'); } finally { b.disabled = false; }
+          });
+          ov.querySelector('#wa-share-pdf-btn').addEventListener('click', async () => {
+            const b = ov.querySelector('#wa-share-pdf-btn');
+            b.disabled = true;
+            try {
+              await PdfInvoice.shareSalePdfToWhatsApp(sale.id, fmtSel.value || 'a4', phoneInp.value, msgArea.value);
+            } finally {
+              b.disabled = false;
+            }
+          });
         }
       });
     },
@@ -5130,8 +5287,11 @@
     openInvoicePreviewModal(saleId) {
       const sale = AppState.db.sales.find(s => s.id === saleId);
       if (!sale) return;
-      const defaultFmt = AppState.db.settings.pdfPaperFormat || 'a4';
-      const paperW = AppState.db.settings.btPaperWidth || '58';
+      const s = AppState.db.settings;
+      const defaultFmt = s.pdfPaperFormat || 'a4';
+      const paperW = s.btPaperWidth || '78';
+      const model = s.printerModel || 'RP3150Star';
+      const gsm = s.paperGsm || '48';
       UI.openModal({
         title: `${sale.invoiceNo} — ${sale.customerNameSnapshot}`,
         size: 'lg',
@@ -5139,22 +5299,23 @@
           <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="small muted fw-600">PDF Format:</span>
-              <select id="inv-prev-pdf-fmt" class="select select-sm" style="width:176px;">
-                <option value="a4" ${defaultFmt === 'a4' ? 'selected' : ''}>A4 Invoice PDF</option>
-                <option value="58" ${defaultFmt === '58' ? 'selected' : ''}>Thermal 58mm PDF</option>
+              <select id="inv-prev-pdf-fmt" class="select select-sm" style="width:186px;">
+                <option value="a4" ${defaultFmt === 'a4' ? 'selected' : ''}>A4 Colourful PDF</option>
+                <option value="78" ${defaultFmt === '78' ? 'selected' : ''}>Thermal 78mm PDF</option>
                 <option value="80" ${defaultFmt === '80' ? 'selected' : ''}>Thermal 80mm PDF</option>
+                <option value="58" ${defaultFmt === '58' ? 'selected' : ''}>Thermal 58mm PDF</option>
               </select>
-              <button type="button" class="btn btn-secondary btn-sm" data-inv-th-print>${Icons.svg(Icons.print, 14)} Browser ${paperW}mm</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-inv-th-print>${Icons.svg(Icons.print, 14)} Driver ${paperW}mm</button>
             </div>
-            <span class="badge ${ThermalPrinter.isConnected() ? 'badge-success' : 'badge-neutral'}">${Icons.svg(Icons.bluetooth, 12)} ${ThermalPrinter.isConnected() ? Utils.escapeHtml(ThermalPrinter.deviceName || 'BT Connected') : 'BT Not Connected'}</span>
+            <span class="badge ${ThermalPrinter.isConnected() ? 'badge-success' : 'badge-neutral'}">${Icons.svg(Icons.usb, 12)} ${ThermalPrinter.isConnected() ? Utils.escapeHtml(ThermalPrinter.deviceName || model) : `${Utils.escapeHtml(model)} · ${paperW}mm · ${gsm} GSM`}</span>
           </div>
           ${InvoicePrinter.buildInvoiceHTML(sale)}
         `,
         footerHtml: `
           <button type="button" class="btn btn-secondary" data-modal-close>${Utils.escapeHtml(t('close'))}</button>
-          <button type="button" class="btn btn-soft" data-inv-wa>${Icons.svg(Icons.share, 15)} ${Utils.escapeHtml(t('whatsapp'))}</button>
+          <button type="button" class="btn btn-soft" data-inv-wa>${Icons.svg(Icons.share, 15)} WhatsApp PDF</button>
           <button type="button" class="btn btn-secondary" data-inv-pdf>${Icons.svg(Icons.pdf, 15)} PDF Download</button>
-          <button type="button" class="btn btn-accent" data-inv-bt>${Icons.svg(Icons.bluetooth, 15)} BT Thermal (${paperW}mm)</button>
+          <button type="button" class="btn btn-accent" data-inv-bt>${Icons.svg(Icons.usb, 15)} USB Print (${paperW}mm)</button>
           <button type="button" class="btn btn-primary" data-inv-print>${Icons.svg(Icons.print, 15)} ${Utils.escapeHtml(t('print'))}</button>
         `,
         onMount: (ov) => {
@@ -5177,7 +5338,7 @@
             }
           });
           ov.querySelector('[data-inv-bt]').addEventListener('click', () => {
-            ThermalPrinter.openBluetoothModal(sale.id);
+            ThermalPrinter.openPrinterModal(sale.id);
           });
         }
       });
@@ -5185,11 +5346,27 @@
   };
 
   /* =========================================================================
-     MODULE 10B: RECEIPT & INVOICE CANVAS RENDERER (Gujarati Unicode Safe)
-     Renders Thermal 58mm/80mm & A4 invoices using native browser font shaping
+     MODULE 10B: HIGH-DPI RECEIPT & COLOURFUL INVOICE CANVAS RENDERER
+     - Wired USB RP3150Star 78mm / 48 GSM (supersampled sharp 576-dot output)
+     - Colourful A4 Invoice (300 DPI equivalent 2480x3508px, custom theme)
   ========================================================================= */
   const ReceiptCanvasRenderer = {
     FONT_STACK: "'Noto Sans Gujarati', 'Kohinoor Gujarati', 'Shruti', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif",
+
+    roundRectPath(ctx, x, y, w, h, r = 10) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    },
 
     wrapLines(ctx, text, maxWidth) {
       const words = String(text || '').split(/\s+/).filter(Boolean);
@@ -5209,11 +5386,11 @@
       return lines;
     },
 
-    drawDashedLine(ctx, x1, x2, y, dash = [5, 4]) {
+    drawDashedLine(ctx, x1, x2, y, dash = [6, 4], width = 1.6, color = '#000') {
       ctx.save();
       ctx.setLineDash(dash);
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
       ctx.beginPath();
       ctx.moveTo(x1, y);
       ctx.lineTo(x2, y);
@@ -5221,31 +5398,54 @@
       ctx.restore();
     },
 
-    renderThermalCanvas(sale, db = AppState.db, widthMm = '58') {
+    // Downsample an internal supersampled canvas cleanly to exact target thermal dot width
+    downsampleCanvas(srcCanvas, targetW) {
+      if (srcCanvas.width === targetW) return srcCanvas;
+      const ratio = targetW / srcCanvas.width;
+      const targetH = Math.max(1, Math.round(srcCanvas.height * ratio));
+      const out = document.createElement('canvas');
+      out.width = targetW;
+      out.height = targetH;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#FFFFFF';
+      octx.fillRect(0, 0, targetW, targetH);
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(srcCanvas, 0, 0, targetW, targetH);
+      return out;
+    },
+
+    renderThermalCanvas(sale, db = AppState.db, widthMm = '78', opts = {}) {
       const s = db.settings;
       const sym = s.currencySymbol || '₹';
-      const is80 = String(widthMm) === '80';
-      const W = is80 ? 576 : 384; // Standard 203 DPI thermal dots
-      const pad = is80 ? 18 : 12;
+      const wStr = String(widthMm || '78');
+      const is58 = wStr === '58';
+      const is78 = wStr === '78';
+      const nativeW = is58 ? 384 : 576; // 58mm = 384 dots, 78mm/80mm RP3150Star = 576 dots @ 203 DPI
+      const ss = Math.max(1, Math.min(3, Number(opts.supersample || 1)));
+      const keepHiDpi = Boolean(opts.keepHiDpi); // true when generating high-DPI thermal PDF
+
+      const W = nativeW;
+      // Slightly wider side margins for 78mm roll so print never clips near paper edges
+      const pad = is58 ? 12 : is78 ? 22 : 18;
       const innerW = W - pad * 2;
       const paidDue = sale.status === 'cancelled' ? { paid: 0, due: 0 } : Accounting.getSalePaidAndDue(db, sale);
 
-      const fTitle = is80 ? 30 : 25;
-      const fBody = is80 ? 20 : 17;
-      const fSmall = is80 ? 17 : 15;
-      const fGrand = is80 ? 26 : 22;
-      const lh = is80 ? 27 : 23;
-      const lhSm = is80 ? 23 : 20;
+      const fTitle = is58 ? 25 : 32;
+      const fBody = is58 ? 17 : 21;
+      const fSmall = is58 ? 15 : 18;
+      const fGrand = is58 ? 22 : 28;
+      const lh = is58 ? 23 : 28;
+      const lhSm = is58 ? 20 : 24;
 
-      // Measure first on dummy canvas
       const mCanvas = document.createElement('canvas');
       mCanvas.width = W;
       mCanvas.height = 100;
       const mCtx = mCanvas.getContext('2d');
 
       const draw = (ctx, dryRun) => {
-        let y = pad + 6;
-        const text = (str, x, align, font, color = '#000') => {
+        let y = pad + 4;
+        const text = (str, x, align, font, color = '#000000') => {
           if (dryRun) return;
           ctx.font = font;
           ctx.fillStyle = color;
@@ -5255,23 +5455,22 @@
         };
 
         // Header
-        ctx.font = `700 ${fTitle}px ${ReceiptCanvasRenderer.FONT_STACK}`;
-        const bizLines = ReceiptCanvasRenderer.wrapLines(ctx, s.businessName || 'Pan Shop', innerW);
-        bizLines.forEach(line => {
-          text(line, W / 2, 'center', `700 ${fTitle}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+        ctx.font = `800 ${fTitle}px ${ReceiptCanvasRenderer.FONT_STACK}`;
+        ReceiptCanvasRenderer.wrapLines(ctx, s.businessName || 'Pan Shop', innerW).forEach(line => {
+          text(line, W / 2, 'center', `800 ${fTitle}px ${ReceiptCanvasRenderer.FONT_STACK}`);
           y += fTitle + 7;
         });
 
         if (s.businessAddress) {
-          ctx.font = `500 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
+          ctx.font = `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
           ReceiptCanvasRenderer.wrapLines(ctx, s.businessAddress, innerW).forEach(line => {
-            text(line, W / 2, 'center', `500 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+            text(line, W / 2, 'center', `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
             y += lhSm;
           });
         }
         const phLine = [s.businessPhone ? 'Ph: ' + s.businessPhone : '', s.gstNumber ? 'GST: ' + s.gstNumber : ''].filter(Boolean).join(' | ');
         if (phLine) {
-          text(phLine, W / 2, 'center', `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+          text(phLine, W / 2, 'center', `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
           y += lhSm;
         }
         if (sale.status === 'cancelled') {
@@ -5281,35 +5480,33 @@
         }
 
         y += 6;
-        if (!dryRun) { ctx.fillStyle = '#000'; ctx.fillRect(pad, y, innerW, 2.5); }
+        if (!dryRun) { ctx.fillStyle = '#000000'; ctx.fillRect(pad, y, innerW, 3); }
         y += 10;
 
         // Meta rows
         const kv = (k, v, bold = false, size = fSmall) => {
-          const f = `${bold ? 700 : 500} ${size}px ${ReceiptCanvasRenderer.FONT_STACK}`;
-          text(k, pad, 'left', f);
-          text(v, W - pad, 'right', `${bold ? 700 : 600} ${size}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+          text(k, pad, 'left', `${bold ? 800 : 600} ${size}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+          text(v, W - pad, 'right', `${bold ? 800 : 700} ${size}px ${ReceiptCanvasRenderer.FONT_STACK}`);
           y += size + 8;
         };
         kv('બિલ નં:', sale.invoiceNo, true, fSmall);
         kv('તારીખ:', Utils.formatDate(sale.date, s.dateFormat), false, fSmall);
         kv('માધ્યમ:', modeLabel(sale.paymentMode), false, fSmall);
-        ctx.font = `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
-        const custText = 'ગ્રાહક: ' + (sale.customerNameSnapshot || t('walkIn'));
-        ReceiptCanvasRenderer.wrapLines(ctx, custText, innerW).forEach(line => {
-          text(line, pad, 'left', `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+        ctx.font = `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
+        ReceiptCanvasRenderer.wrapLines(ctx, 'ગ્રાહક: ' + (sale.customerNameSnapshot || t('walkIn')), innerW).forEach(line => {
+          text(line, pad, 'left', `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
           y += lhSm;
         });
 
-        y += 4;
-        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y);
+        y += 5;
+        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y, [7, 4], 1.8);
         y += 10;
 
         // Column header
-        text('વસ્તુ (Qty × ભાવ)', pad, 'left', `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
-        text('રકમ', W - pad, 'right', `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+        text('વસ્તુ (Qty × ભાવ)', pad, 'left', `800 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+        text('રકમ', W - pad, 'right', `800 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
         y += lhSm + 2;
-        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y);
+        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y, [7, 4], 1.8);
         y += 9;
 
         // Items
@@ -5321,12 +5518,12 @@
             y += lh;
           });
           const detail = `   ${Utils.formatQty(it.qty)} ${it.unitSnapshot || ''} × ${Utils.formatINR(it.appliedPrice, sym)}${it.lineDiscount > 0 ? ' (-' + Utils.formatINR(it.lineDiscount, sym) + ')' : ''}`;
-          text(detail, pad, 'left', `500 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
-          text(Utils.formatINR(it.lineTotal, sym), W - pad, 'right', `700 ${fBody}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+          text(detail, pad, 'left', `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+          text(Utils.formatINR(it.lineTotal, sym), W - pad, 'right', `800 ${fBody}px ${ReceiptCanvasRenderer.FONT_STACK}`);
           y += lhSm + 6;
         });
 
-        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y);
+        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y, [7, 4], 1.8);
         y += 10;
 
         // Totals
@@ -5336,52 +5533,58 @@
           kv(`GST (${Utils.formatQty(sale.taxRate)}%${sale.taxInclusive ? ' incl.' : ''}):`, Utils.formatINR(sale.taxAmount, sym), false, fBody);
         }
         y += 2;
-        if (!dryRun) { ctx.fillStyle = '#000'; ctx.fillRect(pad, y, innerW, 2.5); }
+        if (!dryRun) { ctx.fillStyle = '#000000'; ctx.fillRect(pad, y, innerW, 3); }
         y += 10;
         kv('કુલ રકમ:', Utils.formatINR(sale.grandTotal, sym), true, fGrand);
-        if (!dryRun) { ctx.fillStyle = '#000'; ctx.fillRect(pad, y, innerW, 2); }
+        if (!dryRun) { ctx.fillStyle = '#000000'; ctx.fillRect(pad, y, innerW, 2.5); }
         y += 10;
         kv('ચૂકવેલ:', Utils.formatINR(paidDue.paid, sym), false, fBody);
         kv('બાકી:', Utils.formatINR(paidDue.due, sym), paidDue.due > 0, fBody);
 
         if (sale.notes) {
           y += 4;
-          ctx.font = `500 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
+          ctx.font = `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
           ReceiptCanvasRenderer.wrapLines(ctx, 'નોંધ: ' + sale.notes, innerW).forEach(line => {
-            text(line, pad, 'left', `500 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+            text(line, pad, 'left', `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
             y += lhSm;
           });
         }
 
         y += 8;
-        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y);
+        if (!dryRun) ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, y, [7, 4], 1.8);
         y += 12;
 
         if (s.invoiceFooterNote) {
-          ctx.font = `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
+          ctx.font = `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`;
           ReceiptCanvasRenderer.wrapLines(ctx, s.invoiceFooterNote, innerW).forEach(line => {
-            text(line, W / 2, 'center', `600 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
+            text(line, W / 2, 'center', `700 ${fSmall}px ${ReceiptCanvasRenderer.FONT_STACK}`);
             y += lhSm;
           });
         }
-        y += 18;
+        y += 16;
         return y;
       };
 
-      const totalH = draw(mCtx, true);
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = Math.ceil(totalH);
-      const ctx = canvas.getContext('2d');
+      const totalH = Math.ceil(draw(mCtx, true));
+      const hiCanvas = document.createElement('canvas');
+      hiCanvas.width = W * ss;
+      hiCanvas.height = totalH * ss;
+      const ctx = hiCanvas.getContext('2d');
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, hiCanvas.width, hiCanvas.height);
+      ctx.scale(ss, ss);
       draw(ctx, false);
-      return canvas;
+
+      return keepHiDpi ? hiCanvas : ReceiptCanvasRenderer.downsampleCanvas(hiCanvas, nativeW);
     },
 
-    renderTestThermalCanvas(db = AppState.db, widthMm = '58') {
+    renderTestThermalCanvas(db = AppState.db, widthMm = '78', opts = {}) {
+      const s = db.settings;
+      const model = s.printerModel || 'RP3150Star';
+      const gsm = s.paperGsm || '48';
       const dummy = {
-        invoiceNo: 'TEST-PRINT',
+        id: '__usb_test__',
+        invoiceNo: 'TEST-RP3150',
         date: Utils.todayISO(),
         paymentMode: 'cash',
         customerNameSnapshot: 'ગ્રાહક ટેસ્ટ (Test)',
@@ -5391,40 +5594,41 @@
         taxEnabled: false,
         taxAmount: 0,
         grandTotal: 95,
-        notes: 'Bluetooth Thermal Print OK! ગુજરાતી પ્રિન્ટ સફળ.',
+        notes: `${model} Wired USB (${widthMm}mm · ${gsm} GSM) OK! ગુજરાતી પ્રિન્ટ એકદમ શાર્પ.`,
         items: [
           { productNameSnapshot: 'વિમલ પાન મસાલા', unitSnapshot: 'પેકેટ', qty: 1, appliedPrice: 50, priceSource: 'standard', lineDiscount: 0, lineTotal: 50 },
           { productNameSnapshot: 'તાનસેન પાન મસાલા', unitSnapshot: 'પેકેટ', qty: 1, appliedPrice: 45, priceSource: 'custom', lineDiscount: 0, lineTotal: 45 }
         ]
       };
-      // Temporarily override sale lookup for paid/due display
       const fakeDb = Object.assign({}, db, {
-        customerPayments: [{ status: 'active', saleId: undefined, amount: 95 }]
+        customerPayments: [{ status: 'active', saleId: '__usb_test__', amount: 95 }]
       });
-      dummy.id = '__bt_test__';
-      fakeDb.customerPayments[0].saleId = '__bt_test__';
-      return ReceiptCanvasRenderer.renderThermalCanvas(dummy, fakeDb, widthMm);
+      return ReceiptCanvasRenderer.renderThermalCanvas(dummy, fakeDb, widthMm, opts);
     },
 
     renderA4InvoiceCanvas(sale, db = AppState.db) {
       const s = db.settings;
       const sym = s.currencySymbol || '₹';
+      const th = PdfTheme.fromSettings(s);
+      const isUltra = (s.pdfQuality || 'ultra') === 'ultra';
+      const scale = isUltra ? 2 : 1; // 2x = 2480 x 3508 px (true 300 DPI A4!)
       const paidDue = sale.status === 'cancelled' ? { paid: 0, due: 0 } : Accounting.getSalePaidAndDue(db, sale);
-      const W = 1240; // ~150 DPI A4 width (1240x1754)
-      const pad = 72;
+      const pBadge = PdfTheme.getPaymentBadge(sale, paidDue);
+
+      const W = 1240;
+      const pad = 68;
       const innerW = W - pad * 2;
       const pageH = 1754;
+      const estH = Math.max(pageH, 740 + (sale.items || []).length * 64 + 380);
 
       const canvas = document.createElement('canvas');
-      canvas.width = W;
-      // Measure dynamic height in case of long invoices
-      const estH = Math.max(pageH, 680 + (sale.items || []).length * 64 + 360);
-      canvas.height = estH;
+      canvas.width = W * scale;
+      canvas.height = estH * scale;
       const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, W, estH);
 
-      let y = 70;
       const write = (str, x, yy, align, font, color = '#17211d') => {
         ctx.font = font;
         ctx.fillStyle = color;
@@ -5433,87 +5637,182 @@
         ctx.fillText(str, x, yy);
       };
 
-      // Top brand accent strip
-      ctx.fillStyle = '#0f5c4d';
-      ctx.fillRect(0, 0, W, 16);
+      // ---- COLOURFUL HEADER (gradient | tint | clean) ----
+      let y = 0;
+      if (th.headerStyle === 'gradient') {
+        const hdrH = 228;
+        const grad = ctx.createLinearGradient(0, 0, W, hdrH);
+        grad.addColorStop(0, th.primary);
+        grad.addColorStop(0.72, th.primaryDark);
+        grad.addColorStop(1, th.accent);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, hdrH);
 
-      // Left: Business details
-      write(s.businessName || 'Pan Shop', pad, y, 'left', `800 40px ${ReceiptCanvasRenderer.FONT_STACK}`, '#0f5c4d');
-      let ly = y + 54;
-      if (s.businessAddress) {
-        ctx.font = `500 21px ${ReceiptCanvasRenderer.FONT_STACK}`;
-        ReceiptCanvasRenderer.wrapLines(ctx, s.businessAddress, 620).forEach(line => {
-          write(line, pad, ly, 'left', `500 21px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-          ly += 30;
-        });
+        // Subtle decorative circles
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.beginPath(); ctx.arc(W - 140, 20, 180, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(160, hdrH + 40, 130, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Left: Shop Info (white)
+        write(s.businessName || 'Pan Shop', pad, 48, 'left', `800 44px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+        let ly = 108;
+        if (s.businessAddress) {
+          ctx.font = `500 21px ${ReceiptCanvasRenderer.FONT_STACK}`;
+          ReceiptCanvasRenderer.wrapLines(ctx, s.businessAddress, 620).forEach(line => {
+            write(line, pad, ly, 'left', `500 21px ${ReceiptCanvasRenderer.FONT_STACK}`, 'rgba(255,255,255,0.92)');
+            ly += 29;
+          });
+        }
+        const contact = [s.businessPhone ? 'Ph: ' + s.businessPhone : '', s.gstNumber ? 'GST: ' + s.gstNumber : ''].filter(Boolean).join('   |   ');
+        if (contact) write(contact, pad, ly + 2, 'left', `700 20px ${ReceiptCanvasRenderer.FONT_STACK}`, 'rgba(255,255,255,0.95)');
+
+        // Right: Invoice Meta Card (frosted)
+        const cardW = 390;
+        const cardX = W - pad - cardW;
+        ReceiptCanvasRenderer.roundRectPath(ctx, cardX, 34, cardW, 160, 14);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        write('TAX / RETAIL INVOICE', W - pad - 20, 50, 'right', `800 18px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FDE68A');
+        write(`બિલ નં: ${sale.invoiceNo}`, W - pad - 20, 80, 'right', `800 24px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+        write(`તારીખ: ${Utils.formatDate(sale.date, s.dateFormat)}`, W - pad - 20, 114, 'right', `600 19px ${ReceiptCanvasRenderer.FONT_STACK}`, 'rgba(255,255,255,0.92)');
+        write(`માધ્યમ: ${modeLabel(sale.paymentMode)}`, W - pad - 20, 142, 'right', `600 19px ${ReceiptCanvasRenderer.FONT_STACK}`, 'rgba(255,255,255,0.92)');
+
+        // Accent bar under banner
+        ctx.fillStyle = th.accent;
+        ctx.fillRect(0, hdrH, W, 6);
+        y = hdrH + 34;
+      } else if (th.headerStyle === 'tint') {
+        const hdrH = 200;
+        ReceiptCanvasRenderer.roundRectPath(ctx, pad, 38, innerW, hdrH, 14);
+        ctx.fillStyle = th.primarySoft;
+        ctx.fill();
+        ctx.strokeStyle = th.primaryBorder;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = th.primary;
+        ctx.fillRect(pad, 38, 12, hdrH);
+
+        write(s.businessName || 'Pan Shop', pad + 34, 62, 'left', `800 42px ${ReceiptCanvasRenderer.FONT_STACK}`, th.primary);
+        let ly = 118;
+        if (s.businessAddress) {
+          ctx.font = `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`;
+          ReceiptCanvasRenderer.wrapLines(ctx, s.businessAddress, 600).forEach(line => {
+            write(line, pad + 34, ly, 'left', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+            ly += 28;
+          });
+        }
+        const contact = [s.businessPhone ? 'Ph: ' + s.businessPhone : '', s.gstNumber ? 'GST: ' + s.gstNumber : ''].filter(Boolean).join('   |   ');
+        if (contact) write(contact, pad + 34, ly + 2, 'left', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#33423c');
+
+        write('TAX / RETAIL INVOICE', W - pad - 24, 62, 'right', `800 20px ${ReceiptCanvasRenderer.FONT_STACK}`, th.accent);
+        write(`બિલ નં: ${sale.invoiceNo}`, W - pad - 24, 94, 'right', `800 24px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+        write(`તારીખ: ${Utils.formatDate(sale.date, s.dateFormat)}`, W - pad - 24, 128, 'right', `600 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+        write(`માધ્યમ: ${modeLabel(sale.paymentMode)}`, W - pad - 24, 156, 'right', `600 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+        y = 268;
+      } else {
+        // clean dual-colour ribbon header
+        const grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, th.primary);
+        grad.addColorStop(1, th.accent);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, 18);
+
+        write(s.businessName || 'Pan Shop', pad, 56, 'left', `800 42px ${ReceiptCanvasRenderer.FONT_STACK}`, th.primary);
+        let ly = 112;
+        if (s.businessAddress) {
+          ctx.font = `500 21px ${ReceiptCanvasRenderer.FONT_STACK}`;
+          ReceiptCanvasRenderer.wrapLines(ctx, s.businessAddress, 620).forEach(line => {
+            write(line, pad, ly, 'left', `500 21px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+            ly += 29;
+          });
+        }
+        const contact = [s.businessPhone ? 'Ph: ' + s.businessPhone : '', s.gstNumber ? 'GST: ' + s.gstNumber : ''].filter(Boolean).join('   |   ');
+        if (contact) write(contact, pad, ly + 2, 'left', `700 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+
+        write('TAX / RETAIL INVOICE', W - pad, 56, 'right', `800 22px ${ReceiptCanvasRenderer.FONT_STACK}`, th.accent);
+        write(`બિલ નં: ${sale.invoiceNo}`, W - pad, 90, 'right', `800 24px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+        write(`તારીખ: ${Utils.formatDate(sale.date, s.dateFormat)}`, W - pad, 124, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+        write(`માધ્યમ: ${modeLabel(sale.paymentMode)}`, W - pad, 152, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+
+        y = Math.max(ly + 32, 200) + 12;
+        ctx.fillStyle = th.accent;
+        ctx.fillRect(pad, y, innerW, 3);
+        y += 24;
       }
-      const contact = [s.businessPhone ? 'Ph: ' + s.businessPhone : '', s.gstNumber ? 'GST: ' + s.gstNumber : ''].filter(Boolean).join('   |   ');
-      if (contact) {
-        write(contact, pad, ly, 'left', `600 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-        ly += 30;
-      }
 
-      // Right: Invoice metadata
-      write('TAX / RETAIL INVOICE', W - pad, y + 4, 'right', `800 24px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-      write(`બિલ નં: ${sale.invoiceNo}`, W - pad, y + 40, 'right', `700 24px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-      write(`તારીખ: ${Utils.formatDate(sale.date, s.dateFormat)}`, W - pad, y + 74, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-      write(`માધ્યમ: ${modeLabel(sale.paymentMode)}`, W - pad, y + 104, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-      if (sale.status === 'cancelled') {
-        write('CANCELLED / રદ', W - pad, y + 136, 'right', `800 22px ${ReceiptCanvasRenderer.FONT_STACK}`, '#b42318');
-      }
-
-      y = Math.max(ly, y + 150) + 22;
-      ctx.fillStyle = '#17211d';
-      ctx.fillRect(pad, y, innerW, 3);
-      y += 22;
-
-      // Customer Box
-      ctx.fillStyle = '#f5f3ee';
-      ctx.fillRect(pad, y, innerW, 74);
-      ctx.strokeStyle = '#e1ddd3';
+      // Customer Card + Payment Status Pill
+      ReceiptCanvasRenderer.roundRectPath(ctx, pad, y, innerW, 84, 12);
+      ctx.fillStyle = th.primarySoft;
+      ctx.fill();
+      ctx.strokeStyle = th.primaryBorder;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(pad, y, innerW, 74);
-      write('ગ્રાહક / Customer', pad + 20, y + 12, 'left', `600 16px ${ReceiptCanvasRenderer.FONT_STACK}`, '#6f7c76');
-      const custFull = (sale.customerNameSnapshot || t('walkIn')) + (sale.customerPhoneSnapshot ? `   ·   ${sale.customerPhoneSnapshot}` : '');
-      write(custFull, pad + 20, y + 36, 'left', `700 24px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-      y += 100;
+      ctx.stroke();
+      ctx.fillStyle = th.accent;
+      ctx.fillRect(pad, y + 12, 6, 60);
 
-      // Table Header
+      write('ગ્રાહક / CUSTOMER DETAILS', pad + 24, y + 14, 'left', `700 15px ${ReceiptCanvasRenderer.FONT_STACK}`, th.primary);
+      const custFull = (sale.customerNameSnapshot || t('walkIn')) + (sale.customerPhoneSnapshot ? `   ·   Ph: ${sale.customerPhoneSnapshot}` : '');
+      write(custFull, pad + 24, y + 38, 'left', `800 25px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+
+      if (th.showStatusBadge) {
+        const bW = 210, bH = 42;
+        const bx = W - pad - bW - 18, by = y + 21;
+        ReceiptCanvasRenderer.roundRectPath(ctx, bx, by, bW, bH, 21);
+        ctx.fillStyle = pBadge.bg;
+        ctx.fill();
+        ctx.strokeStyle = pBadge.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        write(pBadge.label, bx + bW / 2, by + 11, 'center', `800 18px ${ReceiptCanvasRenderer.FONT_STACK}`, pBadge.fg);
+      }
+      y += 110;
+
+      // Table Header (rounded colourful bar)
       const colX = {
-        idx: pad + 14,
-        item: pad + 64,
+        idx: pad + 18,
+        item: pad + 68,
         qty: pad + 660,
         rate: pad + 810,
         disc: pad + 950,
-        total: W - pad - 14
+        total: W - pad - 18
       };
-      ctx.fillStyle = '#0f5c4d';
-      ctx.fillRect(pad, y, innerW, 48);
-      write('#', colX.idx, y + 14, 'left', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      write('વસ્તુ / Item', colX.item, y + 14, 'left', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      write('જથ્થો', colX.qty, y + 14, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      write('ભાવ', colX.rate, y + 14, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      write('ડિસ્કા.', colX.disc, y + 14, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      write('રકમ', colX.total, y + 14, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      y += 48;
+      const thGrad = ctx.createLinearGradient(pad, y, W - pad, y);
+      thGrad.addColorStop(0, th.primary);
+      thGrad.addColorStop(1, th.primaryDark);
+      ReceiptCanvasRenderer.roundRectPath(ctx, pad, y, innerW, 52, 8);
+      ctx.fillStyle = thGrad;
+      ctx.fill();
+      write('#', colX.idx, y + 15, 'left', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      write('વસ્તુ / Item', colX.item, y + 15, 'left', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      write('જથ્થો', colX.qty, y + 15, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      write('ભાવ', colX.rate, y + 15, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      write('ડિસ્કા.', colX.disc, y + 15, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      write('રકમ', colX.total, y + 15, 'right', `700 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      y += 56;
 
-      // Rows
+      // Table Rows
       (sale.items || []).forEach((it, idx) => {
         if (idx % 2 === 1) {
-          ctx.fillStyle = '#faf9f6';
-          ctx.fillRect(pad, y, innerW, 56);
+          ctx.fillStyle = th.primarySoft;
+          ctx.fillRect(pad, y, innerW, 58);
         }
-        const label = it.productNameSnapshot + (it.priceSource === 'custom' ? '  (ખાસ ભાવ)' : '');
-        write(String(idx + 1), colX.idx, y + 17, 'left', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+        write(String(idx + 1), colX.idx, y + 18, 'left', `600 20px ${ReceiptCanvasRenderer.FONT_STACK}`, th.primary);
         ctx.font = `700 21px ${ReceiptCanvasRenderer.FONT_STACK}`;
+        const label = it.productNameSnapshot + (it.priceSource === 'custom' ? '  (ખાસ ભાવ)' : '');
         const truncated = ReceiptCanvasRenderer.wrapLines(ctx, label, 510)[0];
-        write(truncated, colX.item, y + 16, 'left', `700 21px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-        write(`${Utils.formatQty(it.qty)} ${it.unitSnapshot || ''}`, colX.qty, y + 17, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-        write(Utils.formatINR(it.appliedPrice, sym), colX.rate, y + 17, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-        write(it.lineDiscount > 0 ? Utils.formatINR(it.lineDiscount, sym) : '-', colX.disc, y + 17, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-        write(Utils.formatINR(it.lineTotal, sym), colX.total, y + 16, 'right', `700 21px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-        y += 56;
-        ctx.strokeStyle = '#e1ddd3';
+        write(truncated, colX.item, y + 17, 'left', `700 21px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+        write(`${Utils.formatQty(it.qty)} ${it.unitSnapshot || ''}`, colX.qty, y + 18, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+        write(Utils.formatINR(it.appliedPrice, sym), colX.rate, y + 18, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+        write(it.lineDiscount > 0 ? Utils.formatINR(it.lineDiscount, sym) : '-', colX.disc, y + 18, 'right', `500 20px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+        write(Utils.formatINR(it.lineTotal, sym), colX.total, y + 17, 'right', `800 21px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
+        y += 58;
+        ctx.strokeStyle = th.primaryBorder;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pad, y);
@@ -5521,52 +5820,58 @@
         ctx.stroke();
       });
 
-      y += 28;
-      // Totals Box (right aligned)
-      const boxW = 430;
+      y += 30;
+      // Totals Box (right aligned, colourful Grand Total card)
+      const boxW = 450;
       const boxX = W - pad - boxW;
       const totRow = (k, v, bold = false, col = '#17211d', sz = 21) => {
-        write(k, boxX, y, 'left', `${bold ? 700 : 500} ${sz}px ${ReceiptCanvasRenderer.FONT_STACK}`, col);
-        write(v, W - pad, y, 'right', `${bold ? 800 : 600} ${sz}px ${ReceiptCanvasRenderer.FONT_STACK}`, col);
+        write(k, boxX + 8, y, 'left', `${bold ? 700 : 500} ${sz}px ${ReceiptCanvasRenderer.FONT_STACK}`, col);
+        write(v, W - pad - 10, y, 'right', `${bold ? 800 : 600} ${sz}px ${ReceiptCanvasRenderer.FONT_STACK}`, col);
         y += sz + 16;
       };
       totRow(t('subtotal') + ':', Utils.formatINR(sale.subtotal, sym));
-      if (sale.discountAmount > 0) totRow(t('discount') + ':', '-' + Utils.formatINR(sale.discountAmount, sym));
+      if (sale.discountAmount > 0) totRow(t('discount') + ':', '-' + Utils.formatINR(sale.discountAmount, sym), false, th.accent);
       if (sale.taxEnabled && sale.taxAmount > 0) {
         totRow(`GST (${Utils.formatQty(sale.taxRate)}%${sale.taxInclusive ? ' Incl.' : ''}):`, Utils.formatINR(sale.taxAmount, sym));
       }
-      ctx.fillStyle = '#0f5c4d';
-      ctx.fillRect(boxX - 16, y - 4, boxW + 16, 54);
-      write(t('grandTotal') + ':', boxX, y + 10, 'left', `700 26px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      write(Utils.formatINR(sale.grandTotal, sym), W - pad - 12, y + 10, 'right', `800 26px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
-      y += 68;
-      totRow(t('paid') + ':', Utils.formatINR(paidDue.paid, sym), true, '#16794f', 21);
+      const gGrad = ctx.createLinearGradient(boxX, y, W - pad, y);
+      gGrad.addColorStop(0, th.primary);
+      gGrad.addColorStop(1, th.primaryDark);
+      ReceiptCanvasRenderer.roundRectPath(ctx, boxX, y - 4, boxW, 60, 10);
+      ctx.fillStyle = gGrad;
+      ctx.fill();
+      write(t('grandTotal') + ':', boxX + 20, y + 12, 'left', `700 26px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      write(Utils.formatINR(sale.grandTotal, sym), W - pad - 20, y + 12, 'right', `800 27px ${ReceiptCanvasRenderer.FONT_STACK}`, '#FFFFFF');
+      y += 74;
+      totRow(t('paid') + ':', Utils.formatINR(paidDue.paid, sym), true, '#12704a', 21);
       totRow(t('due') + ':', Utils.formatINR(paidDue.due, sym), true, paidDue.due > 0 ? '#b42318' : '#17211d', 22);
 
       if (sale.notes) {
-        write('નોંધ: ' + sale.notes, pad, y + 6, 'left', `500 19px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-        y += 38;
+        ReceiptCanvasRenderer.roundRectPath(ctx, pad, Math.max(y - 120, y - 80), 540, 56, 8);
+        ctx.fillStyle = th.accentSoft;
+        ctx.fill();
+        write('નોંધ: ' + sale.notes, pad + 16, Math.max(y - 103, y - 63), 'left', `600 18px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
       }
 
       // Footer anchored near bottom of page
-      const fy = Math.max(y + 50, pageH - 130);
-      ctx.strokeStyle = '#cbc6b8';
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.moveTo(pad, fy);
-      ctx.lineTo(W - pad, fy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      write(s.invoiceFooterNote || '', pad, fy + 22, 'left', `500 18px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
-      write('Authorized Signatory / સહી', W - pad, fy + 22, 'right', `600 18px ${ReceiptCanvasRenderer.FONT_STACK}`, '#17211d');
-      write('Generated locally by PanGhar POS', W / 2, fy + 76, 'center', `500 15px ${ReceiptCanvasRenderer.FONT_STACK}`, '#8a948f');
+      const fy = Math.max(y + 50, pageH - 150);
+      ReceiptCanvasRenderer.drawDashedLine(ctx, pad, W - pad, fy, [7, 5], 1.5, th.primaryBorder);
+      write(s.invoiceFooterNote || '', pad, fy + 24, 'left', `600 18px ${ReceiptCanvasRenderer.FONT_STACK}`, '#4a5752');
+      write('Authorized Signatory / સહી', W - pad, fy + 24, 'right', `700 18px ${ReceiptCanvasRenderer.FONT_STACK}`, th.primary);
+      write('Thank you for your business!  ·  Generated by PanGhar POS', W / 2, fy + 76, 'center', `600 15px ${ReceiptCanvasRenderer.FONT_STACK}`, '#6f7c76');
 
-      // Crop clean single-page or multi-page output height
-      const finalH = fy + 115;
-      if (finalH < estH) {
+      // Dual-colour bottom footer ribbon
+      const fGrad = ctx.createLinearGradient(0, 0, W, 0);
+      fGrad.addColorStop(0, th.primary);
+      fGrad.addColorStop(1, th.accent);
+      ctx.fillStyle = fGrad;
+      ctx.fillRect(0, Math.max(pageH, fy + 132) - 18, W, 18);
+
+      const finalLogicalH = Math.max(pageH, fy + 132);
+      if (finalLogicalH < estH) {
         const out = document.createElement('canvas');
-        out.width = W;
-        out.height = Math.max(pageH, finalH);
+        out.width = W * scale;
+        out.height = finalLogicalH * scale;
         const octx = out.getContext('2d');
         octx.fillStyle = '#FFFFFF';
         octx.fillRect(0, 0, out.width, out.height);
@@ -5668,7 +5973,7 @@
       return PdfInvoice.concatBytes(parts);
     },
 
-    sliceCanvasToPages(canvas, pageWidthPt, pageHeightPt, slicePxH) {
+    sliceCanvasToPages(canvas, pageWidthPt, pageHeightPt, slicePxH, jpegQuality = 0.96) {
       const pages = [];
       for (let sy = 0; sy < canvas.height; sy += slicePxH) {
         const sh = Math.min(slicePxH, canvas.height - sy);
@@ -5679,127 +5984,225 @@
         sctx.fillStyle = '#FFFFFF';
         sctx.fillRect(0, 0, slice.width, slice.height);
         sctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-        const jpegBytes = PdfInvoice.dataUrlToBytes(slice.toDataURL('image/jpeg', 0.92));
+        const jpegBytes = PdfInvoice.dataUrlToBytes(slice.toDataURL('image/jpeg', jpegQuality));
         pages.push({ jpegBytes, widthPx: slice.width, heightPx: slice.height, pageWidthPt, pageHeightPt });
       }
       return pages;
     },
 
-    async downloadSalePdf(saleId, format = 'a4') {
+    async generateSalePdfBlob(saleId, format = 'a4') {
       const sale = AppState.db.sales.find(s => s.id === saleId);
-      if (!sale) return UI.toast('Invoice not found', 'error');
+      if (!sale) throw new Error('Invoice not found');
+      const isUltra = (AppState.db.settings.pdfQuality || 'ultra') === 'ultra';
+      const jpegQ = isUltra ? 0.96 : 0.91;
       let pages;
       let suffix;
-      if (format === '58' || format === '80') {
-        const canvas = ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, format);
-        const wPt = format === '80' ? 226.77 : 164.41; // 80mm / 58mm in PostScript pt
+      if (format === '58' || format === '78' || format === '80') {
+        const canvas = ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, format, {
+          supersample: isUltra ? 3 : 2,
+          keepHiDpi: true
+        });
+        const wPt = format === '80' ? 226.77 : format === '78' ? 221.10 : 164.41; // mm -> PostScript pt
         const hPt = Math.max(120, canvas.height * (wPt / canvas.width));
-        const jpegBytes = PdfInvoice.dataUrlToBytes(canvas.toDataURL('image/jpeg', 0.94));
+        const jpegBytes = PdfInvoice.dataUrlToBytes(canvas.toDataURL('image/jpeg', jpegQ));
         pages = [{ jpegBytes, widthPx: canvas.width, heightPx: canvas.height, pageWidthPt: wPt, pageHeightPt: hPt }];
         suffix = `${format}mm`;
       } else {
         const canvas = ReceiptCanvasRenderer.renderA4InvoiceCanvas(sale, AppState.db);
-        // A4 = 595.28 x 841.89 pt, canvas width = 1240 -> slice height = 1754
-        pages = PdfInvoice.sliceCanvasToPages(canvas, 595.28, 841.89, 1754);
-        suffix = 'A4';
+        // Scale slice height cleanly with canvas width (1240 -> 1754, 2480 -> 3508)
+        const sliceH = Math.round(canvas.width * (841.89 / 595.28));
+        pages = PdfInvoice.sliceCanvasToPages(canvas, 595.28, 841.89, sliceH, jpegQ);
+        suffix = isUltra ? 'A4_HD' : 'A4';
       }
       const pdfBytes = PdfInvoice.buildPdfFromJpegs(pages);
       const safeInv = String(sale.invoiceNo || 'invoice').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `${safeInv}_${suffix}.pdf`;
       const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      let file = null;
+      try { file = new File([blob], filename, { type: 'application/pdf' }); } catch (_) {}
+      return { blob, file, filename, pageCount: pages.length };
+    },
+
+    triggerBlobDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
-      UI.toast(`PDF downloaded: ${filename}`, 'success', 3500);
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+    },
+
+    async downloadSalePdf(saleId, format = 'a4') {
+      try {
+        const { blob, filename } = await PdfInvoice.generateSalePdfBlob(saleId, format);
+        PdfInvoice.triggerBlobDownload(blob, filename);
+        UI.toast(`High-quality PDF downloaded: ${filename}`, 'success', 3500);
+      } catch (err) {
+        UI.toast('PDF failed: ' + (err ? err.message : 'error'), 'error', 4000);
+      }
+    },
+
+    async shareSalePdfToWhatsApp(saleId, format = 'a4', phone = '', message = '') {
+      const sale = AppState.db.sales.find(s => s.id === saleId);
+      if (!sale) return UI.toast('Invoice not found', 'error');
+      const { blob, file, filename } = await PdfInvoice.generateSalePdfBlob(saleId, format);
+
+      // Try native OS Share Sheet with actual colourful PDF file attached (Android/iOS/supported desktop)
+      if (file && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+        try {
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `Invoice ${sale.invoiceNo}`,
+              text: message || InvoicePrinter.buildWhatsAppMessage(sale)
+            });
+            UI.toast(`Shared colourful PDF (${filename})!`, 'success', 3000);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return; // user closed share sheet
+        }
+      }
+
+      // Honest desktop fallback: download colourful PDF + copy text + open WhatsApp Web chat
+      PdfInvoice.triggerBlobDownload(blob, filename);
+      if (message && navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(message); } catch (_) {}
+      }
+      const waPhone = Utils.sanitizePhoneForWhatsApp(phone || sale.customerPhoneSnapshot);
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message || '')}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      UI.toast(`PDF downloaded (${filename})! Attach the saved colourful PDF file inside WhatsApp chat.`, 'info', 6000);
     }
   };
 
   /* =========================================================================
-     MODULE 10D: WEB BLUETOOTH ESC/POS THERMAL PRINTER ENGINE (58mm & 80mm)
-     Supports Gujarati/Hindi Raster Image (GS v 0) & Fast ASCII Text Mode
+     MODULE 10D: WIRED USB ESC/POS THERMAL PRINTER ENGINE (RP3150Star · 78mm · 48 GSM)
+     Supports: WebUSB Direct USB + WebSerial (COM/USB-Serial) + Browser Driver 78mm
+     HiDPI supersampled raster (GS v 0) + ESC 7 heat tuning for 48 GSM crisp print
   ========================================================================= */
   const ThermalPrinter = {
-    device: null,
-    server: null,
-    characteristic: null,
+    usbDevice: null,
+    usbInterface: null,
+    usbEndpoint: null,
+    serialPort: null,
+    connType: null, // 'usb' | 'serial'
     deviceName: '',
     _busy: false,
 
-    SERVICE_UUIDS: [
-      '000018f0-0000-1000-8000-00805f9b34fb',
-      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
-      '0000ff00-0000-1000-8000-00805f9b34fb',
-      '0000fee7-0000-1000-8000-00805f9b34fb',
-      '0000ae00-0000-1000-8000-00805f9b34fb',
-      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-      '0000fff0-0000-1000-8000-00805f9b34fb'
-    ],
+    isUsbSupported() {
+      return typeof navigator !== 'undefined' && Boolean(navigator.usb && navigator.usb.requestDevice);
+    },
+
+    isSerialSupported() {
+      return typeof navigator !== 'undefined' && Boolean(navigator.serial && navigator.serial.requestPort);
+    },
 
     isSupported() {
-      return typeof navigator !== 'undefined' && Boolean(navigator.bluetooth && navigator.bluetooth.requestDevice);
+      return ThermalPrinter.isUsbSupported() || ThermalPrinter.isSerialSupported();
     },
 
     isConnected() {
-      return Boolean(ThermalPrinter.device && ThermalPrinter.device.gatt && ThermalPrinter.device.gatt.connected && ThermalPrinter.characteristic);
+      if (ThermalPrinter.connType === 'usb') {
+        return Boolean(ThermalPrinter.usbDevice && ThermalPrinter.usbDevice.opened && ThermalPrinter.usbEndpoint !== null);
+      }
+      if (ThermalPrinter.connType === 'serial') {
+        return Boolean(ThermalPrinter.serialPort && ThermalPrinter.serialPort.writable);
+      }
+      return false;
     },
 
-    async connect() {
-      if (!ThermalPrinter.isSupported()) {
-        throw new Error('Web Bluetooth is not supported in this browser. Use Chrome/Edge on HTTPS or localhost, or use Browser Thermal Print fallback.');
+    async connectUSB() {
+      if (!ThermalPrinter.isUsbSupported()) {
+        throw new Error('WebUSB is not supported in this browser. Use Chrome/Edge over HTTPS or localhost, or select "Browser Print (Driver 78mm)".');
       }
-      const device = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: ThermalPrinter.SERVICE_UUIDS
-      });
-      device.addEventListener('gattserverdisconnected', () => {
-        ThermalPrinter.characteristic = null;
-        ThermalPrinter.server = null;
-        UI.toast(`Bluetooth printer disconnected: ${device.name || 'Printer'}`, 'warning', 3000);
-      });
-      const server = await device.gatt.connect();
-      const services = await server.getPrimaryServices();
-      let foundChar = null;
-      for (const svc of services) {
-        try {
-          const chars = await svc.getCharacteristics();
-          for (const ch of chars) {
-            if (ch.properties && (ch.properties.writeWithoutResponse || ch.properties.write)) {
-              foundChar = ch;
-              break;
-            }
-          }
-          if (foundChar) break;
-        } catch (_) {}
+      const device = await navigator.usb.requestDevice({ filters: [] });
+      await device.open();
+      if (device.configuration === null) {
+        await device.selectConfiguration(1);
       }
-      if (!foundChar) {
-        try { device.gatt.disconnect(); } catch (_) {}
-        throw new Error('Connected device has no writable BLE ESC/POS characteristic. Check that it is a BLE thermal printer (not Classic-only BT).');
+      let targetIface = null;
+      let targetEp = null;
+      // Prefer USB Printer Class (0x07), else first interface with bulk-out endpoint
+      const ifaces = device.configuration.interfaces || [];
+      for (const iface of ifaces) {
+        const alt = iface.alternate || (iface.alternates && iface.alternates[0]);
+        if (!alt) continue;
+        const isPrinterClass = alt.interfaceClass === 7;
+        const outEp = (alt.endpoints || []).find(ep => ep.direction === 'out' && ep.type === 'bulk');
+        if (outEp && (isPrinterClass || targetEp === null)) {
+          targetIface = iface.interfaceNumber;
+          targetEp = outEp.endpointNumber;
+          if (isPrinterClass) break;
+        }
       }
-      ThermalPrinter.device = device;
-      ThermalPrinter.server = server;
-      ThermalPrinter.characteristic = foundChar;
-      ThermalPrinter.deviceName = device.name || 'BT Thermal Printer';
+      if (targetIface === null || targetEp === null) {
+        try { await device.close(); } catch (_) {}
+        throw new Error('No writable USB bulk-out printer endpoint found. On Windows, install WinUSB via Zadig or use "Browser Print (Driver 78mm)" which works directly with the RP3150Star driver.');
+      }
+      try {
+        await device.claimInterface(targetIface);
+      } catch (err) {
+        try { await device.close(); } catch (_) {}
+        throw new Error('USB interface is busy with OS driver. Either close conflicting software, or use "Browser Print (Driver 78mm)" for instant driver printing.');
+      }
+      ThermalPrinter.usbDevice = device;
+      ThermalPrinter.usbInterface = targetIface;
+      ThermalPrinter.usbEndpoint = targetEp;
+      ThermalPrinter.connType = 'usb';
+      ThermalPrinter.deviceName = device.productName || AppState.db.settings.printerModel || 'RP3150Star (USB)';
       return ThermalPrinter.deviceName;
     },
 
-    disconnect() {
+    async connectSerial() {
+      if (!ThermalPrinter.isSerialSupported()) {
+        throw new Error('WebSerial is not supported in this browser. Use Chrome/Edge over HTTPS or localhost, or use "Browser Print (Driver 78mm)".');
+      }
+      const port = await navigator.serial.requestPort();
       try {
-        if (ThermalPrinter.device && ThermalPrinter.device.gatt && ThermalPrinter.device.gatt.connected) {
-          ThermalPrinter.device.gatt.disconnect();
+        await port.open({ baudRate: 115200 });
+      } catch (_) {
+        await port.open({ baudRate: 9600 });
+      }
+      ThermalPrinter.serialPort = port;
+      ThermalPrinter.connType = 'serial';
+      ThermalPrinter.deviceName = (AppState.db.settings.printerModel || 'RP3150Star') + ' (Serial COM)';
+      return ThermalPrinter.deviceName;
+    },
+
+    async connect() {
+      const mode = AppState.db.settings.printerConnection || 'usb';
+      if (mode === 'serial') return ThermalPrinter.connectSerial();
+      if (mode === 'usb') {
+        if (ThermalPrinter.isUsbSupported()) return ThermalPrinter.connectUSB();
+        if (ThermalPrinter.isSerialSupported()) return ThermalPrinter.connectSerial();
+      }
+      throw new Error('Direct USB/Serial unavailable in this browser. Use "Browser Print (Driver 78mm)".');
+    },
+
+    async disconnect() {
+      try {
+        if (ThermalPrinter.usbDevice && ThermalPrinter.usbDevice.opened) {
+          if (ThermalPrinter.usbInterface !== null) {
+            try { await ThermalPrinter.usbDevice.releaseInterface(ThermalPrinter.usbInterface); } catch (_) {}
+          }
+          await ThermalPrinter.usbDevice.close();
         }
       } catch (_) {}
-      ThermalPrinter.device = null;
-      ThermalPrinter.server = null;
-      ThermalPrinter.characteristic = null;
+      try {
+        if (ThermalPrinter.serialPort) await ThermalPrinter.serialPort.close();
+      } catch (_) {}
+      ThermalPrinter.usbDevice = null;
+      ThermalPrinter.usbInterface = null;
+      ThermalPrinter.usbEndpoint = null;
+      ThermalPrinter.serialPort = null;
+      ThermalPrinter.connType = null;
       ThermalPrinter.deviceName = '';
     },
 
-    // Encodes canvas into chunked ESC/POS GS v 0 monochrome raster commands
-    encodeCanvasToESCPOS(canvas, { threshold = 175, feedLines = 3, autoCut = true, bandHeight = 160 } = {}) {
+    // Encodes canvas into crisp RP3150Star ESC/POS GS v 0 raster tuned for 48 GSM paper
+    encodeCanvasToESCPOS(canvas, { threshold = 162, heatTime = 8, feedLines = 4, autoCut = true, bandHeight = 128 } = {}) {
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
@@ -5807,13 +6210,17 @@
       const bytesPerRow = Math.ceil(W / 8);
 
       const chunks = [];
-      chunks.push(new Uint8Array([0x1B, 0x40])); // ESC @ Init
+      chunks.push(new Uint8Array([0x1B, 0x40])); // ESC @ Reset printer
+      // ESC 7 n1 n2 n3: heating dots (maxDots=7 => 64 dots), heatTime (30-150), heatInterval (2)
+      // Moderate heatTime tuned for 48 GSM thin thermal paper so Gujarati curves stay razor sharp!
+      const ht = Math.max(30, Math.min(150, Math.round((Number(heatTime) || 8) * 10)));
+      chunks.push(new Uint8Array([0x1B, 0x37, 0x07, ht & 0xFF, 0x02]));
       chunks.push(new Uint8Array([0x1B, 0x61, 0x01])); // Center align
 
       for (let y0 = 0; y0 < H; y0 += bandHeight) {
         const bh = Math.min(bandHeight, H - y0);
         const header = new Uint8Array([
-          0x1D, 0x76, 0x30, 0x00, // GS v 0 m=0 (normal)
+          0x1D, 0x76, 0x30, 0x00, // GS v 0 normal 203 DPI raster
           bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
           bh & 0xFF, (bh >> 8) & 0xFF
         ]);
@@ -5832,14 +6239,14 @@
         chunks.push(header, bitmap);
       }
 
-      const feed = Math.max(0, Math.min(10, Number(feedLines) || 3));
-      chunks.push(new Uint8Array([0x1B, 0x64, feed])); // ESC d n (feed n lines)
+      const feed = Math.max(0, Math.min(10, Number(feedLines) || 4));
+      chunks.push(new Uint8Array([0x1B, 0x64, feed])); // ESC d n (feed n lines past cutter blade)
       if (autoCut) chunks.push(new Uint8Array([0x1D, 0x56, 0x42, 0x00])); // GS V 66 0 (partial cut)
       return PdfInvoice.concatBytes(chunks);
     },
 
-    // Fixed-width ASCII ESC/POS encoder (fast fallback for English printers)
-    encodeAsciiReceiptESCPOS(sale, db = AppState.db, { widthChars = 32, feedLines = 3, autoCut = true } = {}) {
+    // Fixed-width ASCII ESC/POS encoder (ultra-fast fallback for English-only receipts)
+    encodeAsciiReceiptESCPOS(sale, db = AppState.db, { widthChars = 46, feedLines = 4, autoCut = true } = {}) {
       const s = db.settings;
       const paidDue = sale.status === 'cancelled' ? { paid: 0, due: 0 } : Accounting.getSalePaidAndDue(db, sale);
       const toAscii = (str) => String(str || '').replace(/₹/g, 'Rs.').replace(/[^\x20-\x7E]/g, '?');
@@ -5858,12 +6265,12 @@
       };
 
       const chunks = [];
-      chunks.push(new Uint8Array([0x1B, 0x40])); // init
-      chunks.push(new Uint8Array([0x1B, 0x61, 0x01, 0x1D, 0x21, 0x11, 0x1B, 0x45, 0x01])); // center + 2x + bold
+      chunks.push(new Uint8Array([0x1B, 0x40]));
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x01, 0x1D, 0x21, 0x11, 0x1B, 0x45, 0x01]));
       chunks.push(enc(toAscii(s.businessName || 'Pan Shop') + '\n'));
-      chunks.push(new Uint8Array([0x1D, 0x21, 0x00, 0x1B, 0x45, 0x00])); // normal
+      chunks.push(new Uint8Array([0x1D, 0x21, 0x00, 0x1B, 0x45, 0x00]));
       if (s.businessPhone) chunks.push(enc('Ph: ' + toAscii(s.businessPhone) + '\n'));
-      chunks.push(new Uint8Array([0x1B, 0x61, 0x00])); // left
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x00]));
       chunks.push(enc(hr('=')));
       chunks.push(enc(padRow('Bill:', sale.invoiceNo)));
       chunks.push(enc(padRow('Date:', Utils.formatDate(sale.date, s.dateFormat))));
@@ -5891,82 +6298,120 @@
       return PdfInvoice.concatBytes(chunks);
     },
 
-    async sendBytes(bytes, { chunkSize = 120, delayMs = 35, onProgress = null } = {}) {
-      if (!ThermalPrinter.isConnected()) throw new Error('Bluetooth printer is not connected.');
-      const ch = ThermalPrinter.characteristic;
-      const step = Math.max(20, Math.min(240, Number(chunkSize) || 120));
-      const wait = Math.max(10, Math.min(200, Number(delayMs) || 35));
-      for (let i = 0; i < bytes.length; i += step) {
-        const slice = bytes.slice(i, Math.min(i + step, bytes.length));
-        if (ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) {
-          await ch.writeValueWithoutResponse(slice);
-        } else {
-          await ch.writeValue(slice);
+    async sendBytes(bytes, { chunkSize = 2048, delayMs = 5, onProgress = null } = {}) {
+      if (!ThermalPrinter.isConnected()) throw new Error('Wired USB printer is not connected.');
+      const step = Math.max(256, Math.min(8192, Number(chunkSize) || 2048));
+      const wait = Math.max(0, Math.min(50, Number(delayMs) || 5));
+
+      if (ThermalPrinter.connType === 'usb') {
+        for (let i = 0; i < bytes.length; i += step) {
+          const slice = bytes.slice(i, Math.min(i + step, bytes.length));
+          await ThermalPrinter.usbDevice.transferOut(ThermalPrinter.usbEndpoint, slice);
+          if (onProgress) onProgress(Math.min(100, Math.round(((i + slice.length) / bytes.length) * 100)));
+          if (wait && i + step < bytes.length) await new Promise(r => setTimeout(r, wait));
         }
-        if (onProgress) onProgress(Math.min(100, Math.round(((i + slice.length) / bytes.length) * 100)));
-        if (i + step < bytes.length) await new Promise(r => setTimeout(r, wait));
+      } else if (ThermalPrinter.connType === 'serial') {
+        const writer = ThermalPrinter.serialPort.writable.getWriter();
+        try {
+          for (let i = 0; i < bytes.length; i += step) {
+            const slice = bytes.slice(i, Math.min(i + step, bytes.length));
+            await writer.write(slice);
+            if (onProgress) onProgress(Math.min(100, Math.round(((i + slice.length) / bytes.length) * 100)));
+            if (wait && i + step < bytes.length) await new Promise(r => setTimeout(r, wait));
+          }
+        } finally {
+          writer.releaseLock();
+        }
       }
     },
 
+    getThresholdForGsm(s) {
+      // Allow manual override via btDensity; default preset tuned per GSM
+      const manual = Utils.toNum(s.btDensity, 0);
+      if (manual >= 110 && manual <= 225) return manual;
+      const gsm = String(s.paperGsm || '48');
+      return gsm === '48' ? 162 : gsm === '55' ? 174 : 184;
+    },
+
     async printSale(saleId, onProgress = null) {
-      if (ThermalPrinter._busy) return UI.toast('Printer is busy...', 'warning');
-      const sale = AppState.db.sales.find(s => s.id === saleId);
-      if (!sale) return UI.toast('Invoice not found', 'error');
       const s = AppState.db.settings;
+      if ((s.printerConnection || 'usb') === 'browser') {
+        return ThermalPrinter.printThermalViaBrowser(saleId);
+      }
+      if (ThermalPrinter._busy) return UI.toast('Printer is busy...', 'warning');
+      const sale = AppState.db.sales.find(x => x.id === saleId);
+      if (!sale) return UI.toast('Invoice not found', 'error');
       ThermalPrinter._busy = true;
       try {
         if (!ThermalPrinter.isConnected()) await ThermalPrinter.connect();
-        const widthMm = s.btPaperWidth || '58';
+        const widthMm = s.btPaperWidth || '78';
         let bytes;
         if (s.btPrintMode === 'ascii') {
           bytes = ThermalPrinter.encodeAsciiReceiptESCPOS(sale, AppState.db, {
-            widthChars: widthMm === '80' ? 48 : 32,
-            feedLines: Utils.toNum(s.btFeedLines, 3),
+            widthChars: widthMm === '58' ? 32 : widthMm === '78' ? 46 : 48,
+            feedLines: Utils.toNum(s.btFeedLines, 4),
             autoCut: Boolean(s.btAutoCut)
           });
         } else {
-          const canvas = ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, widthMm);
+          const canvas = ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, widthMm, {
+            supersample: Utils.toNum(s.printerSupersample, 3)
+          });
           bytes = ThermalPrinter.encodeCanvasToESCPOS(canvas, {
-            threshold: Utils.toNum(s.btDensity, 175),
-            feedLines: Utils.toNum(s.btFeedLines, 3),
+            threshold: ThermalPrinter.getThresholdForGsm(s),
+            heatTime: Utils.toNum(s.printerHeatTime, 8),
+            feedLines: Utils.toNum(s.btFeedLines, 4),
             autoCut: Boolean(s.btAutoCut)
           });
         }
         await ThermalPrinter.sendBytes(bytes, { chunkSize: s.btChunkSize, delayMs: s.btDelayMs, onProgress });
-        UI.toast(`Printed ${sale.invoiceNo} on ${ThermalPrinter.deviceName}!`, 'success');
+        UI.toast(`Printed ${sale.invoiceNo} cleanly on ${ThermalPrinter.deviceName}!`, 'success');
       } catch (err) {
-        UI.toast('BT Print failed: ' + (err ? err.message : 'cancelled'), 'error', 5000);
+        UI.toast('USB Print failed: ' + (err ? err.message : 'cancelled'), 'error', 5500);
       } finally {
         ThermalPrinter._busy = false;
       }
     },
 
     async printTest(onProgress = null) {
-      if (ThermalPrinter._busy) return;
       const s = AppState.db.settings;
+      if ((s.printerConnection || 'usb') === 'browser') {
+        const root = document.getElementById('print-root');
+        const c = ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, s.btPaperWidth || '78', { supersample: 3, keepHiDpi: true });
+        c.style.width = `${s.btPaperWidth || '78'}mm`;
+        c.style.height = 'auto';
+        root.innerHTML = '';
+        root.appendChild(c);
+        document.body.classList.add('print-thermal-mode');
+        setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('print-thermal-mode'), 600); }, 90);
+        return;
+      }
+      if (ThermalPrinter._busy) return;
       ThermalPrinter._busy = true;
       try {
         if (!ThermalPrinter.isConnected()) await ThermalPrinter.connect();
-        const canvas = ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, s.btPaperWidth || '58');
+        const canvas = ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, s.btPaperWidth || '78', {
+          supersample: Utils.toNum(s.printerSupersample, 3)
+        });
         const bytes = ThermalPrinter.encodeCanvasToESCPOS(canvas, {
-          threshold: Utils.toNum(s.btDensity, 175),
-          feedLines: Utils.toNum(s.btFeedLines, 3),
+          threshold: ThermalPrinter.getThresholdForGsm(s),
+          heatTime: Utils.toNum(s.printerHeatTime, 8),
+          feedLines: Utils.toNum(s.btFeedLines, 4),
           autoCut: Boolean(s.btAutoCut)
         });
         await ThermalPrinter.sendBytes(bytes, { chunkSize: s.btChunkSize, delayMs: s.btDelayMs, onProgress });
-        UI.toast('Test receipt sent to Bluetooth printer!', 'success');
+        UI.toast(`Test receipt printed on ${ThermalPrinter.deviceName}!`, 'success');
       } catch (err) {
-        UI.toast('Test print failed: ' + (err ? err.message : 'cancelled'), 'error', 5000);
+        UI.toast('Test print failed: ' + (err ? err.message : 'cancelled'), 'error', 5500);
       } finally {
         ThermalPrinter._busy = false;
       }
     },
 
-    buildThermalHTML(sale, db = AppState.db, widthMm = '58') {
+    buildThermalHTML(sale, db = AppState.db, widthMm = '78') {
       const s = db.settings;
       const sym = s.currencySymbol || '₹';
       const paidDue = sale.status === 'cancelled' ? { paid: 0, due: 0 } : Accounting.getSalePaidAndDue(db, sale);
-      const cls = String(widthMm) === '80' ? 'w80' : 'w58';
+      const cls = String(widthMm) === '58' ? 'w58' : String(widthMm) === '78' ? 'w78' : 'w80';
       return `
         <div class="thermal-sheet ${cls}">
           <div class="th-center">
@@ -6009,7 +6454,7 @@
     printThermalViaBrowser(saleId) {
       const sale = AppState.db.sales.find(s => s.id === saleId);
       if (!sale) return UI.toast('Invoice not found', 'error');
-      const w = AppState.db.settings.btPaperWidth || '58';
+      const w = AppState.db.settings.btPaperWidth || '78';
       const root = document.getElementById('print-root');
       root.innerHTML = ThermalPrinter.buildThermalHTML(sale, AppState.db, w);
       document.body.classList.add('print-thermal-mode');
@@ -6019,141 +6464,199 @@
       }, 90);
     },
 
-    openBluetoothModal(saleId = null) {
+    openBluetoothModal(saleId = null) { return ThermalPrinter.openPrinterModal(saleId); },
+
+    openPrinterModal(saleId = null) {
       const s = AppState.db.settings;
-      const supported = ThermalPrinter.isSupported();
+      const model = s.printerModel || 'RP3150Star';
+      const w = s.btPaperWidth || '78';
+      const gsm = s.paperGsm || '48';
+      const directOk = ThermalPrinter.isSupported();
       const sale = saleId ? AppState.db.sales.find(x => x.id === saleId) : null;
       const previewCanvas = sale
-        ? ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, s.btPaperWidth || '58')
-        : ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, s.btPaperWidth || '58');
+        ? ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, w, { supersample: Utils.toNum(s.printerSupersample, 3) })
+        : ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, w, { supersample: Utils.toNum(s.printerSupersample, 3) });
 
       UI.openModal({
-        title: `Bluetooth Thermal Printer (${s.btPaperWidth || '58'}mm)`,
+        title: `Wired USB Thermal Printer — ${model} (${w}mm · ${gsm} GSM)`,
         size: 'lg',
         bodyHtml: `
-          ${!supported ? `<div class="alert alert-warning mb-3">${Icons.svg(Icons.alert)}<span><strong>Web Bluetooth not available here.</strong> Direct BLE printing requires <strong>Chrome / Edge</strong> over <strong>HTTPS or localhost</strong> (not Firefox/Safari). You can still use <strong>Browser Thermal Print</strong> (works with Android RawBT / Bluetooth Print apps) or <strong>Download Thermal PDF</strong> below!</span></div>` : ''}
+          ${!directOk ? `<div class="alert alert-info mb-3">${Icons.svg(Icons.info)}<span><strong>Using OS Driver Print Mode.</strong> Direct WebUSB/WebSerial requires Chrome/Edge over HTTPS or localhost. On any PC/browser, click <strong>Driver ${w}mm Print</strong> — it works natively with the installed <strong>${Utils.escapeHtml(model)}</strong> Windows/Mac/Linux printer driver!</span></div>` : ''}
           <div class="grid grid-2" style="align-items:start;">
             <div class="flex-col gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="badge ${ThermalPrinter.isConnected() ? 'badge-success' : 'badge-neutral'}" id="bt-modal-badge">${Icons.svg(Icons.bluetooth, 12)} ${ThermalPrinter.isConnected() ? 'Connected: ' + Utils.escapeHtml(ThermalPrinter.deviceName) : 'Not Connected'}</span>
+                <span class="badge ${ThermalPrinter.isConnected() ? 'badge-success' : 'badge-neutral'}" id="usb-modal-badge">${Icons.svg(Icons.usb, 12)} ${ThermalPrinter.isConnected() ? 'Connected: ' + Utils.escapeHtml(ThermalPrinter.deviceName) : 'Not Connected'}</span>
+                <span class="badge badge-info">${Utils.escapeHtml(model)} · ${w}mm · ${gsm} GSM</span>
               </div>
               <div class="field">
-                <label>Paper Width</label>
-                <select id="bt-m-width" class="select select-sm">
-                  <option value="58" ${(s.btPaperWidth || '58') === '58' ? 'selected' : ''}>58mm (384px / 32 chars)</option>
-                  <option value="80" ${s.btPaperWidth === '80' ? 'selected' : ''}>80mm (576px / 48 chars)</option>
+                <label>Connection Method</label>
+                <select id="usb-m-conn" class="select select-sm">
+                  <option value="usb" ${(s.printerConnection || 'usb') === 'usb' ? 'selected' : ''}>Wired WebUSB (Direct ESC/POS — Fastest)</option>
+                  <option value="serial" ${s.printerConnection === 'serial' ? 'selected' : ''}>Wired WebSerial (USB-to-Serial / COM)</option>
+                  <option value="browser" ${s.printerConnection === 'browser' ? 'selected' : ''}>Browser Print (Official RP3150Star OS Driver)</option>
                 </select>
               </div>
-              <div class="field">
-                <label>Print Mode</label>
-                <select id="bt-m-mode" class="select select-sm">
-                  <option value="raster" ${(s.btPrintMode || 'raster') === 'raster' ? 'selected' : ''}>Gujarati Image Raster (GS v 0 — Recommended)</option>
-                  <option value="ascii" ${s.btPrintMode === 'ascii' ? 'selected' : ''}>Fast ASCII Text (English only)</option>
-                </select>
-                <span class="field-hint">Raster mode prints crisp Gujarati/Hindi/₹ without garbled letters!</span>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Paper Width</label>
+                  <select id="usb-m-width" class="select select-sm">
+                    <option value="78" ${w === '78' ? 'selected' : ''}>78mm RP3150Star (576 dots)</option>
+                    <option value="80" ${w === '80' ? 'selected' : ''}>80mm Standard (576 dots)</option>
+                    <option value="58" ${w === '58' ? 'selected' : ''}>58mm Mini (384 dots)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Paper GSM</label>
+                  <select id="usb-m-gsm" class="select select-sm">
+                    <option value="48" ${gsm === '48' ? 'selected' : ''}>48 GSM (Thin · Crisp Anti-Bleed)</option>
+                    <option value="55" ${gsm === '55' ? 'selected' : ''}>55 GSM (Standard)</option>
+                    <option value="65" ${gsm === '65' ? 'selected' : ''}>65 GSM (Thick / Dark)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Print Mode</label>
+                  <select id="usb-m-mode" class="select select-sm">
+                    <option value="raster" ${(s.btPrintMode || 'raster') === 'raster' ? 'selected' : ''}>Ultra Sharp Gujarati Raster</option>
+                    <option value="ascii" ${s.btPrintMode === 'ascii' ? 'selected' : ''}>Fast ASCII (English only)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Sharpness Quality</label>
+                  <select id="usb-m-ss" class="select select-sm">
+                    <option value="3" ${Number(s.printerSupersample || 3) === 3 ? 'selected' : ''}>Ultra Sharp (3× HiDPI)</option>
+                    <option value="2" ${Number(s.printerSupersample) === 2 ? 'selected' : ''}>High (2×)</option>
+                    <option value="1" ${Number(s.printerSupersample) === 1 ? 'selected' : ''}>Fast (1×)</option>
+                  </select>
+                </div>
               </div>
               <div class="field">
-                <label>Print Darkness: <span id="bt-m-dens-val">${Utils.toNum(s.btDensity, 175)}</span></label>
-                <input type="range" id="bt-m-dens" min="110" max="225" value="${Utils.toNum(s.btDensity, 175)}">
+                <label>Sharp Threshold: <span id="usb-m-dens-val">${Utils.toNum(s.btDensity, 162)}</span> <span class="xs muted">(162 crisp for 48 GSM)</span></label>
+                <input type="range" id="usb-m-dens" min="110" max="220" value="${Utils.toNum(s.btDensity, 162)}">
               </div>
-              <label class="flex items-center gap-2 small"><input type="checkbox" id="bt-m-cut" ${s.btAutoCut !== false ? 'checked' : ''}> Auto-cut paper after print (if printer supports)</label>
-              <div class="progress-track hidden" id="bt-prog-wrap"><div class="progress-fill" id="bt-prog-bar" style="width:0%"></div></div>
+              <div class="field">
+                <label>Thermal Heat Density (ESC 7): <span id="usb-m-heat-val">${Utils.toNum(s.printerHeatTime, 8)}</span>/15 <span class="xs muted">(8 stops bleed on 48 GSM)</span></label>
+                <input type="range" id="usb-m-heat" min="3" max="15" value="${Utils.toNum(s.printerHeatTime, 8)}">
+              </div>
+              <label class="flex items-center gap-2 small"><input type="checkbox" id="usb-m-cut" ${s.btAutoCut !== false ? 'checked' : ''}> Auto-cut paper after print</label>
+              <div class="progress-track hidden" id="usb-prog-wrap"><div class="progress-fill" id="usb-prog-bar" style="width:0%"></div></div>
               <div class="flex gap-2 flex-wrap mt-2">
-                <button type="button" class="btn btn-secondary btn-sm" id="bt-m-connect" ${supported ? '' : 'disabled'}>${Icons.svg(Icons.bluetooth, 14)} ${ThermalPrinter.isConnected() ? 'Reconnect' : 'Connect Printer'}</button>
-                ${ThermalPrinter.isConnected() ? `<button type="button" class="btn btn-danger-soft btn-sm" id="bt-m-disc">Disconnect</button>` : ''}
-                <button type="button" class="btn btn-soft btn-sm" id="bt-m-test" ${supported ? '' : 'disabled'}>Test Print</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="usb-m-connect" ${directOk ? '' : 'disabled'}>${Icons.svg(Icons.usb, 14)} ${ThermalPrinter.isConnected() ? 'Reconnect USB' : 'Connect USB Printer'}</button>
+                ${ThermalPrinter.isConnected() ? `<button type="button" class="btn btn-danger-soft btn-sm" id="usb-m-disc">Disconnect</button>` : ''}
+                <button type="button" class="btn btn-soft btn-sm" id="usb-m-test">Test Print</button>
               </div>
               ${sale ? `
                 <hr style="border:0;border-top:1px solid var(--border);margin:8px 0;">
                 <div class="flex gap-2 flex-wrap">
-                  <button type="button" class="btn btn-primary btn-sm" id="bt-m-print-sale" ${supported ? '' : 'disabled'}>${Icons.svg(Icons.bluetooth, 14)} Print ${Utils.escapeHtml(sale.invoiceNo)} (BT)</button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="bt-m-browser-th">${Icons.svg(Icons.print, 14)} Browser Thermal Print</button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="bt-m-pdf-th">${Icons.svg(Icons.pdf, 14)} Thermal PDF</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="usb-m-print-sale">${Icons.svg(Icons.usb, 14)} Print ${Utils.escapeHtml(sale.invoiceNo)} (RP3150Star)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="usb-m-browser-th">${Icons.svg(Icons.print, 14)} Driver ${w}mm Print</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="usb-m-pdf-th">${Icons.svg(Icons.pdf, 14)} ${w}mm PDF</button>
                 </div>
               ` : ''}
             </div>
             <div style="text-align:center;">
-              <div class="xs muted mb-2 fw-600">RECEIPT PREVIEW (Exact output sent to printer)</div>
-              <div id="bt-preview-host" style="border:1px solid var(--border);border-radius:8px;padding:10px;background:#fff;display:inline-block;max-width:100%;max-height:380px;overflow:auto;"></div>
+              <div class="xs muted mb-2 fw-600">SHARP RECEIPT PREVIEW (203 DPI Hardware · ${w}mm · ${gsm} GSM)</div>
+              <div id="usb-preview-host" style="border:1px solid var(--border);border-radius:8px;padding:10px;background:#fff;display:inline-block;max-width:100%;max-height:420px;overflow:auto;"></div>
             </div>
           </div>
         `,
         footerHtml: `<button type="button" class="btn btn-secondary" data-modal-close>${Utils.escapeHtml(t('close'))}</button>`,
         onMount: (ov) => {
-          const host = ov.querySelector('#bt-preview-host');
+          const host = ov.querySelector('#usb-preview-host');
           const mountCanvas = (c) => {
-            c.style.maxWidth = '260px';
+            c.style.maxWidth = '290px';
             c.style.height = 'auto';
             c.style.display = 'block';
+            c.style.imageRendering = 'crisp-edges';
             host.innerHTML = '';
             host.appendChild(c);
           };
           mountCanvas(previewCanvas);
 
-          const saveBtPref = () => {
-            s.btPaperWidth = ov.querySelector('#bt-m-width').value;
-            s.btPrintMode = ov.querySelector('#bt-m-mode').value;
-            s.btDensity = Number(ov.querySelector('#bt-m-dens').value) || 175;
-            s.btAutoCut = ov.querySelector('#bt-m-cut').checked;
+          const savePref = () => {
+            s.printerConnection = ov.querySelector('#usb-m-conn').value;
+            s.btPaperWidth = ov.querySelector('#usb-m-width').value;
+            s.paperGsm = ov.querySelector('#usb-m-gsm').value;
+            s.btPrintMode = ov.querySelector('#usb-m-mode').value;
+            s.printerSupersample = Number(ov.querySelector('#usb-m-ss').value) || 3;
+            s.btDensity = Number(ov.querySelector('#usb-m-dens').value) || 162;
+            s.printerHeatTime = Number(ov.querySelector('#usb-m-heat').value) || 8;
+            s.btAutoCut = ov.querySelector('#usb-m-cut').checked;
             const h2 = ov.querySelector('.modal-head h2');
-            if (h2) h2.textContent = `Bluetooth Thermal Printer (${s.btPaperWidth}mm)`;
+            if (h2) h2.textContent = `Wired USB Thermal Printer — ${s.printerModel || 'RP3150Star'} (${s.btPaperWidth}mm · ${s.paperGsm} GSM)`;
             Store.commit();
             const nextC = sale
-              ? ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, s.btPaperWidth)
-              : ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, s.btPaperWidth);
+              ? ReceiptCanvasRenderer.renderThermalCanvas(sale, AppState.db, s.btPaperWidth, { supersample: s.printerSupersample })
+              : ReceiptCanvasRenderer.renderTestThermalCanvas(AppState.db, s.btPaperWidth, { supersample: s.printerSupersample });
             mountCanvas(nextC);
           };
 
-          ov.querySelector('#bt-m-width').addEventListener('change', saveBtPref);
-          ov.querySelector('#bt-m-mode').addEventListener('change', saveBtPref);
-          ov.querySelector('#bt-m-cut').addEventListener('change', saveBtPref);
-          ov.querySelector('#bt-m-dens').addEventListener('input', (e) => {
-            ov.querySelector('#bt-m-dens-val').textContent = e.target.value;
-            saveBtPref();
+          ['#usb-m-conn', '#usb-m-width', '#usb-m-mode', '#usb-m-ss', '#usb-m-cut'].forEach(sel => {
+            ov.querySelector(sel).addEventListener('change', savePref);
+          });
+          ov.querySelector('#usb-m-gsm').addEventListener('change', () => {
+            const g = ov.querySelector('#usb-m-gsm').value;
+            const presetDens = g === '48' ? 162 : g === '55' ? 174 : 184;
+            const presetHeat = g === '48' ? 8 : g === '55' ? 10 : 12;
+            ov.querySelector('#usb-m-dens').value = presetDens;
+            ov.querySelector('#usb-m-dens-val').textContent = presetDens;
+            ov.querySelector('#usb-m-heat').value = presetHeat;
+            ov.querySelector('#usb-m-heat-val').textContent = presetHeat;
+            savePref();
+          });
+          ov.querySelector('#usb-m-dens').addEventListener('input', (e) => {
+            ov.querySelector('#usb-m-dens-val').textContent = e.target.value;
+            savePref();
+          });
+          ov.querySelector('#usb-m-heat').addEventListener('input', (e) => {
+            ov.querySelector('#usb-m-heat-val').textContent = e.target.value;
+            savePref();
           });
 
-          const progWrap = ov.querySelector('#bt-prog-wrap');
-          const progBar = ov.querySelector('#bt-prog-bar');
+          const progWrap = ov.querySelector('#usb-prog-wrap');
+          const progBar = ov.querySelector('#usb-prog-bar');
           const onProg = (pct) => {
             progWrap.classList.remove('hidden');
             progBar.style.width = `${pct}%`;
           };
 
-          ov.querySelector('#bt-m-connect').addEventListener('click', async () => {
+          ov.querySelector('#usb-m-connect').addEventListener('click', async () => {
+            savePref();
             try {
               const name = await ThermalPrinter.connect();
-              const badge = ov.querySelector('#bt-modal-badge');
+              const badge = ov.querySelector('#usb-modal-badge');
               badge.className = 'badge badge-success';
               badge.textContent = 'Connected: ' + name;
               UI.toast(`Connected to ${name}!`, 'success');
             } catch (err) {
-              UI.toast(err.message || 'Connection cancelled', 'error', 5000);
+              UI.toast(err.message || 'USB connection cancelled', 'error', 5500);
             }
           });
-          const discBtn = ov.querySelector('#bt-m-disc');
-          if (discBtn) discBtn.addEventListener('click', () => {
-            ThermalPrinter.disconnect();
-            const badge = ov.querySelector('#bt-modal-badge');
+          const discBtn = ov.querySelector('#usb-m-disc');
+          if (discBtn) discBtn.addEventListener('click', async () => {
+            await ThermalPrinter.disconnect();
+            const badge = ov.querySelector('#usb-modal-badge');
             badge.className = 'badge badge-neutral';
             badge.textContent = 'Not Connected';
             UI.toast('Disconnected.', 'info');
           });
-          ov.querySelector('#bt-m-test').addEventListener('click', async () => {
-            saveBtPref();
+          ov.querySelector('#usb-m-test').addEventListener('click', async () => {
+            savePref();
             await ThermalPrinter.printTest(onProg);
           });
           if (sale) {
-            ov.querySelector('#bt-m-print-sale').addEventListener('click', async () => {
-              saveBtPref();
+            ov.querySelector('#usb-m-print-sale').addEventListener('click', async () => {
+              savePref();
               await ThermalPrinter.printSale(sale.id, onProg);
             });
-            ov.querySelector('#bt-m-browser-th').addEventListener('click', () => {
-              saveBtPref();
+            ov.querySelector('#usb-m-browser-th').addEventListener('click', () => {
+              savePref();
               ThermalPrinter.printThermalViaBrowser(sale.id);
             });
-            ov.querySelector('#bt-m-pdf-th').addEventListener('click', async () => {
-              saveBtPref();
-              await PdfInvoice.downloadSalePdf(sale.id, s.btPaperWidth || '58');
+            ov.querySelector('#usb-m-pdf-th').addEventListener('click', async () => {
+              savePref();
+              await PdfInvoice.downloadSalePdf(sale.id, s.btPaperWidth || '78');
             });
           }
         }
@@ -7418,7 +7921,7 @@
                       <td class="text-right nowrap">
                         <button type="button" class="btn btn-ghost btn-icon sm" data-inv-view="${s.id}" title="View">${Icons.svg(Icons.invoices, 15)}</button>
                         <button type="button" class="btn btn-ghost btn-icon sm" data-inv-pdf="${s.id}" title="Download PDF">${Icons.svg(Icons.pdf, 15)}</button>
-                        <button type="button" class="btn btn-ghost btn-icon sm" data-inv-bt="${s.id}" title="BT Thermal Print">${Icons.svg(Icons.bluetooth, 15)}</button>
+                        <button type="button" class="btn btn-ghost btn-icon sm" data-inv-bt="${s.id}" title="USB Thermal Print (RP3150Star)">${Icons.svg(Icons.usb, 15)}</button>
                         <button type="button" class="btn btn-ghost btn-icon sm" data-inv-print="${s.id}" title="Print">${Icons.svg(Icons.print, 15)}</button>
                         <button type="button" class="btn btn-ghost btn-icon sm" data-inv-wa="${s.id}" title="WhatsApp">${Icons.svg(Icons.share, 15)}</button>
                         ${s.status === 'final' ? `<button type="button" class="btn btn-danger-soft btn-icon sm" data-inv-cancel="${s.id}" title="Cancel & Reverse">${Icons.svg(Icons.ban, 15)}</button>` : ''}
@@ -9287,48 +9790,132 @@
 
         <div class="flex-col gap-3">
           <div class="card card-pad">
-            <h2 class="card-title mb-2">${Icons.svg(Icons.bluetooth)} Bluetooth Thermal Printer &amp; PDF Invoice</h2>
+            <h2 class="card-title mb-2">${Icons.svg(Icons.usb)} Wired USB Thermal Printer — ${Utils.escapeHtml(s.printerModel || 'RP3150Star')}</h2>
             <div class="flex items-center gap-2 flex-wrap mb-2">
-              <span class="badge ${ThermalPrinter.isSupported() ? 'badge-success' : 'badge-warning'}">${ThermalPrinter.isSupported() ? 'Web Bluetooth Ready' : 'Web Bluetooth Unavailable'}</span>
-              <span class="badge ${ThermalPrinter.isConnected() ? 'badge-success' : 'badge-neutral'}">${ThermalPrinter.isConnected() ? 'Connected: ' + Utils.escapeHtml(ThermalPrinter.deviceName) : 'No Printer Connected'}</span>
+              <span class="badge ${ThermalPrinter.isSupported() ? 'badge-success' : 'badge-info'}">${ThermalPrinter.isSupported() ? 'WebUSB / Serial Ready' : 'OS Driver Mode (78mm)'}</span>
+              <span class="badge ${ThermalPrinter.isConnected() ? 'badge-success' : 'badge-neutral'}">${ThermalPrinter.isConnected() ? 'Connected: ' + Utils.escapeHtml(ThermalPrinter.deviceName) : `${Utils.escapeHtml(s.printerModel || 'RP3150Star')} · ${s.btPaperWidth || '78'}mm · ${s.paperGsm || '48'} GSM`}</span>
             </div>
             <div class="grid grid-2 mb-2">
               <div class="field">
-                <label>Thermal Paper Width</label>
-                <select id="set-bt-width" class="select select-sm">
-                  <option value="58" ${(s.btPaperWidth || '58') === '58' ? 'selected' : ''}>58mm (2 inch / 384px)</option>
-                  <option value="80" ${s.btPaperWidth === '80' ? 'selected' : ''}>80mm (3 inch / 576px)</option>
+                <label>Printer Model</label>
+                <input id="set-usb-model" class="input input-sm" value="${Utils.escapeHtml(s.printerModel || 'RP3150Star')}">
+              </div>
+              <div class="field">
+                <label>Connection Mode</label>
+                <select id="set-usb-conn" class="select select-sm">
+                  <option value="usb" ${(s.printerConnection || 'usb') === 'usb' ? 'selected' : ''}>Wired WebUSB (Direct)</option>
+                  <option value="serial" ${s.printerConnection === 'serial' ? 'selected' : ''}>WebSerial (USB-COM)</option>
+                  <option value="browser" ${s.printerConnection === 'browser' ? 'selected' : ''}>Browser Print (Driver 78mm)</option>
                 </select>
               </div>
               <div class="field">
-                <label>BT Print Mode</label>
+                <label>Paper Width (mm)</label>
+                <select id="set-bt-width" class="select select-sm">
+                  <option value="78" ${(s.btPaperWidth || '78') === '78' ? 'selected' : ''}>78mm RP3150Star (576 dots)</option>
+                  <option value="80" ${s.btPaperWidth === '80' ? 'selected' : ''}>80mm Standard (576 dots)</option>
+                  <option value="58" ${s.btPaperWidth === '58' ? 'selected' : ''}>58mm Mini (384 dots)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Paper Thickness (GSM)</label>
+                <select id="set-usb-gsm" class="select select-sm">
+                  <option value="48" ${(s.paperGsm || '48') === '48' ? 'selected' : ''}>48 GSM (Crisp Anti-Bleed)</option>
+                  <option value="55" ${s.paperGsm === '55' ? 'selected' : ''}>55 GSM (Standard)</option>
+                  <option value="65" ${s.paperGsm === '65' ? 'selected' : ''}>65 GSM (Thick / Dark)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Print Mode</label>
                 <select id="set-bt-mode" class="select select-sm">
-                  <option value="raster" ${(s.btPrintMode || 'raster') === 'raster' ? 'selected' : ''}>Gujarati Image Raster</option>
-                  <option value="ascii" ${s.btPrintMode === 'ascii' ? 'selected' : ''}>ASCII Text (English)</option>
+                  <option value="raster" ${(s.btPrintMode || 'raster') === 'raster' ? 'selected' : ''}>Ultra Sharp Gujarati Raster</option>
+                  <option value="ascii" ${s.btPrintMode === 'ascii' ? 'selected' : ''}>Fast ASCII (English)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Sharpness / Feed Lines</label>
+                <div class="flex gap-1">
+                  <select id="set-usb-ss" class="select select-sm" style="flex:1;">
+                    <option value="3" ${Number(s.printerSupersample || 3) === 3 ? 'selected' : ''}>3× Ultra</option>
+                    <option value="2" ${Number(s.printerSupersample) === 2 ? 'selected' : ''}>2× High</option>
+                    <option value="1" ${Number(s.printerSupersample) === 1 ? 'selected' : ''}>1× Fast</option>
+                  </select>
+                  <input id="set-bt-feed" class="input input-sm num" style="width:62px;" type="number" min="0" max="10" value="${Utils.toNum(s.btFeedLines, 4)}" title="Feed lines">
+                </div>
+              </div>
+              <div class="field">
+                <label>Threshold: <span id="set-dens-lbl">${Utils.toNum(s.btDensity, 162)}</span></label>
+                <input type="range" id="set-usb-dens" min="110" max="220" value="${Utils.toNum(s.btDensity, 162)}">
+              </div>
+              <div class="field">
+                <label>Heat (ESC 7): <span id="set-heat-lbl">${Utils.toNum(s.printerHeatTime, 8)}</span>/15</label>
+                <input type="range" id="set-usb-heat" min="3" max="15" value="${Utils.toNum(s.printerHeatTime, 8)}">
+              </div>
+            </div>
+            <label class="flex items-center gap-2 small mb-2" style="cursor:pointer;"><input type="checkbox" id="set-bt-cut" ${s.btAutoCut !== false ? 'checked' : ''}> Auto-cut paper after print</label>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="set-bt-open">${Icons.svg(Icons.usb, 14)} Open RP3150Star Manager &amp; Test Print</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="set-bt-save">Save Printer Prefs</button>
+            </div>
+            <div class="xs muted mt-2">Note: RP3150Star prints at 203 DPI monochrome hardware resolution. Our <strong>3× HiDPI supersampled raster + 48 GSM heat tuning</strong> gives maximum razor-sharp Gujarati &amp; English clarity with zero smudge.</div>
+          </div>
+
+          <div class="card card-pad">
+            <h2 class="card-title mb-2">${Icons.svg(Icons.palette)} Colourful High-Quality PDF &amp; WhatsApp Colours</h2>
+            <div class="small muted mb-2">Quick Colour Theme Presets:</div>
+            <div class="theme-swatch-row mb-3" id="pdf-preset-row">
+              ${PdfTheme.PRESETS.map(p => `
+                <button type="button" class="theme-swatch ${(s.pdfPrimaryColor || '#0f5c4d').toLowerCase() === p.primary.toLowerCase() && (s.pdfAccentColor || '#d97706').toLowerCase() === p.accent.toLowerCase() ? 'active' : ''}" data-pdf-preset="${p.id}" data-prim="${p.primary}" data-acc="${p.accent}">
+                  <span class="theme-swatch-dot" style="background:linear-gradient(135deg, ${p.primary} 55%, ${p.accent} 55%);"></span>
+                  <span>${Utils.escapeHtml(p.name)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid grid-2 mb-2">
+              <div class="field">
+                <label>Primary / Header Colour</label>
+                <div class="flex items-center gap-2">
+                  <input type="color" id="set-pdf-prim" class="pdf-color-picker" value="${PdfTheme.normalizeHex(s.pdfPrimaryColor, '#0f5c4d')}">
+                  <input type="text" id="set-pdf-prim-hex" class="input input-sm mono" value="${PdfTheme.normalizeHex(s.pdfPrimaryColor, '#0f5c4d')}" style="flex:1;">
+                </div>
+              </div>
+              <div class="field">
+                <label>Accent / Highlight Colour</label>
+                <div class="flex items-center gap-2">
+                  <input type="color" id="set-pdf-acc" class="pdf-color-picker" value="${PdfTheme.normalizeHex(s.pdfAccentColor, '#d97706')}">
+                  <input type="text" id="set-pdf-acc-hex" class="input input-sm mono" value="${PdfTheme.normalizeHex(s.pdfAccentColor, '#d97706')}" style="flex:1;">
+                </div>
+              </div>
+              <div class="field">
+                <label>PDF Header Style</label>
+                <select id="set-pdf-hstyle" class="select select-sm">
+                  <option value="gradient" ${(s.pdfHeaderStyle || 'gradient') === 'gradient' ? 'selected' : ''}>Colourful Gradient Banner</option>
+                  <option value="tint" ${s.pdfHeaderStyle === 'tint' ? 'selected' : ''}>Soft Tinted Card</option>
+                  <option value="clean" ${s.pdfHeaderStyle === 'clean' ? 'selected' : ''}>Clean Dual-Colour Ribbon</option>
                 </select>
               </div>
               <div class="field">
                 <label>Default PDF Format</label>
                 <select id="set-pdf-fmt" class="select select-sm">
-                  <option value="a4" ${(s.pdfPaperFormat || 'a4') === 'a4' ? 'selected' : ''}>A4 Invoice PDF</option>
-                  <option value="58" ${s.pdfPaperFormat === '58' ? 'selected' : ''}>Thermal 58mm PDF</option>
+                  <option value="a4" ${(s.pdfPaperFormat || 'a4') === 'a4' ? 'selected' : ''}>A4 Colourful PDF</option>
+                  <option value="78" ${s.pdfPaperFormat === '78' ? 'selected' : ''}>Thermal 78mm PDF</option>
                   <option value="80" ${s.pdfPaperFormat === '80' ? 'selected' : ''}>Thermal 80mm PDF</option>
+                  <option value="58" ${s.pdfPaperFormat === '58' ? 'selected' : ''}>Thermal 58mm PDF</option>
                 </select>
               </div>
               <div class="field">
-                <label>BLE Chunk / Feed Lines</label>
-                <div class="flex gap-1">
-                  <input id="set-bt-chunk" class="input input-sm num" type="number" min="20" max="240" value="${Utils.toNum(s.btChunkSize, 120)}" title="BLE chunk size bytes">
-                  <input id="set-bt-feed" class="input input-sm num" type="number" min="0" max="10" value="${Utils.toNum(s.btFeedLines, 3)}" title="Feed lines">
-                </div>
+                <label>PDF Quality / Resolution</label>
+                <select id="set-pdf-qual" class="select select-sm">
+                  <option value="ultra" ${(s.pdfQuality || 'ultra') === 'ultra' ? 'selected' : ''}>Ultra Crisp (300 DPI · 2480×3508)</option>
+                  <option value="standard" ${s.pdfQuality === 'standard' ? 'selected' : ''}>Standard (Fast · 1240×1754)</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <label class="flex items-center gap-2 small" style="cursor:pointer;"><input type="checkbox" id="set-pdf-badge" ${s.pdfShowStatusBadge !== false ? 'checked' : ''}> Show PAID / UDHAAR badge</label>
               </div>
             </div>
-            <label class="flex items-center gap-2 small mb-2" style="cursor:pointer;"><input type="checkbox" id="set-bt-cut" ${s.btAutoCut !== false ? 'checked' : ''}> Auto-cut paper after BT print (supported printers)</label>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary btn-sm" id="set-bt-open">${Icons.svg(Icons.bluetooth, 14)} Open Printer Manager &amp; Test Print</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="set-bt-save">Save Printer Prefs</button>
-            </div>
-            <div class="xs muted mt-2">Direct PDF downloads work 100% offline with crisp Gujarati fonts (pure JS PDF 1.4, zero libraries). Direct Web Bluetooth requires Chrome/Edge over HTTPS or localhost.</div>
+            <div class="small muted mb-1 fw-600">Live PDF Colour Preview:</div>
+            <div id="set-pdf-preview" class="mb-3"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="set-pdf-save">${Icons.svg(Icons.check, 14)} Save PDF Colour Theme</button>
           </div>
 
           <div class="card card-pad">
@@ -9362,9 +9949,9 @@
             <h2 class="card-title mb-2">${Icons.svg(Icons.info)} Browser Compatibility &amp; Honest Limitations</h2>
             <div class="small secondary flex-col gap-2">
               <div><strong>Speech Recognition:</strong> ${voiceOk ? '<span class="badge badge-success">Available in this browser</span>' : '<span class="badge badge-warning">Not supported in this browser</span>'} — Chrome / Edge on desktop or Android offer the best <code>gu-IN</code> support. Firefox &amp; Safari may have limited/no support. Web Speech API uses the browser vendor's speech service and typically requires internet; manual billing works 100% offline.</div>
-              <div><strong>Bluetooth Thermal Printing:</strong> Uses Web Bluetooth (<code>ESC/POS</code>) for BLE 58mm/80mm printers in Chrome/Edge (HTTPS or localhost). Classic-Bluetooth-only printers or Firefox/Safari can use <strong>Browser Thermal Print</strong> (works with RawBT / Bluetooth Print on Android) or <strong>Thermal PDF Download</strong>.</div>
+              <div><strong>Wired USB Thermal Printing (RP3150Star):</strong> Default tuned for <code>78mm · 48 GSM</code> paper using <strong>3× HiDPI supersampled raster</strong> + <code>ESC 7</code> heat control at native <code>203 DPI</code> hardware resolution. Direct WebUSB/WebSerial works in Chrome/Edge (HTTPS or localhost); on standard Windows/Mac/Linux spooler setups, use <strong>Driver 78mm Print</strong>.</div>
               <div><strong>Single-Device High-Capacity Storage:</strong> Data is stored in this browser's built-in <code>IndexedDB</code> database (typically hundreds of MB to several GB depending on free disk space), with automatic fallback to <code>LocalStorage</code> (~5 MB) if IndexedDB is blocked. It is not literally infinite and clearing browser site data will still erase records. Export JSON backups regularly and keep copies in a safe place.</div>
-              <div><strong>WhatsApp Sharing:</strong> Opens WhatsApp with a prefilled invoice summary. It does <em>not</em> send messages automatically.</div>
+              <div><strong>WhatsApp Colourful PDF Sharing:</strong> On mobile/supported browsers, opens the native Share Sheet with the <strong>actual colourful PDF file attached</strong> (pick WhatsApp → Send). On desktop browsers that block direct file sharing to WhatsApp Web, it downloads the colourful PDF and opens WhatsApp so you can attach it. Nothing is sent automatically.</div>
               <div><strong>Accounting Basis:</strong> Gross profit uses item-level historical purchase cost snapshots captured at invoice finalization. Net profit = Gross Profit minus recorded active expenses.</div>
             </div>
           </div>
@@ -9374,18 +9961,121 @@
   };
 
   Views.settingsBind = function (root) {
-    root.querySelector('#set-bt-open').addEventListener('click', () => ThermalPrinter.openBluetoothModal(null));
+    // Wired USB RP3150Star Printer Bindings
+    const densInp = root.querySelector('#set-usb-dens');
+    const heatInp = root.querySelector('#set-usb-heat');
+    if (densInp) densInp.addEventListener('input', () => { root.querySelector('#set-dens-lbl').textContent = densInp.value; });
+    if (heatInp) heatInp.addEventListener('input', () => { root.querySelector('#set-heat-lbl').textContent = heatInp.value; });
+    const gsmSel = root.querySelector('#set-usb-gsm');
+    if (gsmSel) gsmSel.addEventListener('change', () => {
+      const g = gsmSel.value;
+      const d = g === '48' ? 162 : g === '55' ? 174 : 184;
+      const h = g === '48' ? 8 : g === '55' ? 10 : 12;
+      if (densInp) { densInp.value = d; root.querySelector('#set-dens-lbl').textContent = d; }
+      if (heatInp) { heatInp.value = h; root.querySelector('#set-heat-lbl').textContent = h; }
+    });
+    root.querySelector('#set-bt-open').addEventListener('click', () => ThermalPrinter.openPrinterModal(null));
     root.querySelector('#set-bt-save').addEventListener('click', () => {
       const s = AppState.db.settings;
+      s.printerModel = root.querySelector('#set-usb-model').value.trim() || 'RP3150Star';
+      s.printerConnection = root.querySelector('#set-usb-conn').value;
       s.btPaperWidth = root.querySelector('#set-bt-width').value;
+      s.paperGsm = root.querySelector('#set-usb-gsm').value;
       s.btPrintMode = root.querySelector('#set-bt-mode').value;
-      s.pdfPaperFormat = root.querySelector('#set-pdf-fmt').value;
-      s.btChunkSize = Math.max(20, Math.min(240, Number(root.querySelector('#set-bt-chunk').value) || 120));
-      s.btFeedLines = Math.max(0, Math.min(10, Number(root.querySelector('#set-bt-feed').value) || 3));
+      s.printerSupersample = Number(root.querySelector('#set-usb-ss').value) || 3;
+      s.btFeedLines = Math.max(0, Math.min(10, Number(root.querySelector('#set-bt-feed').value) || 4));
+      s.btDensity = Number(root.querySelector('#set-usb-dens').value) || 162;
+      s.printerHeatTime = Number(root.querySelector('#set-usb-heat').value) || 8;
       s.btAutoCut = root.querySelector('#set-bt-cut').checked;
-      Store.logActivity('PRINTER_SETTINGS_UPDATED', 'settings', 'settings', 'settings', '', `BT ${s.btPaperWidth}mm (${s.btPrintMode}), PDF ${s.pdfPaperFormat}`);
+      Store.logActivity('PRINTER_SETTINGS_UPDATED', 'settings', 'settings', 'settings', '', `${s.printerModel} (${s.printerConnection}) ${s.btPaperWidth}mm ${s.paperGsm}GSM`);
       Store.commit();
-      UI.toast('Printer & PDF settings saved!', 'success');
+      UI.toast(`${s.printerModel} (${s.btPaperWidth}mm · ${s.paperGsm} GSM) settings saved!`, 'success');
+      App.renderView();
+    });
+
+    // Live PDF Colour Theme Bindings
+    const primColor = root.querySelector('#set-pdf-prim');
+    const primHex = root.querySelector('#set-pdf-prim-hex');
+    const accColor = root.querySelector('#set-pdf-acc');
+    const accHex = root.querySelector('#set-pdf-acc-hex');
+    const hStyleSel = root.querySelector('#set-pdf-hstyle');
+    const badgeChk = root.querySelector('#set-pdf-badge');
+    const prevHost = root.querySelector('#set-pdf-preview');
+
+    const renderMiniPreview = () => {
+      if (!prevHost) return;
+      const th = PdfTheme.fromSettings({
+        pdfPrimaryColor: primColor.value,
+        pdfAccentColor: accColor.value,
+        pdfHeaderStyle: hStyleSel.value,
+        pdfShowStatusBadge: badgeChk.checked
+      });
+      const bizName = AppState.db.settings.businessName || 'શ્રી ગણેશ પાન સેન્ટર';
+      const headCss =
+        th.headerStyle === 'gradient'
+          ? `background:linear-gradient(135deg, ${th.primary} 0%, ${th.primaryDark} 72%, ${th.accent} 145%);color:#fff;`
+          : th.headerStyle === 'tint'
+          ? `background:${th.primarySoft};border-left:4px solid ${th.primary};color:${th.primary};`
+          : `background:#fff;border-top:5px solid ${th.primary};border-bottom:2px solid ${th.accent};color:${th.primary};`;
+      const metaColor = th.headerStyle === 'gradient' ? 'rgba(255,255,255,0.9)' : '#4a5752';
+      prevHost.innerHTML = `
+        <div class="pdf-mini-preview">
+          <div class="pdf-mini-head" style="${headCss}">
+            <div>
+              <div style="font-weight:800;font-size:13px;">${Utils.escapeHtml(bizName)}</div>
+              <div style="font-size:10px;color:${metaColor};">Ph: ${Utils.escapeHtml(AppState.db.settings.businessPhone || '9876543210')}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;font-size:9.5px;color:${th.headerStyle === 'gradient' ? '#fde68a' : th.accent};">INVOICE #001</div>
+              ${th.showStatusBadge ? `<span style="display:inline-block;margin-top:2px;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;background:#ecfdf3;color:#12704a;border:1px solid #a9e4c5;">PAID / ચૂકતે</span>` : ''}
+            </div>
+          </div>
+          <div class="pdf-mini-body">
+            <div class="pdf-mini-th" style="background:${th.primary};color:#fff;"><span>વસ્તુ / Item</span><span>રકમ</span></div>
+            <div class="pdf-mini-row"><span>વિમલ પાન મસાલા × 2</span><strong>₹100.00</strong></div>
+            <div class="pdf-mini-row" style="background:${th.primarySoft};"><span>તાનસેન પાન મસાલા × 1</span><strong>₹45.00</strong></div>
+            <div class="pdf-mini-total" style="background:linear-gradient(90deg, ${th.primary}, ${th.primaryDark});color:#fff;"><span>કુલ રકમ</span><span>₹145.00</span></div>
+          </div>
+          <div style="height:4px;background:linear-gradient(90deg, ${th.primary}, ${th.accent});"></div>
+        </div>
+      `;
+      root.querySelectorAll('[data-pdf-preset]').forEach(btn => {
+        const match = btn.dataset.prim.toLowerCase() === primColor.value.toLowerCase() && btn.dataset.acc.toLowerCase() === accColor.value.toLowerCase();
+        btn.classList.toggle('active', match);
+      });
+    };
+
+    renderMiniPreview();
+    primColor.addEventListener('input', () => { primHex.value = primColor.value; renderMiniPreview(); });
+    accColor.addEventListener('input', () => { accHex.value = accColor.value; renderMiniPreview(); });
+    primHex.addEventListener('input', () => {
+      if (/^#[0-9a-fA-F]{6}$/.test(primHex.value.trim())) { primColor.value = primHex.value.trim(); renderMiniPreview(); }
+    });
+    accHex.addEventListener('input', () => {
+      if (/^#[0-9a-fA-F]{6}$/.test(accHex.value.trim())) { accColor.value = accHex.value.trim(); renderMiniPreview(); }
+    });
+    hStyleSel.addEventListener('change', renderMiniPreview);
+    badgeChk.addEventListener('change', renderMiniPreview);
+    root.querySelectorAll('[data-pdf-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        primColor.value = btn.dataset.prim;
+        primHex.value = btn.dataset.prim;
+        accColor.value = btn.dataset.acc;
+        accHex.value = btn.dataset.acc;
+        renderMiniPreview();
+      });
+    });
+    root.querySelector('#set-pdf-save').addEventListener('click', () => {
+      const s = AppState.db.settings;
+      s.pdfPrimaryColor = PdfTheme.normalizeHex(primColor.value, '#0f5c4d');
+      s.pdfAccentColor = PdfTheme.normalizeHex(accColor.value, '#d97706');
+      s.pdfHeaderStyle = hStyleSel.value;
+      s.pdfPaperFormat = root.querySelector('#set-pdf-fmt').value;
+      s.pdfQuality = root.querySelector('#set-pdf-qual').value;
+      s.pdfShowStatusBadge = badgeChk.checked;
+      Store.logActivity('PDF_THEME_UPDATED', 'settings', 'settings', 'settings', '', `PDF ${s.pdfPrimaryColor}/${s.pdfAccentColor} (${s.pdfHeaderStyle}, ${s.pdfQuality})`);
+      Store.commit();
+      UI.toast('Colourful PDF theme & quality settings saved!', 'success');
       App.renderView();
     });
 
