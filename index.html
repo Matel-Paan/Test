@@ -7,6 +7,7 @@
   <meta name="description" content="Single-file offline-capable POS, Gujarati voice billing, customer custom pricing, inventory, supplier purchase, ledger and reporting system for Pan Shop retail in Gujarat.">
   <meta name="theme-color" content="#0f5c4d">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5c4d'/%3E%3Cpath d='M15 24A6 6 0 0 1 13.8 11.9C19 11 21 10.5 23 8c1 2 2 4.2 2 8 0 5-4.3 8-10 8Z' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" defer></script>
   <style>
     /* =====================================================================
        DESIGN TOKENS & RESET — Betel-Leaf Emerald & Warm Merchant Ledger
@@ -335,14 +336,23 @@
     .offline-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 11.5px;
+      font-weight: 600;
       color: var(--ink-secondary);
       background: var(--bg);
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
     }
+    .offline-pill:hover { border-color: var(--border-strong); background: var(--surface); }
+    .offline-pill.sync-live { color: var(--success); background: var(--success-soft); border-color: rgba(22,121,79,0.22); }
+    .offline-pill.sync-syncing { color: var(--warning); background: var(--warning-soft); border-color: rgba(180,105,14,0.25); }
+    .offline-pill.sync-offline { color: var(--ink-secondary); background: var(--bg); border-color: var(--border); }
+    .offline-pill.sync-error { color: var(--danger); background: var(--danger-soft); border-color: rgba(180,35,24,0.22); }
     .status-dot {
       width: 7px;
       height: 7px;
@@ -350,6 +360,29 @@
       background: var(--success);
       flex-shrink: 0;
     }
+    .offline-pill.sync-live .status-dot { background: var(--success); box-shadow: 0 0 0 0 rgba(22,121,79,0.45); animation: syncPulse 2.4s infinite; }
+    .offline-pill.sync-syncing .status-dot { background: var(--warning); animation: syncBlink 0.9s infinite; }
+    .offline-pill.sync-offline .status-dot { background: var(--ink-muted); }
+    .offline-pill.sync-error .status-dot { background: var(--danger); }
+    @keyframes syncPulse { 0% { box-shadow: 0 0 0 0 rgba(22,121,79,0.45); } 70% { box-shadow: 0 0 0 5px rgba(22,121,79,0); } 100% { box-shadow: 0 0 0 0 rgba(22,121,79,0); } }
+    @keyframes syncBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .admin-launch-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(15,92,77,0.18);
+      transition: all var(--transition);
+    }
+    .admin-launch-link:hover { background: var(--primary); color: #fff; }
 
     #view-root {
       flex: 1;
@@ -1694,6 +1727,7 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="storage-mini-bar" style="width: 1%"></div></div>
         <div class="xs muted mt-2" id="storage-mini-note">IndexedDB · 1 ડિવાઇસ</div>
+        <a href="./admin.html" class="admin-launch-link" id="sidebar-admin-link" data-no-i18n="1">🛡️ એડમિન પેનલ (Live) ↗</a>
       </div>
     </aside>
 
@@ -1704,7 +1738,7 @@
           <h1 class="topbar-title" id="topbar-title">ડેશબોર્ડ</h1>
         </div>
         <div class="topbar-right">
-          <span class="offline-pill" id="offline-pill"><span class="status-dot"></span><span id="offline-label">ઑફલાઇન રેડી</span></span>
+          <button type="button" class="offline-pill sync-offline" id="offline-pill" title="Supabase Live Sync — ક્લિક કરીને સિંક કરો"><span class="status-dot"></span><span id="offline-label">કનેક્ટ થાય છે...</span></button>
           <div class="lang-switch" role="group" aria-label="Language">
             <button type="button" data-lang="gu" class="active">ગુ</button>
             <button type="button" data-lang="hi">हि</button>
@@ -2150,7 +2184,7 @@
       confirmBeforeSave: 'पुष्टि के बिना बिल सहेजा या स्टॉक घटाया नहीं जाता।',
       cartTitle: 'बिल कार्ट',
       voiceCmdPlaceholder: 'यहाँ बोला हुआ/टेस्ट आदेश लिखें: उदा. "एक विमल, दो तानसेन, तीन गोल्ड फ्लेक दो"',
-      posSearchPlaceholder: 'प्रोडक्ट खोजें (ગુજરાતી / Hindi / English / SKU)...',
+      posSearchPlaceholder: 'प्रोडक्ट खोजें (गुजराती / हिंदी / English / SKU)...',
       custSearchPlaceholder: 'ग्राहक खोजें (नाम / फोन)...',
       voiceStockTitle: 'वॉइस से नया स्टॉक जोड़ें',
       voiceStockHint: 'बोलें: "दस विमल नया स्टॉक आया, बीस तानसेन"',
@@ -2292,6 +2326,636 @@
     const map = { cash: t('cash'), upi: t('upi'), bank: t('bank'), credit: t('credit'), partial: t('partial') };
     return map[mode] || mode || '-';
   }
+
+  /* =========================================================================
+     MODULE 3B: FULL-APP TRILINGUAL LOCALIZATION ENGINE (Gujarati / Hindi / English)
+     Losslessly translates every UI label, button, placeholder, title, option,
+     report, modal, toast, and invoice chrome WITHOUT touching user-entered data!
+  ========================================================================= */
+  const AppI18n = {
+    // Tuples: [English, Gujarati, Hindi]
+    ENTRIES: [
+      // Navigation, Topbar & General Actions
+      ['Select Option', 'વિકલ્પ પસંદ કરો', 'विकल्प चुनें'],
+      ['Close', 'બંધ કરો', 'बंद करें'],
+      ['Cancel', 'રદ કરો', 'रद्द करें'],
+      ['Confirm', 'કન્ફર્મ કરો', 'पुष्टि करें'],
+      ['Save', 'સાચવો', 'सहेजें'],
+      ['Edit', 'ફેરફાર કરો', 'संपादित करें'],
+      ['Delete', 'કાઢી નાખો', 'हटाएं'],
+      ['Remove', 'દૂર કરો', 'हटाएं'],
+      ['View', 'જુઓ', 'देखें'],
+      ['Add', 'ઉમેરો', 'जोड़ें'],
+      ['Clear', 'સાફ કરો', 'साफ़ करें'],
+      ['Parse', 'ઓળખો', 'पहचानें'],
+      ['Apply', 'લાગુ કરો', 'लागू करें'],
+      ['Print', 'પ્રિન્ટ', 'प्रिंट'],
+      ['Reverse', 'રિવર્સ કરો', 'रिवर्स करें'],
+      ['Dismiss', 'હટાવો', 'हटाएं'],
+      ['Action', 'ક્રિયા', 'क्रिया'],
+      ['Actions', 'ક્રિયાઓ', 'क्रियाएँ'],
+      ['Status', 'સ્થિતિ', 'स्थिति'],
+      ['Details', 'વિગતો', 'विवरण'],
+      ['Summary', 'સારાંશ', 'सारांश'],
+      ['Notes', 'નોંધ', 'नोट्स'],
+      ['Optional notes', 'વૈકલ્પિક નોંધ', 'वैकल्पिक नोट्स'],
+      ['Description', 'વિગત', 'विवरण'],
+      ['Reference / Notes', 'સંદર્ભ / નોંધ', 'संदर्भ / नोट्स'],
+      ['Reason *', 'કારણ *', 'कारण *'],
+      ['Name', 'નામ', 'नाम'],
+      ['Phone', 'ફોન', 'फोन'],
+      ['Address', 'સરનામું', 'पता'],
+      ['Date', 'તારીખ', 'तारीख'],
+      ['Time', 'સમય', 'समय'],
+      ['Type', 'પ્રકાર', 'प्रकार'],
+      ['Mode', 'માધ્યમ', 'माध्यम'],
+      ['Module', 'વિભાગ', 'विभाग'],
+      ['Category', 'કેટેગરી', 'श्रेणी'],
+      ['Unit', 'એકમ', 'इकाई'],
+      ['Amount', 'રકમ', 'राशि'],
+      ['Amount (₹) *', 'રકમ (₹) *', 'राशि (₹) *'],
+      ['Total', 'કુલ', 'कुल'],
+      ['Total:', 'કુલ:', 'कुल:'],
+      ['Total Sales', 'કુલ વેચાણ', 'कुल बिक्री'],
+      ['Total Purchases', 'કુલ ખરીદી', 'कुल खरीद'],
+      ['Paid', 'ચૂકવેલ', 'भुगतान किया'],
+      ['Due', 'બાકી', 'बकाया'],
+      ['Balance', 'બેલેન્સ', 'बकाया'],
+      ['Outstanding', 'બાકી રકમ', 'बकाया राशि'],
+      ['Payable', 'ચૂકવવાની રકમ', 'देय राशि'],
+      ['Opening', 'ઓપનિંગ', 'प्रारंभिक'],
+      ['Change', 'બદલો', 'बदलें'],
+      ['POS', 'POS', 'POS'],
+      ['All', 'બધા', 'सभी'],
+      ['Yes', 'હા', 'हाँ'],
+      ['No', 'ના', 'नहीं'],
+      ['Low', 'ઓછો', 'कम'],
+      ['Min', 'ન્યૂનતમ', 'न्यूनतम'],
+      ['Qty', 'જથ્થો', 'मात्रा'],
+      ['Rate', 'ભાવ', 'दर'],
+      ['Rate (₹)', 'ભાવ (₹)', 'दर (₹)'],
+      ['Cost', 'ખરીદ ભાવ', 'खरीद मूल्य'],
+      ['Sell Price', 'વેચાણ ભાવ', 'बिक्री मूल्य'],
+      ['Standard Price', 'સામાન્ય ભાવ', 'मानक दर'],
+      ['Customer Price (₹)', 'ગ્રાહક ભાવ (₹)', 'ग्राहक दर (₹)'],
+      ['Line Total', 'કુલ રકમ', 'कुल राशि'],
+      ['Ref', 'સંદર્ભ', 'संदर्भ'],
+      ['Ref / Reason', 'સંદર્ભ / કારણ', 'संदर्भ / कारण'],
+      ['Particulars', 'વિગત', 'विवरण'],
+      ['Items', 'વસ્તુઓ', 'वस्तुएँ'],
+      ['Item', 'વસ્તુ', 'वस्तु'],
+      ['Product', 'પ્રોડક્ટ', 'प्रोडक्ट'],
+      ['Customer', 'ગ્રાહક', 'ग्राहक'],
+      ['Customer *', 'ગ્રાહક *', 'ग्राहक *'],
+      ['Supplier', 'સપ્લાયર', 'सप्लायर'],
+      ['Supplier *', 'સપ્લાયર *', 'सप्लायर *'],
+      ['Invoice', 'બિલ', 'बिल'],
+      ['Invoice #', 'બિલ નં', 'बिल नं'],
+      ['Bill #', 'બિલ નં', 'बिल नं'],
+      ['Receipt #', 'રસીદ નં', 'रसीद नं'],
+      ['Voucher #', 'વાઉચર નં', 'वाउचर नं'],
+      ['Date & Source', 'તારીખ અને સ્ત્રોત', 'तारीख और स्रोत'],
+      ['10-digit mobile number', '10-અંકનો મોબાઇલ નંબર', '10-अंकों का मोबाइल नंबर'],
+      ['Copy Text', 'ટેક્સ્ટ કૉપિ કરો', 'टेक्स्ट कॉपी करें'],
+      ['Text Only', 'ફક્ત મેસેજ', 'केवल मैसेज'],
+      ['Download PDF', 'PDF ડાઉનલોડ', 'PDF डाउनलोड'],
+      ['PDF Download', 'PDF ડાઉનલોડ', 'PDF डाउनलोड'],
+      ['WhatsApp PDF', 'WhatsApp PDF', 'WhatsApp PDF'],
+      ['Share Colourful PDF', 'રંગીન PDF શેર કરો', 'रंगीन PDF शेयर करें'],
+      ['Print / PDF', 'પ્રિન્ટ / PDF', 'प्रिंट / PDF'],
+      ['Cancel & Reverse', 'રદ અને રિવર્સ કરો', 'रद्द और रिवर्स करें'],
+
+      // Dashboard
+      ['Last 10 days', 'છેલ્લા 10 દિવસ', 'पिछले 10 दिन'],
+      ['Last 6 months', 'છેલ્લા 6 મહિના', 'पिछले 6 महीने'],
+      ['All stock levels healthy', 'બધા પ્રોડક્ટનો સ્ટોક બરાબર છે', 'सभी प्रोडक्ट्स का स्टॉक ठीक है'],
+      ['No items are at or below minimum threshold.', 'કોઈ પણ વસ્તુ ન્યૂનતમ સ્ટોકથી ઓછી નથી.', 'कोई भी वस्तु न्यूनतम स्टॉक से कम नहीं है।'],
+      ['Unpaid portion of bills', 'બિલોની બાકી રકમ', 'बिलों की बकाया राशि'],
+      ['All-time receivable', 'કુલ લેવાની રકમ', 'कुल लेने योग्य राशि'],
+      ['All-time payable', 'કુલ ચૂકવવાની રકમ', 'कुल देने योग्य राशि'],
+      ['+ Restock', '+ સ્ટોક ભરો', '+ स्टॉक भरें'],
+      ['Add Product', 'પ્રોડક્ટ ઉમેરો', 'प्रोडक्ट जोड़ें'],
+      ['Add Customer', 'ગ્રાહક ઉમેરો', 'ग्राहक जोड़ें'],
+      ['Add Supplier', 'સપ્લાયર ઉમેરો', 'सप्लायर जोड़ें'],
+      ['Welcome', 'સ્વાગત છે', 'स्वागत है'],
+
+      // Billing & Voice Panel
+      ['Voice & Products', 'વૉઇસ અને પ્રોડક્ટ્સ', 'वॉइस और प्रोडक्ट्स'],
+      ['Line discount ₹', 'વસ્તુ ડિસ્કાઉન્ટ ₹', 'वस्तु छूट ₹'],
+      ['Ambiguous', 'અસ્પષ્ટ', 'अस्पष्ट'],
+      ['Ambiguous — Choose', 'અસ્પષ્ટ — પસંદ કરો', 'अस्पष्ट — चुनें'],
+      ['Not found', 'મળ્યું નથી', 'नहीं मिला'],
+      ['+ Learn Alias', '+ નામ શીખવો', '+ नाम सिखाएं'],
+      ['LIVE:', 'લાઇવ:', 'लाइव:'],
+      ['LAST:', 'છેલ્લું:', 'पिछला:'],
+      ['-- Choose product --', '-- પ્રોડક્ટ પસંદ કરો --', '-- प्रोडक्ट चुनें --'],
+      ['-- Select Customer --', '-- ગ્રાહક પસંદ કરો --', '-- ग्राहक चुनें --'],
+      ['-- Select Supplier --', '-- સપ્લાયર પસંદ કરો --', '-- सप्लायर चुनें --'],
+      ['Add clear voice matches straight to cart without extra clicks', 'સ્પષ્ટ વૉઇસ મેચ સીધું કાર્ટમાં ઉમેરો', 'स्पष्ट वॉइस मैच सीधे कार्ट में जोड़ें'],
+      ['Keep mic listening continuously across pauses', 'વિરામ પછી પણ માઇક ચાલુ રાખો', 'रुकने पर भी माइक चालू रखें'],
+      ['When ON, clear exact matches immediately increment stock', 'ચાલુ હોય ત્યારે ચોક્કસ મેચ સીધું સ્ટોકમાં ઉમેરાશે', 'चालू होने पर सटीक मैच सीधे स्टॉक में जुड़ेंगे'],
+      ['Save spoken word as voice alias for 100% future match', 'બોલેલો શબ્દ કાયમી નામ તરીકે સાચવો', 'बोले गए शब्द को स्थायी नाम के रूप में सहेजें'],
+      ['Save this spoken word as a permanent alias', 'બોલેલો શબ્દ કાયમી નામ તરીકે સાચવો', 'बोले गए शब्द को स्थायी नाम के रूप में सहेजें'],
+      ['No product command recognized. Try speaking product name & quantity clearly.', 'કોઈ પ્રોડક્ટ ઓળખાઈ નથી. નામ અને જથ્થો સ્પષ્ટ બોલો.', 'कोई प्रोडक्ट पहचाना नहीं गया। नाम और मात्रा स्पष्ट बोलें।'],
+      ['No matching product command found in transcript. Try e.g. "એક વિમલ, બે તાનસેન આપો".', 'કોઈ મેચ થતી પ્રોડક્ટ મળી નથી. દા.ત. "એક વિમલ, બે તાનસેન આપો" બોલો.', 'कोई मेल खाने वाला प्रोडक्ट नहीं मिला। उदा. "एक विमल, दो तानसेन दो" बोलें।'],
+      ['Continuous mic ON — speak items one by one, pauses won\'t stop it!', 'સતત માઇક ચાલુ છે — એક પછી એક વસ્તુ બોલો, અટકવાથી બંધ નહીં થાય!', 'लगातार माइक चालू है — एक-एक करके बोलें, रुकने पर बंद नहीं होगा!'],
+      ['Listening... speak product name & quantity.', 'સાંભળી રહ્યા છીએ... પ્રોડક્ટનું નામ અને જથ્થો બોલો.', 'सुन रहे हैं... प्रोडक्ट का नाम और मात्रा बोलें।'],
+      ['Listening stopped. Previous cart items stay safe.', 'માઇક બંધ થયું. કાર્ટની જૂની વસ્તુઓ સુરક્ષિત છે.', 'माइक बंद हुआ। कार्ट की पुरानी वस्तुएँ सुरक्षित हैं।'],
+      ['Listening for stock-in... speak product & new quantity.', 'નવા સ્ટોક માટે સાંભળી રહ્યા છીએ... પ્રોડક્ટ અને જથ્થો બોલો.', 'नए स्टॉक के लिए सुन रहे हैं... प्रोडक्ट और मात्रा बोलें।'],
+      ['Listening stopped. Queued stock items stay safe.', 'માઇક બંધ થયું. લિસ્ટની સ્ટોક વસ્તુઓ સુરક્ષિત છે.', 'माइक बंद हुआ। सूची की स्टॉक वस्तुएँ सुरक्षित हैं।'],
+      ['Cart cleared.', 'કાર્ટ સાફ થઈ ગયું.', 'कार्ट साफ़ हो गया।'],
+      ['Cart is already empty', 'કાર્ટ પહેલેથી ખાલી છે', 'कार्ट पहले से खाली है'],
+      ['Cart is empty.', 'કાર્ટ ખાલી છે.', 'कार्ट खाली है।'],
+      ['No stock item recognized. Example: "દસ વિમલ નો નવો સ્ટોક આવ્યો".', 'કોઈ સ્ટોક વસ્તુ ઓળખાઈ નથી. દા.ત. "દસ વિમલ નો નવો સ્ટોક આવ્યો".', 'कोई स्टॉक वस्तु नहीं मिली। उदा. "दस विमल नया स्टॉक आया"।'],
+      ['Custom rates:', 'ખાસ ભાવ:', 'खास दर:'],
+      ['Custom Rates', 'ખાસ ભાવ', 'खास दरें'],
+      ['Custom rate', 'ખાસ ભાવ', 'खास दर'],
+      ['Std Rate', 'સામાન્ય ભાવ', 'मानक दर'],
+      ['Set Qty', 'જથ્થો બદલો', 'मात्रा बदलें'],
+      ['Review & Confirm Bill', 'બિલ તપાસો અને કન્ફર્મ કરો', 'बिल जांचें और पुष्टि करें'],
+      ['Confirm & Save Bill', 'કન્ફર્મ કરો અને બિલ સાચવો', 'पुष्टि करें और बिल सहेजें'],
+      ['Confirm & Update Stock', 'કન્ફર્મ કરો અને સ્ટોક અપડેટ કરો', 'पुष्टि करें और स्टॉक अपडेट करें'],
+      ['Please verify items, customer rate, and payment. Stock will be deducted only after clicking', 'કૃપા કરીને વસ્તુઓ, ગ્રાહક ભાવ અને ચુકવણી તપાસો. બટન દબાવ્યા પછી જ સ્ટોક ઘટશે:', 'कृपया वस्तुएँ, ग्राहक दर और भुगतान जांचें। बटन दबाने के बाद ही स्टॉक घटेगा:'],
+      ['Est. Gross Profit:', 'અંદાજિત કુલ નફો:', 'अनुमानित सकल लाभ:'],
+      ['Cash:', 'રોકડ:', 'नकद:'],
+      ['UPI:', 'UPI:', 'UPI:'],
+      ['Bank:', 'બેંક:', 'बैंक:'],
+      ['Disc:', 'ડિસ્કા.:', 'छूट:'],
+
+      // Products & Voice Stock-In
+      ['Active Products', 'સક્રિય પ્રોડક્ટ્સ', 'सक्रिय प्रोडक्ट्स'],
+      ['Stock Value (Cost)', 'સ્ટોક મૂલ્ય (ખરીદ)', 'स्टॉक मूल्य (खरीद)'],
+      ['Stock Value (Sale)', 'સ્ટોક મૂલ્ય (વેચાણ)', 'स्टॉक मूल्य (बिक्री)'],
+      ['At purchase price', 'ખરીદ ભાવ મુજબ', 'खरीद मूल्य पर'],
+      ['At default selling price', 'સામાન્ય વેચાણ ભાવ મુજબ', 'मानक बिक्री मूल्य पर'],
+      ['Search products, SKU, Gujarati/Hindi aliases...', 'પ્રોડક્ટ, SKU, ગુજરાતી/હિન્દી નામ શોધો...', 'प्रोडक्ट, SKU, गुजराती/हिंदी नाम खोजें...'],
+      ['Low stock only', 'ફક્ત ઓછો સ્ટોક', 'केवल कम स्टॉक'],
+      ['Movements', 'સ્ટોક હિસ્ટરી', 'स्टॉक इतिहास'],
+      ['Product & Aliases', 'પ્રોડક્ટ અને નામો', 'प्रोडक्ट और नाम'],
+      ['Stock', 'સ્ટોક', 'स्टॉक'],
+      ['Value (Cost)', 'મૂલ્ય (ખરીદ)', 'मूल्य (खरीद)'],
+      ['± Stock', '± સ્ટોક', '± स्टॉक'],
+      ['Qty to add', 'ઉમેરવાનો જથ્થો', 'जोड़ने की मात्रा'],
+      ['Stock Movement History (Latest 150)', 'સ્ટોક હિસ્ટરી (છેલ્લા 150)', 'स्टॉक इतिहास (पिछले 150)'],
+      ['Current Stock:', 'હાલનો સ્ટોક:', 'वर्तमान स्टॉक:'],
+      ['Quantity Change (+ add / − remove)', 'સ્ટોક ફેરફાર (+ ઉમેરો / − ઘટાડો)', 'स्टॉक परिवर्तन (+ जोड़ें / − घटाएं)'],
+      ['Physical count, damage, sample...', 'ગણતરી, નુકસાન, સેમ્પલ...', 'गिनती, नुकसान, सैंपल...'],
+      ['Apply Adjustment', 'ફેરફાર લાગુ કરો', 'परिवर्तन लागू करें'],
+      ['e.g. 10 or -2', 'દા.ત. 10 અથવા -2', 'उदा. 10 या -2'],
+      ['Product Name (Display) *', 'પ્રોડક્ટનું નામ (બતાવવાનું) *', 'प्रोडक्ट का नाम (दिखाने का) *'],
+      ['Gujarati Name', 'ગુજરાતી નામ', 'गुजराती नाम'],
+      ['Hindi Name', 'હિન્દી નામ', 'हिंदी नाम'],
+      ['SKU / Code', 'SKU / કોડ', 'SKU / कोड'],
+      ['Purchase Price / Cost (₹) *', 'ખરીદ ભાવ (₹) *', 'खरीद मूल्य (₹) *'],
+      ['Standard Selling Price (₹) *', 'સામાન્ય વેચાણ ભાવ (₹) *', 'मानक बिक्री मूल्य (₹) *'],
+      ['Minimum Stock Alert', 'ન્યૂનતમ સ્ટોક એલર્ટ', 'न्यूनतम स्टॉक अलर्ट'],
+      ['Voice Aliases (comma separated: Gujarati, Hindi, English)', 'વૉઇસ નામો (અલ્પવિરામથી અલગ: ગુજરાતી, હિન્દી, English)', 'वॉइस नाम (अल्पविराम से अलग: गुजराती, हिंदी, English)'],
+      ['Used by the deterministic voice parser — add common pronunciations & misspellings.', 'વૉઇસ પાર્સર માટે — બોલાતા સામાન્ય નામો અને જોડણી ઉમેરો.', 'वॉइस पार्सर के लिए — सामान्य उच्चारण और नाम जोड़ें।'],
+      ['Add your shop products with Gujarati/Hindi/English aliases for voice billing.', 'વૉઇસ બિલિંગ માટે ગુજરાતી/હિન્દી/English નામો સાથે પ્રોડક્ટ્સ ઉમેરો.', 'वॉइस बिलिंग के लिए गुजराती/हिंदी/English नामों के साथ प्रोडक्ट्स जोड़ें।'],
+      ['e.g. PAN01', 'દા.ત. PAN01', 'उदा. PAN01'],
+      ['e.g. વિમલ પાન મસાલા', 'દા.ત. વિમલ પાન મસાલા', 'उदा. विमल पान मसाला'],
+      ['e.g. વિમલ, vimal, विमल, બિમલ', 'દા.ત. વિમલ, vimal, विमल, બિમલ', 'उदा. विमल, vimal, विमल'],
+      ['પેકેટ / ડબ્બી / નંગ / પડીકી', 'પેકેટ / ડબ્બી / નંગ / પડીકી', 'पैकेट / डिब्बी / नग / पुड़िया'],
+
+      // Customers & Suppliers
+      ['Search customers...', 'ગ્રાહક શોધો...', 'ग्राहक खोजें...'],
+      ['Search suppliers...', 'સપ્લાયર શોધો...', 'सप्लायर खोजें...'],
+      ['Customer Name *', 'ગ્રાહકનું નામ *', 'ग्राहक का नाम *'],
+      ['Supplier Name', 'સપ્લાયરનું નામ', 'सप्लायर का नाम'],
+      ['Supplier Name *', 'સપ્લાયરનું નામ *', 'सप्लायर का नाम *'],
+      ['Opening Udhaar Balance (₹)', 'જૂનું ઉધાર બેલેન્સ (₹)', 'पिछला उधार बकाया (₹)'],
+      ['Opening Payable (₹)', 'જૂનું ચૂકવવાનું બેલેન્સ (₹)', 'पिछली देय राशि (₹)'],
+      ['+ means customer owes shop', '+ એટલે ગ્રાહકે દુકાનને આપવાના', '+ यानी ग्राहक को दुकान को देने हैं'],
+      ['+ means shop owes supplier', '+ એટલે દુકાને સપ્લાયરને આપવાના', '+ यानी दुकान को सप्लायर को देने हैं'],
+      ['Ledger', 'ખાતાવહી', 'खाताबही'],
+      ['Receive Pay', 'પૈસા લો', 'पैसे लें'],
+      ['Receive Payment', 'ચુકવણી મેળવો', 'भुगतान प्राप्त करें'],
+      ['Receive Customer Payment', 'ગ્રાહક પાસેથી ચુકવણી મેળવો', 'ग्राहक से भुगतान प्राप्त करें'],
+      ['Pay Supplier', 'સપ્લાયરને ચૂકવો', 'सप्लायर को भुगतान करें'],
+      ['Pay Supplier Due', 'સપ્લાયરની બાકી ચૂકવો', 'सप्लायर का बकाया चुकाएं'],
+      ['Pay', 'ચૂકવો', 'भुगतान करें'],
+      ['Link Invoice (optional)', 'બિલ જોડો (વૈકલ્પિક)', 'बिल जोड़ें (वैकल्पिक)'],
+      ['Link Purchase Bill', 'ખરીદી બિલ જોડો', 'खरीद बिल जोड़ें'],
+      ['On-account / General', 'સામાન્ય / ખાતામાં', 'सामान्य / खाते में'],
+      ['Save Payment', 'ચુકવણી સાચવો', 'भुगतान सहेजें'],
+      ['Bill (+)', 'બિલ (+)', 'बिल (+)'],
+      ['Credit (−)', 'જમા (−)', 'जमा (−)'],
+      ['Debit (+)', 'ઉધાર (+)', 'डेबिट (+)'],
+      ['Paid (−)', 'ચૂકવેલ (−)', 'भुगतान (−)'],
+      ['Active receipts', 'સક્રિય રસીદો', 'सक्रिय रसीदें'],
+      ['Customer owes', 'ગ્રાહકે આપવાના છે', 'ग्राहक पर बकाया'],
+      ['Settled / Advance', 'ચૂકતે / એડવાન્સ', 'चुकता / एडवांस'],
+      ['We owe supplier', 'સપ્લાયરને આપવાના છે', 'सप्लायर को देना है'],
+      ['Settled', 'ચૂકતે', 'चुकता'],
+      ['Purchases', 'ખરીદી', 'खरीद'],
+      ['Payments', 'ચુકવણીઓ', 'भुगतान'],
+      ['. Leave blank to use the product\'s standard price.', '. સામાન્ય ભાવ રાખવા ખાલી છોડો.', '. मानक दर रखने के लिए खाली छोड़ें।'],
+
+      // Purchases & Expenses
+      ['Purchase #, supplier, ref...', 'ખરીદી નં, સપ્લાયર, સંદર્ભ...', 'खरीद नं, सप्लायर, संदर्भ...'],
+      ['New Purchase Bill', 'નવું ખરીદી બિલ', 'नया खरीद बिल'],
+      ['New Supplier Purchase Bill', 'નવું સપ્લાયર ખરીદી બિલ', 'नया सप्लायर खरीद बिल'],
+      ['Supplier Inv Ref', 'સપ્લાયર બિલ સંદર્ભ', 'सप्लायर बिल संदर्भ'],
+      ['e.g. AT-502', 'દા.ત. AT-502', 'उदा. AT-502'],
+      ['Add Line Item', 'વસ્તુ ઉમેરો', 'वस्तु जोड़ें'],
+      ['Discount (₹)', 'ડિસ્કાઉન્ટ (₹)', 'छूट (₹)'],
+      ['Tax (₹)', 'ટેક્સ (₹)', 'टैक्स (₹)'],
+      ['Paid Now (₹)', 'અત્યારે ચૂકવેલ (₹)', 'अभी भुगतान (₹)'],
+      ['Payment Mode', 'ચુકવણી માધ્યમ', 'भुगतान माध्यम'],
+      ['Update product default purchase price from entered rates (does NOT alter past sale profit snapshots)', 'આ ભાવથી પ્રોડક્ટનો ખરીદ ભાવ અપડેટ કરો (જૂના બિલનો નફો બદલાશે નહીં)', 'इन दरों से प्रोडक्ट का खरीद मूल्य अपडेट करें (पुराने बिल का लाभ नहीं बदलेगा)'],
+      ['Record supplier purchases to automatically increase inventory stock.', 'સ્ટોક વધારવા માટે સપ્લાયર ખરીદી નોંધો.', 'स्टॉक बढ़ाने के लिए सप्लायर खरीद दर्ज करें।'],
+      ['Purchase Cost', 'ખરીદ ખર્ચ', 'खरीद लागत'],
+      ['Record Business Expense', 'દુકાનનો ખર્ચ નોંધો', 'दुकान का खर्च दर्ज करें'],
+      ['Custom Category Name *', 'નવી કેટેગરીનું નામ *', 'नई श्रेणी का नाम *'],
+      ['e.g. Packaging bags', 'દા.ત. પેકેજિંગ બેગ', 'उदा. पैकेजिंग बैग'],
+      ['Details of expense', 'ખર્ચની વિગત', 'खर्च का विवरण'],
+      ['Save Expense', 'ખર્ચ સાચવો', 'खर्च सहेजें'],
+      ['Cancel Expense?', 'ખર્ચ રદ કરવો છે?', 'खर्च रद्द करें?'],
+
+      // Payments & Cashbook
+      ['Customer Receipts', 'ગ્રાહક રસીદો', 'ग्राहक रसीदें'],
+      ['Supplier Payments', 'સપ્લાયર ચુકવણીઓ', 'सप्लायर भुगतान'],
+      ['Cash Balance & Opening', 'રોકડ બેલેન્સ અને ઓપનિંગ', 'नकद शेष और प्रारंभिक'],
+      ['+ Receive Customer Pay', '+ ગ્રાહક ચુકવણી લો', '+ ग्राहक भुगतान लें'],
+      ['+ Pay Supplier', '+ સપ્લાયરને ચૂકવો', '+ सप्लायर को भुगतान'],
+      ['Opening Cash', 'ઓપનિંગ રોકડ', 'प्रारंभिक नकद'],
+      ['Opening Cash (₹)', 'ઓપનિંગ રોકડ (₹)', 'प्रारंभिक नकद (₹)'],
+      ['Cash Receipts (+)', 'આવેલી રોકડ (+)', 'आई नकद (+)'],
+      ['Customer cash payments', 'ગ્રાહકની રોકડ ચુકવણીઓ', 'ग्राहकों के नकद भुगतान'],
+      ['Cash Out (−)', 'ગયેલી રોકડ (−)', 'गई नकद (−)'],
+      ['Expected Cash in Hand', 'હાથ પર અંદાજિત રોકડ', 'हाथ में अनुमानित नकद'],
+      ['Opening + In − Out', 'ઓપનિંગ + આવક − જાવક', 'प्रारंभिक + आय − व्यय'],
+      ['Morning drawer count', 'સવારની ગલ્લા ગણતરી', 'सुबह गल्ले की गिनती'],
+      ['Save Opening Balance', 'ઓપનિંગ બેલેન્સ સાચવો', 'प्रारंभिक शेष सहेजें'],
+      ['UPI ref / notes', 'UPI સંદર્ભ / નોંધ', 'UPI संदर्भ / नोट्स'],
+      ['UTR / cheque / notes', 'UTR / ચેક / નોંધ', 'UTR / चेक / नोट्स'],
+      ['Not set', 'સેટ નથી', 'सेट नहीं'],
+      ['No transactions yet', 'હજુ સુધી કોઈ વ્યવહાર નથી', 'अभी तक कोई लेनदेन नहीं'],
+      ['Reverse Customer Payment?', 'ગ્રાહક ચુકવણી રિવર્સ કરવી છે?', 'ग्राहक भुगतान रिवर्स करें?'],
+      ['Reverse Supplier Payment?', 'સપ્લાયર ચુકવણી રિવર્સ કરવી છે?', 'सप्लायर भुगतान रिवर्स करें?'],
+      ['Reverse Payment', 'ચુકવણી રિવર્સ કરો', 'भुगतान रिवर्स करें'],
+
+      // Invoices, Thermal RP3150Star, PDF & WhatsApp
+      ['Invoice #, customer, phone...', 'બિલ નં, ગ્રાહક, ફોન...', 'बिल नं, ग्राहक, फोन...'],
+      ['Create a bill from Billing POS.', 'બિલિંગ POS માંથી નવું બિલ બનાવો.', 'बिलिंग POS से नया बिल बनाएं।'],
+      ['USB Thermal Print (RP3150Star)', 'USB થર્મલ પ્રિન્ટ (RP3150Star)', 'USB थर्मल प्रिंट (RP3150Star)'],
+      ['PDF Format:', 'PDF ફોર્મેટ:', 'PDF फ़ॉर्मेट:'],
+      ['PDF Format (Colourful)', 'PDF ફોર્મેટ (રંગીન)', 'PDF फ़ॉर्मेट (रंगीन)'],
+      ['A4 Colourful PDF', 'A4 રંગીન PDF', 'A4 रंगीन PDF'],
+      ['A4 Colourful PDF (300 DPI)', 'A4 રંગીન PDF (300 DPI)', 'A4 रंगीन PDF (300 DPI)'],
+      ['Thermal 78mm PDF', 'થર્મલ 78mm PDF', 'थर्मल 78mm PDF'],
+      ['Thermal 80mm PDF', 'થર્મલ 80mm PDF', 'थर्मल 80mm PDF'],
+      ['Thermal 58mm PDF', 'થર્મલ 58mm PDF', 'थर्मल 58mm PDF'],
+      ['Caption / Message with PDF', 'PDF સાથેનો મેસેજ', 'PDF के साथ मैसेज'],
+      ['Nothing is sent automatically.', 'કંઈ પણ આપમેળે મોકલાતું નથી.', 'कुछ भी अपने आप नहीं भेजा जाता।'],
+      ['TAX / RETAIL INVOICE', 'ટેક્સ / રિટેલ બિલ', 'टैक्स / रिटेल बिल'],
+      ['PAID', 'ચૂકતે', 'भुगतान पूर्ण'],
+      ['PARTIAL', 'આંશિક', 'आंशिक'],
+      ['UDHAAR', 'ઉધાર / બાકી', 'उधार / बाकी'],
+      ['CANCELLED', 'રદ બિલ', 'रद्द बिल'],
+      ['*** CANCELLED ***', '*** રદ બિલ ***', '*** रद्द बिल ***'],
+      ['(Custom Rate)', '(ખાસ ભાવ)', '(खास दर)'],
+      ['Customer:', 'ગ્રાહક:', 'ग्राहक:'],
+      ['CUSTOMER DETAILS', 'ગ્રાહકની વિગતો', 'ग्राहक का विवरण'],
+      ['Item', 'વસ્તુ', 'वस्तु'],
+      ['Qty', 'જથ્થો', 'मात्रा'],
+      ['Rate', 'ભાવ', 'दर'],
+      ['Disc.', 'ડિસ્કા.', 'छूट'],
+      ['Amount', 'રકમ', 'राशि'],
+      ['Bill No:', 'બિલ નં:', 'बिल नं:'],
+      ['Date:', 'તારીખ:', 'तारीख:'],
+      ['Mode:', 'માધ્યમ:', 'माध्यम:'],
+      ['Subtotal:', 'પેટા-કુલ:', 'उप-कुल:'],
+      ['Discount:', 'ડિસ્કાઉન્ટ:', 'छूट:'],
+      ['Grand Total', 'કુલ રકમ', 'कुल राशि'],
+      ['Grand Total:', 'કુલ રકમ:', 'कुल राशि:'],
+      ['Paid:', 'ચૂકવેલ:', 'भुगतान:'],
+      ['Due:', 'બાકી:', 'बकाया:'],
+      ['Note:', 'નોંધ:', 'नोट:'],
+      ['Signature', 'સહી', 'हस्ताक्षर'],
+      ['Authorized Signatory', 'અધિકૃત સહી', 'अधिकृत हस्ताक्षर'],
+      ['Thank you for your business!  ·  Generated by PanGhar POS', 'આપના વેપાર બદલ આભાર!  ·  PanGhar POS', 'आपके व्यापार के लिए धन्यवाद!  ·  PanGhar POS'],
+      ['Threshold:', 'થ્રેશોલ્ડ:', 'थ्रेशोल्ड:'],
+      ['Sharp Threshold:', 'શાર્પ થ્રેશોલ્ડ:', 'शार्प थ्रेशोल्ड:'],
+      ['Heat (ESC 7):', 'હીટ (ESC 7):', 'हीट (ESC 7):'],
+      ['Never', 'ક્યારેય નહીં', 'कभी नहीं'],
+      ['INVOICE #001', 'બિલ #001', 'बिल #001'],
+      ['Ph:', 'ફોન:', 'फ़ोन:'],
+
+      // Activity & Reports (12 reports)
+      ['Search logs, invoice #, action...', 'લોગ, બિલ નં, ક્રિયા શોધો...', 'लॉग, बिल नं, क्रिया खोजें...'],
+      ['Date-wise Sales', 'તારીખ મુજબ વેચાણ', 'तारीख के अनुसार बिक्री'],
+      ['Purchase Report', 'ખરીદી રિપોર્ટ', 'खरीद रिपोर्ट'],
+      ['Product-wise Sales & Profit', 'પ્રોડક્ટ મુજબ વેચાણ અને નફો', 'प्रोडक्ट के अनुसार बिक्री व लाभ'],
+      ['Customer-wise Sales', 'ગ્રાહક મુજબ વેચાણ', 'ग्राहक के अनुसार बिक्री'],
+      ['Supplier-wise Purchases', 'સપ્લાયર મુજબ ખરીદી', 'सप्लायर के अनुसार खरीद'],
+      ['Payments Report', 'ચુકવણી રિપોર્ટ', 'भुगतान रिपोर्ट'],
+      ['Credit / Udhaar Sales', 'ઉધાર વેચાણ રિપોર્ટ', 'उधार बिक्री रिपोर्ट'],
+      ['Expense Report', 'ખર્ચ રિપોર્ટ', 'खर्च रिपोर्ट'],
+      ['Gross & Net Profit Statement', 'કુલ અને ચોખ્ખો નફો પત્રક', 'सकल और शुद्ध लाभ विवरण'],
+      ['Stock Report & Valuation', 'સ્ટોક રિપોર્ટ અને મૂલ્યાંકન', 'स्टॉक रिपोर्ट और मूल्यांकन'],
+      ['Customer Dues Report', 'ગ્રાહક બાકી રિપોર્ટ', 'ग्राहक बकाया रिपोर्ट'],
+      ['Supplier Dues Report', 'સપ્લાયર બાકી રિપોર્ટ', 'सप्लायर बकाया रिपोर्ट'],
+
+      // Settings, RP3150Star Printer & PDF Theme
+      ['Business Profile & Preferences', 'દુકાનની માહિતી અને પસંદગીઓ', 'दुकान की जानकारी और पसंद'],
+      ['Business Name', 'દુકાનનું નામ', 'दुकान का नाम'],
+      ['Business:', 'દુકાન:', 'दुकान:'],
+      ['GST Number', 'GST નંબર', 'GST नंबर'],
+      ['GST Number (optional)', 'GST નંબર (વૈકલ્પિક)', 'GST नंबर (वैकल्पिक)'],
+      ['UI Language', 'સોફ્ટવેરની ભાષા', 'सॉफ्टवेयर की भाषा'],
+      ['Voice Language (Web Speech API)', 'વૉઇસ ભાષા (Web Speech API)', 'वॉइस भाषा (Web Speech API)'],
+      ['Date Format', 'તારીખનું ફોર્મેટ', 'तारीख फ़ॉर्मेट'],
+      ['Default Payment Mode', 'મૂળભૂત ચુકવણી માધ્યમ', 'डिफ़ॉल्ट भुगतान माध्यम'],
+      ['Invoice Prefix', 'બિલ નંબર પ્રીફિક્સ', 'बिल नंबर प्रीफ़िक्स'],
+      ['Low-Stock Threshold Default', 'ઓછો સ્ટોક ચેતવણી મર્યાદા', 'कम स्टॉक चेतावनी सीमा'],
+      ['Tax Rate (GST %)', 'ટેક્સ દર (GST %)', 'टैक्स दर (GST %)'],
+      ['Currency Symbol', 'ચલણ ચિહ્ન', 'मुद्रा चिह्न'],
+      ['Enable Tax (GST) on Invoices', 'બિલ પર ટેક્સ (GST) ચાલુ કરો', 'बिल पर टैक्स (GST) चालू करें'],
+      ['Selling prices are tax-inclusive', 'વેચાણ ભાવમાં ટેક્સ સામેલ છે', 'बिक्री मूल्य में टैक्स शामिल है'],
+      ['Allow negative stock billing (NOT recommended)', 'માઇનસ સ્ટોક બિલિંગની મંજૂરી આપો (ભલામણ નથી)', 'नेगेटिव स्टॉक बिलिंग की अनुमति दें (अनुशंसित नहीं)'],
+      ['Invoice Footer Note', 'બિલની નીચેની નોંધ', 'बिल के नीचे का नोट'],
+      ['Save Settings', 'સેટિંગ્સ સાચવો', 'सेटिंग्स सहेजें'],
+      ['Printer Model', 'પ્રિન્ટર મોડેલ', 'प्रिंटर मॉडल'],
+      ['Connection Mode', 'કનેક્શન પ્રકાર', 'कनेक्शन प्रकार'],
+      ['Connection Method', 'કનેક્શન રીત', 'कनेक्शन तरीका'],
+      ['Wired WebUSB (Direct)', 'વાયર્ડ WebUSB (સીધું)', 'वायर्ड WebUSB (सीधा)'],
+      ['Wired WebUSB (Direct ESC/POS — Fastest)', 'વાયર્ડ WebUSB (સીધું ESC/POS — સૌથી ઝડપી)', 'वायर्ड WebUSB (सीधा ESC/POS — सबसे तेज़)'],
+      ['WebSerial (USB-COM)', 'WebSerial (USB-COM)', 'WebSerial (USB-COM)'],
+      ['Wired WebSerial (USB-to-Serial / COM)', 'વાયર્ડ WebSerial (USB-COM)', 'वायर्ड WebSerial (USB-COM)'],
+      ['Browser Print (Driver 78mm)', 'બ્રાઉઝર પ્રિન્ટ (ડ્રાઇવર 78mm)', 'ब्राउज़र प्रिंट (ड्राइवर 78mm)'],
+      ['Browser Print (Official RP3150Star OS Driver)', 'બ્રાઉઝર પ્રિન્ટ (RP3150Star ડ્રાઇવર)', 'ब्राउज़र प्रिंट (RP3150Star ड्राइवर)'],
+      ['Paper Width', 'પેપરની પહોળાઈ', 'पेपर की चौड़ाई'],
+      ['Paper Width (mm)', 'પેપરની પહોળાઈ (mm)', 'पेपर की चौड़ाई (mm)'],
+      ['Paper GSM', 'પેપર GSM', 'पेपर GSM'],
+      ['Paper Thickness (GSM)', 'પેપરની જાડાઈ (GSM)', 'पेपर की मोटाई (GSM)'],
+      ['78mm RP3150Star (576 dots)', '78mm RP3150Star (576 dots)', '78mm RP3150Star (576 dots)'],
+      ['80mm Standard (576 dots)', '80mm સામાન્ય (576 dots)', '80mm मानक (576 dots)'],
+      ['58mm Mini (384 dots)', '58mm નાનું (384 dots)', '58mm मिनी (384 dots)'],
+      ['48 GSM (Crisp Anti-Bleed)', '48 GSM (સ્પષ્ટ, ફેલાતું નથી)', '48 GSM (साफ़, नहीं फैलता)'],
+      ['48 GSM (Thin · Crisp Anti-Bleed)', '48 GSM (પાતળું · એકદમ સ્પષ્ટ)', '48 GSM (पतला · बिल्कुल साफ़)'],
+      ['55 GSM (Standard)', '55 GSM (સામાન્ય)', '55 GSM (मानक)'],
+      ['65 GSM (Thick / Dark)', '65 GSM (જાડું / ઘાટું)', '65 GSM (मोटा / गहरा)'],
+      ['Print Mode', 'પ્રિન્ટ મોડ', 'प्रिंट मोड'],
+      ['Ultra Sharp Gujarati Raster', 'અલ્ટ્રા શાર્પ ગુજરાતી રાસ્ટર', 'अल्ट्रा शार्प गुजराती रास्टर'],
+      ['Fast ASCII (English)', 'ઝડપી ASCII (English)', 'तेज़ ASCII (English)'],
+      ['Fast ASCII (English only)', 'ઝડપી ASCII (ફક્ત English)', 'तेज़ ASCII (केवल English)'],
+      ['Sharpness / Feed Lines', 'શાર્પનેસ / ફીડ લાઇન', 'शार्पनेस / फ़ीड लाइन'],
+      ['Sharpness Quality', 'શાર્પનેસ ગુણવત્તા', 'शार्पनेस गुणवत्ता'],
+      ['3× Ultra', '3× અલ્ટ્રા', '3× अल्ट्रा'],
+      ['2× High', '2× ઉચ્ચ', '2× उच्च'],
+      ['1× Fast', '1× ઝડપી', '1× तेज़'],
+      ['Ultra Sharp (3× HiDPI)', 'અલ્ટ્રા શાર્પ (3× HiDPI)', 'अल्ट्रा शार्प (3× HiDPI)'],
+      ['High (2×)', 'ઉચ્ચ (2×)', 'उच्च (2×)'],
+      ['Fast (1×)', 'ઝડપી (1×)', 'तेज़ (1×)'],
+      ['Auto-cut paper after print', 'પ્રિન્ટ પછી પેપર આપમેળે કાપો', 'प्रिंट के बाद पेपर अपने आप काटें'],
+      ['Open RP3150Star Manager & Test Print', 'RP3150Star મેનેજર & ટેસ્ટ પ્રિન્ટ ખોલો', 'RP3150Star मैनेजर और टेस्ट प्रिंट खोलें'],
+      ['Save Printer Prefs', 'પ્રિન્ટર સેટિંગ્સ સાચવો', 'प्रिंटर सेटिंग्स सहेजें'],
+      ['Connect USB Printer', 'USB પ્રિન્ટર કનેક્ટ કરો', 'USB प्रिंटर कनेक्ट करें'],
+      ['Reconnect USB', 'ફરીથી કનેક્ટ કરો', 'पुनः कनेक्ट करें'],
+      ['Disconnect', 'ડિસ્કનેક્ટ કરો', 'डिस्कनेक्ट करें'],
+      ['Test Print', 'ટેસ્ટ પ્રિન્ટ', 'टेस्ट प्रिंट'],
+      ['Not Connected', 'કનેક્ટ નથી', 'कनेक्ट नहीं'],
+      ['WebUSB / Serial Ready', 'WebUSB / Serial તૈયાર', 'WebUSB / Serial तैयार'],
+      ['OS Driver Mode (78mm)', 'ડ્રાઇવર મોડ (78mm)', 'ड्राइवर मोड (78mm)'],
+      ['Colourful High-Quality PDF & WhatsApp Colours', 'રંગીન હાઈ-ક્વોલિટી PDF અને WhatsApp રંગો', 'रंगीन हाई-क्वालिटी PDF और WhatsApp रंग'],
+      ['Quick Colour Theme Presets:', 'તૈયાર રંગ થીમ પસંદ કરો:', 'तैयार रंग थीम चुनें:'],
+      ['Emerald Classic', 'એમરાલ્ડ ક્લાસિક', 'एमराल्ड क्लासिक'],
+      ['Royal Blue', 'રોયલ બ્લુ', 'रॉयल ब्लू'],
+      ['Gujarat Saffron', 'ગુજરાત કેસરી', 'गुजरात केसरिया'],
+      ['Premium Maroon', 'પ્રીમિયમ મરૂન', 'प्रीमियम मैरून'],
+      ['Modern Indigo', 'મોડર્ન ઇન્ડિગો', 'मॉडर्न इंडिगो'],
+      ['Minimal Slate', 'મિનિમલ સ્લેટ', 'मिनिमल स्लेट'],
+      ['Primary / Header Colour', 'મુખ્ય / હેડર રંગ', 'मुख्य / हेडर रंग'],
+      ['Accent / Highlight Colour', 'હાઇલાઇટ રંગ', 'हाइलाइट रंग'],
+      ['PDF Header Style', 'PDF હેડર સ્ટાઇલ', 'PDF हेडर स्टाइल'],
+      ['Colourful Gradient Banner', 'રંગીન ગ્રેડિયન્ટ બેનર', 'रंगीन ग्रेडिएंट बैनर'],
+      ['Soft Tinted Card', 'હળવું રંગીન કાર્ડ', 'हल्का रंगीन कार्ड'],
+      ['Clean Dual-Colour Ribbon', 'સાફ ડબલ-કલર રિબન', 'साफ़ डबल-कलर रिबन'],
+      ['Default PDF Format', 'મૂળભૂત PDF ફોર્મેટ', 'डिफ़ॉल्ट PDF फ़ॉर्मेट'],
+      ['PDF Quality / Resolution', 'PDF ક્વોલિટી / રિઝોલ્યુશન', 'PDF क्वालिटी / रेज़ोल्यूशन'],
+      ['Ultra Crisp (300 DPI · 2480×3508)', 'અલ્ટ્રા શાર્પ (300 DPI · 2480×3508)', 'अल्ट्रा शार्प (300 DPI · 2480×3508)'],
+      ['Standard (Fast · 1240×1754)', 'સામાન્ય (ઝડપી · 1240×1754)', 'मानक (तेज़ · 1240×1754)'],
+      ['Show PAID / UDHAAR badge', 'ચૂકતે / ઉધાર બેજ બતાવો', 'भुगतान / उधार बैज दिखाएं'],
+      ['Live PDF Colour Preview:', 'લાઇવ PDF રંગ પ્રીવ્યૂ:', 'लाइव PDF रंग प्रीव्यू:'],
+      ['Save PDF Colour Theme', 'PDF રંગ થીમ સાચવો', 'PDF रंग थीम सहेजें'],
+      ['Data Safety, Backup & Storage', 'ડેટા સુરક્ષા, બેકઅપ અને સ્ટોરેજ', 'डेटा सुरक्षा, बैकअप और स्टोरेज'],
+      ['IndexedDB Active (High Capacity)', 'IndexedDB ચાલુ (વધુ ક્ષમતા)', 'IndexedDB चालू (अधिक क्षमता)'],
+      ['LocalStorage Fallback (~5 MB)', 'LocalStorage ફોલબેક (~5 MB)', 'LocalStorage फ़ॉलबैक (~5 MB)'],
+      ['Persistent Protected', 'સુરક્ષિત (Persistent)', 'सुरक्षित (Persistent)'],
+      ['Persistence: Standard', 'સુરક્ષા: સામાન્ય', 'सुरक्षा: मानक'],
+      ['Browser Storage Used / Device Quota', 'વપરાયેલ સ્ટોરેજ / ઉપલબ્ધ ક્ષમતા', 'उपयोग किया गया स्टोरेज / कुल क्षमता'],
+      ['LocalStorage Usage (approx 5 MB limit)', 'LocalStorage વપરાશ (આશરે 5 MB)', 'LocalStorage उपयोग (लगभग 5 MB)'],
+      ['Storage usage is high! Please export a JSON backup immediately.', 'સ્ટોરેજ વધુ ભરાઈ ગયું છે! તરત જ JSON બેકઅપ ડાઉનલોડ કરો.', 'स्टोरेज अधिक भर गया है! तुरंत JSON बैकअप लें।'],
+      ['Protect Data (Request Persistent Storage)', 'ડેટા સુરક્ષિત કરો (Persistent Storage)', 'डेटा सुरक्षित करें (Persistent Storage)'],
+      ['Export JSON Backup', 'JSON બેકઅપ ડાઉનલોડ કરો', 'JSON बैकअप डाउनलोड करें'],
+      ['Import Backup', 'બેકઅપ રીસ્ટોર કરો', 'बैकअप रीस्टोर करें'],
+      ['Clear All Data', 'બધો ડેટા સાફ કરો', 'सारा डेटा साफ़ करें'],
+      ['Browser Compatibility & Honest Limitations', 'બ્રાઉઝર સુસંગતતા અને મર્યાદાઓ', 'ब्राउज़र संगतता और सीमाएँ'],
+      ['Available in this browser', 'આ બ્રાઉઝરમાં ઉપલબ્ધ છે', 'इस ब्राउज़र में उपलब्ध है'],
+      ['Not supported in this browser', 'આ બ્રાઉઝરમાં ઉપલબ્ધ નથી', 'इस ब्राउज़र में उपलब्ध नहीं है'],
+      ['Gujarati (gu-IN)', 'ગુજરાતી (gu-IN)', 'गुजराती (gu-IN)'],
+      ['Hindi Fallback (hi-IN)', 'હિન્દી (hi-IN)', 'हिंदी (hi-IN)'],
+      ['English India (en-IN)', 'અંગ્રેજી ભારત (en-IN)', 'अंग्रेजी भारत (en-IN)'],
+      ['Restore Backup', 'બેકઅપ રીસ્ટોર કરો', 'बैकअप रीस्टोर करें'],
+      ['Preview & Confirm Backup Restore', 'બેકઅપ તપાસો અને રીસ્ટોર કરો', 'बैकअप जांचें और रीस्टोर करें'],
+      ['Backup Validation Failed', 'બેકઅપ માન્ય નથી', 'बैकअप अमान्य है'],
+      ['Restoring replaces all current browser data. Export a current backup first if needed.', 'રીસ્ટોર કરવાથી હાલનો બધો ડેટા બદલાઈ જશે. જરૂર હોય તો પહેલા બેકઅપ લો.', 'रीस्टोर करने से मौजूदा सारा डेटा बदल जाएगा। जरूरत हो तो पहले बैकअप लें।'],
+      ['Clear All Application Data', 'એપનો બધો ડેટા સાફ કરો', 'ऐप का सारा डेटा साफ़ करें'],
+      ['Erase Everything', 'બધું કાઢી નાખો', 'सब कुछ मिटाएं'],
+      ['Replace with Sample Demo Data?', 'નમૂનાનો ડેટા લોડ કરવો છે?', 'सैंपल डेमो डेटा लोड करें?'],
+      ['Replace with Demo Data', 'નમૂનાના ડેટાથી બદલો', 'डेमो डेटा से बदलें'],
+      ['Sample Gujarat Pan Shop data loaded!', 'નમૂનાનો ગુજરાતી પાન શોપ ડેટા લોડ થયો!', 'सैंपल गुजराती पान शॉप डेटा लोड हो गया!'],
+      ['Settings saved!', 'સેટિંગ્સ સાચવાઈ ગઈ!', 'सेटिंग्स सहेजी गईं!'],
+      ['Colourful PDF theme & quality settings saved!', 'રંગીન PDF થીમ અને ક્વોલિટી સાચવાઈ ગઈ!', 'रंगीन PDF थीम और क्वालिटी सहेजी गईं!'],
+      ['Backup exported!', 'બેકઅપ ડાઉનલોડ થયો!', 'बैकअप डाउनलोड हो गया!'],
+      ['Message copied!', 'મેસેજ કૉપિ થયો!', 'मैसेज कॉपी हो गया!'],
+      ['Disconnected.', 'ડિસ્કનેક્ટ થયું.', 'डिस्कनेक्ट हो गया।'],
+      ['This backup cannot be restored:', 'આ બેકઅપ રીસ્ટોર થઈ શકે તેમ નથી:', 'यह बैकअप रीस्टोर नहीं किया जा सकता:'],
+      ['Customers:', 'ગ્રાહકો:', 'ग्राहक:'],
+      ['Suppliers:', 'સપ્લાયર્સ:', 'सप्लायर:'],
+      ['Products:', 'પ્રોડક્ટ્સ:', 'प्रोडक्ट्स:'],
+      ['Sales Invoices:', 'વેચાણ બિલો:', 'बिक्री बिल:'],
+      ['Purchases:', 'ખરીદી:', 'खरीद:'],
+      ['Customer Payments:', 'ગ્રાહક ચુકવણીઓ:', 'ग्राहक भुगतान:'],
+      ['Supplier Payments:', 'સપ્લાયર ચુકવણીઓ:', 'सप्लायर भुगतान:'],
+      ['Expenses:', 'ખર્ચ:', 'खर्च:'],
+      ['Schema:', 'સ્કીમા:', 'स्कीमा:'],
+      ['Feed lines', 'ફીડ લાઇન', 'फ़ीड लाइन'],
+      ['વિમલ પાન મસાલા × 2', 'વિમલ પાન મસાલા × 2', 'विमल पान मसाला × 2'],
+      ['તાનસેન પાન મસાલા × 1', 'તાનસેન પાન મસાલા × 1', 'तानसेन पान मसाला × 1'],
+      // Welcome banner (Gujarati source text in Dashboard)
+      ['Welcome —', 'સ્વાગત છે —', 'स्वागत है —'],
+      ['Load sample Gujarat Pan Shop data to get started, or add products manually. All data stays safely inside your browser\'s IndexedDB (high-capacity).',
+        'શરૂઆત કરવા માટે નમૂનાનો ગુજરાતી પાન શોપ ડેટા લોડ કરો અથવા જાતે પ્રોડક્ટ્સ ઉમેરો. બધો ડેટા તમારા બ્રાઉઝરના IndexedDB (high-capacity) માં સુરક્ષિત રહે છે.',
+        'शुरू करने के लिए सैंपल गुजराती पान शॉप डेटा लोड करें या स्वयं प्रोडक्ट्स जोड़ें। सारा डेटा आपके ब्राउज़र के IndexedDB (उच्च क्षमता) में सुरक्षित रहता है।']
+    ],
+
+    // Regex patterns for dynamic counters / values: { re, en, gu, hi }
+    PATTERNS: [
+      { re: /^(?:Bill Cart|બિલ કાર્ટ|बिल कार्ट) \((\d+)\)$/, en: 'Bill Cart ($1)', gu: 'બિલ કાર્ટ ($1)', hi: 'बिल कार्ट ($1)' },
+      { re: /^(?:Cart|કાર્ટ|कार्ट) \(([\d.]+)\) · (.+)$/, en: 'Cart ($1) · $2', gu: 'કાર્ટ ($1) · $2', hi: 'कार्ट ($1) · $2' },
+      { re: /^(?:Custom rates|ખાસ ભાવ|खास दर): (\d+)$/, en: 'Custom rates: $1', gu: 'ખાસ ભાવ: $1', hi: 'खास दर: $1' },
+      { re: /^(?:Bal|બાકી|बकाया): (.+)$/, en: 'Bal: $1', gu: 'બાકી: $1', hi: 'बकाया: $1' },
+      { re: /^(?:Total|કુલ|कुल): (.+)$/, en: 'Total: $1', gu: 'કુલ: $1', hi: 'कुल: $1' },
+      { re: /^(?:Due|બાકી|बकाया): (.+)$/, en: 'Due: $1', gu: 'બાકી: $1', hi: 'बकाया: $1' },
+      { re: /^(\d+) (?:invoices|બિલ|बिल) \(ex-tax: (.+)\)$/, en: '$1 invoices (ex-tax: $2)', gu: '$1 બિલ (ટેક્સ વગર: $2)', hi: '$1 बिल (टैक्स बिना: $2)' },
+      { re: /^(\d+) (?:supplier bills|સપ્લાયર બિલ|सप्लायर बिल)$/, en: '$1 supplier bills', gu: '$1 સપ્લાયર બિલ', hi: '$1 सप्लायर बिल' },
+      { re: /^(\d+) (?:bills|બિલ|बिल)$/, en: '$1 bills', gu: '$1 બિલ', hi: '$1 बिल' },
+      { re: /^(\d+) (?:item\(s\)|વસ્તુઓ|वस्तुएँ)$/, en: '$1 item(s)', gu: '$1 વસ્તુઓ', hi: '$1 वस्तुएँ' },
+      { re: /^(\d+) (?:items|વસ્તુઓ|वस्तुएँ) · (.+)$/, en: '$1 items · $2', gu: '$1 વસ્તુઓ · $2', hi: '$1 वस्तुएँ · $2' },
+      { re: /^(\d+) (?:low-stock alerts|ઓછો સ્ટોક એલર્ટ|कम स्टॉक अलर्ट)$/, en: '$1 low-stock alerts', gu: '$1 ઓછો સ્ટોક એલર્ટ', hi: '$1 कम स्टॉक अलर्ट' },
+      { re: /^(\d+) (?:custom customer rate\(s\)|ખાસ ગ્રાહક ભાવ|खास ग्राहक दर)$/, en: '$1 custom customer rate(s)', gu: '$1 ખાસ ગ્રાહક ભાવ', hi: '$1 खास ग्राहक दर' },
+      { re: /^(?:COGS snapshot|ખરીદ ખર્ચ|खरीद लागत): (.+)$/, en: 'COGS snapshot: $1', gu: 'ખરીદ ખર્ચ: $1', hi: 'खरीद लागत: $1' },
+      { re: /^(?:After expenses|ખર્ચ બાદ|खर्च बाद): (.+)$/, en: 'After expenses: $1', gu: 'ખર્ચ બાદ: $1', hi: 'खर्च बाद: $1' },
+      { re: /^(?:Sale value|વેચાણ મૂલ્ય|बिक्री मूल्य): (.+)$/, en: 'Sale value: $1', gu: 'વેચાણ મૂલ્ય: $1', hi: 'बिक्री मूल्य: $1' },
+      { re: /^(?:Matched|મેચ|मैच) (\d+%)$/, en: 'Matched $1', gu: 'મેચ $1', hi: 'मैच $1' },
+      { re: /^(?:Check|તપાસો|जांचें) (\d+%)$/, en: 'Check $1', gu: 'તપાસો $1', hi: 'जांचें $1' },
+      { re: /^(?:Low conf|ઓછી ચોકસાઈ|कम सटीकता) (\d+%)$/, en: 'Low conf $1', gu: 'ઓછી ચોકસાઈ $1', hi: 'कम सटीकता $1' },
+      { re: /^(?:Conf|ચોકસાઈ|सटीकता) (\d+%)$/, en: 'Conf $1', gu: 'ચોકસાઈ $1', hi: 'सटीकता $1' },
+      { re: /^⚡ Auto-Add: (ON|OFF)$/, en: '⚡ Auto-Add: $1', gu: '⚡ સીધું ઉમેરો: $1', hi: '⚡ सीधे जोड़ें: $1' },
+      { re: /^↻ Continuous: (ON|OFF)$/, en: '↻ Continuous: $1', gu: '↻ સતત માઇક: $1', hi: '↻ लगातार माइक: $1' },
+      { re: /^⚡ Auto-Add Stock: (ON|OFF)$/, en: '⚡ Auto-Add Stock: $1', gu: '⚡ સ્ટોક સીધો ઉમેરો: $1', hi: '⚡ स्टॉक सीधा जोड़ें: $1' },
+      { re: /^(?:Confirm & Add Stock|કન્ફર્મ કરો & સ્ટોક ઉમેરો|कन्फर्म करें & स्टॉक जोड़ें) \((\d+)\)$/, en: 'Confirm & Add Stock ($1)', gu: 'કન્ફર્મ કરો & સ્ટોક ઉમેરો ($1)', hi: 'कन्फर्म करें & स्टॉक जोड़ें ($1)' },
+      { re: /^(\d+) item\(s\) ready to add to stock:$/, en: '$1 item(s) ready to add to stock:', gu: '$1 વસ્તુઓ સ્ટોકમાં ઉમેરવા તૈયાર છે:', hi: '$1 वस्तुएँ स्टॉक में जोड़ने के लिए तैयार हैं:' },
+      { re: /^USB Print \((\d+mm)\)$/, en: 'USB Print ($1)', gu: 'USB પ્રિન્ટ ($1)', hi: 'USB प्रिंट ($1)' },
+      { re: /^Driver (\d+mm)$/, en: 'Driver $1', gu: 'ડ્રાઇવર $1', hi: 'ड्राइवर $1' },
+      { re: /^Driver (\d+mm) Print$/, en: 'Driver $1 Print', gu: 'ડ્રાઇવર $1 પ્રિન્ટ', hi: 'ड्राइवर $1 प्रिंट' },
+      { re: /^Wired USB Thermal Printer — (.+)$/, en: 'Wired USB Thermal Printer — $1', gu: 'વાયર્ડ USB થર્મલ પ્રિન્ટર — $1', hi: 'वायर्ड USB थर्मल प्रिंटर — $1' },
+      { re: /^WhatsApp — Colourful PDF Invoice \((.+)\)$/, en: 'WhatsApp — Colourful PDF Invoice ($1)', gu: 'WhatsApp — રંગીન PDF બિલ ($1)', hi: 'WhatsApp — रंगीन PDF बिल ($1)' },
+      { re: /^Connected: (.+)$/, en: 'Connected: $1', gu: 'કનેક્ટ થયું: $1', hi: 'कनेक्ट हुआ: $1' },
+      { re: /^Print (.+) \(RP3150Star\)$/, en: 'Print $1 (RP3150Star)', gu: '$1 પ્રિન્ટ કરો (RP3150Star)', hi: '$1 प्रिंट करें (RP3150Star)' },
+      { re: /^Threshold: (\d+)$/, en: 'Threshold: $1', gu: 'થ્રેશોલ્ડ: $1', hi: 'थ्रेशोल्ड: $1' },
+      { re: /^Sharp Threshold: (\d+)$/, en: 'Sharp Threshold: $1', gu: 'શાર્પ થ્રેશોલ્ડ: $1', hi: 'शार्प थ्रेशोल्ड: $1' },
+      { re: /^Heat \(ESC 7\): (\d+)\/15$/, en: 'Heat (ESC 7): $1/15', gu: 'હીટ (ESC 7): $1/15', hi: 'हीट (ESC 7): $1/15' },
+      { re: /^Ph: (.+)$/, en: 'Ph: $1', gu: 'ફોન: $1', hi: 'फ़ोन: $1' },
+      { re: /^(?:Date|તારીખ|तारीख): (.+)$/, en: 'Date: $1', gu: 'તારીખ: $1', hi: 'तारीख: $1' },
+      { re: /^(?:Mode|માધ્યમ|माध्यम): (.+)$/, en: 'Mode: $1', gu: 'માધ્યમ: $1', hi: 'माध्यम: $1' },
+      { re: /^સ્વાગત છે — (.+)$/, en: 'Welcome — $1', gu: 'સ્વાગત છે — $1', hi: 'स्वागत है — $1' },
+      { re: /^Applied custom rates for (.+)$/, en: 'Applied custom rates for $1', gu: '$1 માટે ખાસ ભાવ લાગુ થયા', hi: '$1 के लिए खास दरें लागू हुईं' },
+      { re: /^Customer: (.+)$/, en: 'Customer: $1', gu: 'ગ્રાહક: $1', hi: 'ग्राहक: $1' },
+      { re: /^High-quality PDF downloaded: (.+)$/, en: 'High-quality PDF downloaded: $1', gu: 'હાઈ-ક્વોલિટી PDF ડાઉનલોડ થઈ: $1', hi: 'हाई-क्वालिटी PDF डाउनलोड हुई: $1' },
+      { re: /^Stock updated \((.+)\): (.+)$/, en: 'Stock updated ($1): $2', gu: 'સ્ટોક અપડેટ થયો ($1): $2', hi: 'स्टॉक अपडेट हुआ ($1): $2' },
+      { re: /^Auto-added (\d+) item\(s\) straight to cart! Keep speaking next item\.$/, en: 'Auto-added $1 item(s) straight to cart! Keep speaking next item.', gu: '$1 વસ્તુ સીધી કાર્ટમાં ઉમેરાઈ! આગળ બોલો.', hi: '$1 वस्तु सीधे कार्ट में जुड़ गई! आगे बोलें।' },
+      { re: /^Auto-added (\d+) item\(s\)\. (\d+) item\(s\) need confirmation below\.$/, en: 'Auto-added $1 item(s). $2 item(s) need confirmation below.', gu: '$1 વસ્તુ ઉમેરાઈ. $2 વસ્તુ નીચે તપાસી લો.', hi: '$1 वस्तु जुड़ी। $2 वस्तु नीचे जांचें।' },
+      { re: /^Queued (\d+) item\(s\)\. Check preview & tap "(.+)"\.$/, en: 'Queued $1 item(s). Check preview & tap "$2".', gu: '$1 વસ્તુ લિસ્ટમાં ઉમેરાઈ. તપાસીને "$2" દબાવો.', hi: '$1 वस्तु सूची में जुड़ी। जांचकर "$2" दबाएं।' },
+      { re: /^Added (\d+) item\(s\) to stock\. (\d+) item\(s\) need quick confirmation below\.$/, en: 'Added $1 item(s) to stock. $2 item(s) need quick confirmation below.', gu: '$1 વસ્તુ સ્ટોકમાં ઉમેરાઈ. $2 વસ્તુ નીચે તપાસો.', hi: '$1 वस्तु स्टॉक में जुड़ी। $2 वस्तु नीचे जांचें।' },
+      { re: /^Directly added (\d+) item\(s\) to stock!$/, en: 'Directly added $1 item(s) to stock!', gu: '$1 વસ્તુ સીધી સ્ટોકમાં ઉમેરાઈ!', hi: '$1 वस्तु सीधे स्टॉक में जुड़ गई!' },
+      { re: /^Added (\d+) item\(s\) to stock \((.+)\)\.$/, en: 'Added $1 item(s) to stock ($2).', gu: '$1 વસ્તુ સ્ટોકમાં ઉમેરાઈ ($2).', hi: '$1 वस्तु स्टॉक में जुड़ गई ($2).' },
+      { re: /^(.+) · (\d+mm) · (\d+ GSM)$/, en: '$1 · $2 · $3', gu: '$1 · $2 · $3', hi: '$1 · $2 · $3' },
+      { re: /^(.+) · (\d+) custom rate\(s\)$/, en: '$1 · $2 custom rate(s)', gu: '$1 · $2 ખાસ ભાવ', hi: '$1 · $2 खास दर' },
+      { re: /^(\d+) custom rate\(s\)$/, en: '$1 custom rate(s)', gu: '$1 ખાસ ભાવ', hi: '$1 खास दर' },
+      { re: /^Queued \+([\d.]+) (.+)$/, en: 'Queued +$1 $2', gu: 'લિસ્ટમાં +$1 $2', hi: 'सूची में +$1 $2' },
+      { re: /^Ambiguous: (.+)$/, en: 'Ambiguous: $1', gu: 'અસ્પષ્ટ: $1', hi: 'अस्पष्ट: $1' },
+      { re: /^Not found: (.+)$/, en: 'Not found: $1', gu: 'મળ્યું નથી: $1', hi: 'नहीं मिला: $1' },
+      { re: /^Check: (.+)$/, en: 'Check: $1', gu: 'તપાસો: $1', hi: 'जांचें: $1' },
+      { re: /^Cmd: (.+)$/, en: 'Cmd: $1', gu: 'આદેશ: $1', hi: 'आदेश: $1' },
+      { re: /^Schema Version: v(\d+) · Last Backup: Never$/, en: 'Schema Version: v$1 · Last Backup: Never', gu: 'સ્કીમા: v$1 · છેલ્લો બેકઅપ: ક્યારેય નહીં', hi: 'स्कीमा: v$1 · पिछला बैकअप: कभी नहीं' },
+      { re: /^Schema Version: v(\d+) · Last Backup: (.+)$/, en: 'Schema Version: v$1 · Last Backup: $2', gu: 'સ્કીમા: v$1 · છેલ્લો બેકઅપ: $2', hi: 'स्कीमा: v$1 · पिछला बैकअप: $2' }
+    ],
+
+    _map: null,
+    _ensureMap() {
+      if (AppI18n._map) return AppI18n._map;
+      const m = new Map();
+      for (const tup of AppI18n.ENTRIES) {
+        const [en, gu, hi] = tup;
+        const entry = { en, gu, hi };
+        if (en) m.set(en, entry);
+        if (gu && !m.has(gu)) m.set(gu, entry);
+        if (hi && !m.has(hi)) m.set(hi, entry);
+      }
+      // Legacy bilingual invoice labels mapped cleanly to pure EN / GU / HI
+      const aliases = [
+        ['PAID / ચૂકતે', 'PAID'],
+        ['PARTIAL / આંશિક', 'PARTIAL'],
+        ['UDHAAR / બાકી', 'UDHAAR'],
+        ['CANCELLED / રદ', 'CANCELLED'],
+        ['*** CANCELLED / રદ ***', '*** CANCELLED ***'],
+        ['વસ્તુ / Item', 'Item'],
+        ['ગ્રાહક / Customer:', 'Customer:'],
+        ['ગ્રાહક / CUSTOMER DETAILS', 'CUSTOMER DETAILS'],
+        ['Signature / સહી', 'Signature'],
+        ['Authorized Signatory / સહી', 'Authorized Signatory']
+      ];
+      for (const [alias, canonicalEn] of aliases) {
+        const found = m.get(canonicalEn);
+        if (found) m.set(alias, found);
+      }
+      AppI18n._map = m;
+      return m;
+    },
+
+    tr(text, lang = getLang()) {
+      if (text === null || text === undefined) return '';
+      const raw = String(text);
+      const trimmed = raw.trim();
+      if (!trimmed) return raw;
+      const target = (lang === 'hi' || lang === 'en') ? lang : 'gu';
+      const map = AppI18n._ensureMap();
+      const exact = map.get(trimmed);
+      if (exact) {
+        const lead = raw.match(/^\s*/)[0];
+        const trail = raw.match(/\s*$/)[0];
+        return lead + (exact[target] || exact.en || trimmed) + trail;
+      }
+      for (const p of AppI18n.PATTERNS) {
+        if (p.re.test(trimmed)) {
+          const lead = raw.match(/^\s*/)[0];
+          const trail = raw.match(/\s*$/)[0];
+          return lead + trimmed.replace(p.re, p[target] || p.en) + trail;
+        }
+      }
+      return raw;
+    },
+
+    apply(root = document.body, lang = getLang()) {
+      if (!root || typeof document === 'undefined') return;
+      const target = (lang === 'hi' || lang === 'en') ? lang : 'gu';
+      const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA', 'SVG']);
+
+      // 1. Walk text nodes (skipping user inputs & code tags)
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+          if (p.closest && p.closest('[data-no-i18n], svg, code, pre')) return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.__i18nSrc === undefined) n.__i18nSrc = n.nodeValue;
+        const nextVal = AppI18n.tr(n.__i18nSrc, target);
+        if (nextVal !== n.nodeValue) n.nodeValue = nextVal;
+      }
+
+      // 2. Translate attributes (placeholder, title, aria-label)
+      const els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title],[aria-label]') : [];
+      els.forEach(el => {
+        if (el.closest && el.closest('[data-no-i18n]')) return;
+        ['placeholder', 'title', 'aria-label'].forEach(attr => {
+          const val = el.getAttribute(attr);
+          if (!val) return;
+          const dataAttr = `data-i18n-src-${attr}`;
+          let srcVal = el.getAttribute(dataAttr);
+          if (!srcVal) {
+            srcVal = val;
+            el.setAttribute(dataAttr, srcVal);
+          }
+          const trVal = AppI18n.tr(srcVal, target);
+          if (trVal !== val) el.setAttribute(attr, trVal);
+        });
+      });
+
+      // 3. Re-sync any already-enhanced CustomSelect trigger labels
+      if (root.querySelectorAll && typeof CustomSelect !== 'undefined') {
+        root.querySelectorAll('select[data-cs-enhanced="1"]').forEach(sel => CustomSelect.sync(sel));
+      }
+    }
+  };
 
   /* =========================================================================
      MODULE 4: STORAGE — Versioned IndexedDB Engine + LocalStorage Fallback
@@ -2815,6 +3479,1100 @@
   };
 
   /* =========================================================================
+     MODULE 4B: SUPABASE CLOUD SYNC — Offline-First Diff Push + Realtime Pull
+     Mirrors IndexedDB store with normalized Supabase Postgres tables
+  ========================================================================= */
+  const SUPABASE_DEFAULT_CONFIG = {
+    url: 'https://gtxgdwuyixftdxzxyxeh.supabase.co',
+    publishableKey: 'sb_publishable_mTdb88pXModMB4hTEdPFxA_i12MjrUV'
+  };
+  const SUPABASE_CFG_KEY = 'panghar_supabase_cfg_v1';
+
+  const SupabaseSync = {
+    client: null,
+    channel: null,
+    status: 'connecting', // 'connecting' | 'live' | 'syncing' | 'offline' | 'error'
+    lastError: null,
+    lastSyncAt: null,
+    _dirty: false,
+    _pushTimer: null,
+    _pushChain: Promise.resolve(),
+    _suppressPush: false,
+    _syncedHashes: {},
+    _refreshTimer: null,
+    _realtimeConnected: false,
+
+    COLLECTIONS: [
+      { key: 'products', table: 'products', pk: 'id', orderCol: 'name', asc: true },
+      { key: 'customers', table: 'customers', pk: 'id', orderCol: 'name', asc: true },
+      { key: 'suppliers', table: 'suppliers', pk: 'id', orderCol: 'name', asc: true },
+      { key: 'sales', table: 'sales', pk: 'id', orderCol: 'timestamp', asc: false },
+      { key: 'purchases', table: 'purchases', pk: 'id', orderCol: 'timestamp', asc: false },
+      { key: 'customerPayments', table: 'customer_payments', pk: 'id', orderCol: 'timestamp', asc: false },
+      { key: 'supplierPayments', table: 'supplier_payments', pk: 'id', orderCol: 'timestamp', asc: false },
+      { key: 'expenses', table: 'expenses', pk: 'id', orderCol: 'timestamp', asc: false },
+      { key: 'stockMovements', table: 'stock_movements', pk: 'id', orderCol: 'timestamp', asc: false },
+      { key: 'activityLogs', table: 'activity_logs', pk: 'id', orderCol: 'timestamp', asc: false }
+    ],
+
+    getConfig() {
+      try {
+        const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.url && parsed.publishableKey) return parsed;
+        }
+      } catch (_) {}
+      return SUPABASE_DEFAULT_CONFIG;
+    },
+
+    _num(v, d = 0) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : d;
+    },
+
+    _isoDate(v) {
+      if (!v) return Utils.todayISO();
+      return String(v).slice(0, 10);
+    },
+
+    _isoTs(v) {
+      if (!v) return new Date().toISOString();
+      const d = new Date(v);
+      return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+    },
+
+    _hash(obj) {
+      try { return JSON.stringify(obj); } catch (_) { return String(Math.random()); }
+    },
+
+    toRow(colKey, item) {
+      switch (colKey) {
+        case 'products':
+          return {
+            id: item.id,
+            sku: String(item.sku || ''),
+            name: String(item.name || ''),
+            name_gu: String(item.nameGu || ''),
+            name_hi: String(item.nameHi || ''),
+            category: String(item.category || ''),
+            aliases: Array.isArray(item.aliases) ? item.aliases : [],
+            purchase_price: SupabaseSync._num(item.purchasePrice),
+            selling_price: SupabaseSync._num(item.sellingPrice),
+            stock: SupabaseSync._num(item.stock),
+            unit: String(item.unit || ''),
+            min_stock: item.minStock !== undefined && item.minStock !== '' ? SupabaseSync._num(item.minStock, 10) : 10,
+            active: item.active !== false,
+            created_at: SupabaseSync._isoTs(item.createdAt),
+            updated_at: SupabaseSync._isoTs(item.updatedAt)
+          };
+        case 'customers':
+          return {
+            id: item.id,
+            name: String(item.name || ''),
+            phone: String(item.phone || ''),
+            address: String(item.address || ''),
+            notes: String(item.notes || ''),
+            opening_balance: SupabaseSync._num(item.openingBalance),
+            default_discount_pct: SupabaseSync._num(item.defaultDiscountPct),
+            custom_prices: item.customPrices && typeof item.customPrices === 'object' ? item.customPrices : {},
+            active: item.active !== false,
+            created_at: SupabaseSync._isoTs(item.createdAt),
+            updated_at: SupabaseSync._isoTs(item.updatedAt)
+          };
+        case 'suppliers':
+          return {
+            id: item.id,
+            name: String(item.name || ''),
+            phone: String(item.phone || ''),
+            address: String(item.address || ''),
+            gst_number: String(item.gstNumber || ''),
+            notes: String(item.notes || ''),
+            opening_balance: SupabaseSync._num(item.openingBalance),
+            active: item.active !== false,
+            created_at: SupabaseSync._isoTs(item.createdAt),
+            updated_at: SupabaseSync._isoTs(item.updatedAt)
+          };
+        case 'sales':
+          return {
+            id: item.id,
+            invoice_no: String(item.invoiceNo || ''),
+            date: SupabaseSync._isoDate(item.date),
+            timestamp: SupabaseSync._isoTs(item.timestamp || item.createdAt),
+            customer_id: item.customerId || null,
+            customer_name_snapshot: String(item.customerNameSnapshot || ''),
+            customer_phone_snapshot: String(item.customerPhoneSnapshot || ''),
+            items: Array.isArray(item.items) ? item.items : [],
+            subtotal: SupabaseSync._num(item.subtotal),
+            discount_type: String(item.discountType || 'amount'),
+            discount_value: SupabaseSync._num(item.discountValue),
+            discount_amount: SupabaseSync._num(item.discountAmount),
+            tax_enabled: Boolean(item.taxEnabled),
+            tax_rate: SupabaseSync._num(item.taxRate),
+            tax_inclusive: Boolean(item.taxInclusive),
+            tax_amount: SupabaseSync._num(item.taxAmount),
+            grand_total: SupabaseSync._num(item.grandTotal),
+            paid_amount: SupabaseSync._num(item.paidAmount),
+            due_amount: SupabaseSync._num(item.dueAmount),
+            payment_mode: String(item.paymentMode || 'cash'),
+            payment_breakdown: item.paymentBreakdown && typeof item.paymentBreakdown === 'object' ? item.paymentBreakdown : { cash: 0, upi: 0, bank: 0 },
+            payment_ids: Array.isArray(item.paymentIds) ? item.paymentIds : [],
+            notes: String(item.notes || ''),
+            source: String(item.source || 'manual'),
+            idempotency_key: item.idempotencyKey || null,
+            status: item.status === 'cancelled' ? 'cancelled' : 'final',
+            cancelled_at: item.cancelledAt ? SupabaseSync._isoTs(item.cancelledAt) : null,
+            cancel_reason: String(item.cancelReason || ''),
+            reversal_ref_id: item.reversalRefId || null,
+            created_at: SupabaseSync._isoTs(item.createdAt || item.timestamp)
+          };
+        case 'purchases':
+          return {
+            id: item.id,
+            bill_no: String(item.billNo || ''),
+            supplier_invoice_ref: String(item.supplierInvoiceRef || ''),
+            date: SupabaseSync._isoDate(item.date),
+            timestamp: SupabaseSync._isoTs(item.timestamp || item.createdAt),
+            supplier_id: item.supplierId || null,
+            supplier_name_snapshot: String(item.supplierNameSnapshot || ''),
+            items: Array.isArray(item.items) ? item.items : [],
+            subtotal: SupabaseSync._num(item.subtotal),
+            discount_amount: SupabaseSync._num(item.discountAmount),
+            tax_amount: SupabaseSync._num(item.taxAmount),
+            grand_total: SupabaseSync._num(item.grandTotal),
+            paid_amount: SupabaseSync._num(item.paidAmount),
+            due_amount: SupabaseSync._num(item.dueAmount),
+            payment_mode: String(item.paymentMode || 'cash'),
+            payment_ids: Array.isArray(item.paymentIds) ? item.paymentIds : [],
+            notes: String(item.notes || ''),
+            idempotency_key: item.idempotencyKey || null,
+            status: item.status === 'cancelled' ? 'cancelled' : 'final',
+            cancelled_at: item.cancelledAt ? SupabaseSync._isoTs(item.cancelledAt) : null,
+            cancel_reason: String(item.cancelReason || ''),
+            created_at: SupabaseSync._isoTs(item.createdAt || item.timestamp)
+          };
+        case 'customerPayments':
+          return {
+            id: item.id,
+            receipt_no: String(item.receiptNo || ''),
+            date: SupabaseSync._isoDate(item.date),
+            timestamp: SupabaseSync._isoTs(item.timestamp),
+            customer_id: item.customerId || null,
+            customer_name_snapshot: String(item.customerNameSnapshot || ''),
+            sale_id: item.saleId || null,
+            sale_invoice_no: String(item.saleInvoiceNo || ''),
+            amount: SupabaseSync._num(item.amount),
+            mode: String(item.mode || 'cash'),
+            type: String(item.type || 'payment'),
+            is_initial_payment: Boolean(item.isInitialPayment),
+            idempotency_key: item.idempotencyKey || null,
+            reference: String(item.reference || ''),
+            notes: String(item.notes || ''),
+            status: item.status === 'reversed' ? 'reversed' : 'active',
+            reversed_at: item.reversedAt ? SupabaseSync._isoTs(item.reversedAt) : null,
+            reverse_reason: String(item.reverseReason || '')
+          };
+        case 'supplierPayments':
+          return {
+            id: item.id,
+            voucher_no: String(item.voucherNo || ''),
+            date: SupabaseSync._isoDate(item.date),
+            timestamp: SupabaseSync._isoTs(item.timestamp),
+            supplier_id: item.supplierId || null,
+            supplier_name_snapshot: String(item.supplierNameSnapshot || ''),
+            purchase_id: item.purchaseId || null,
+            purchase_bill_no: String(item.purchaseBillNo || ''),
+            amount: SupabaseSync._num(item.amount),
+            mode: String(item.mode || 'cash'),
+            type: String(item.type || 'payment'),
+            is_initial_payment: Boolean(item.isInitialPayment),
+            idempotency_key: item.idempotencyKey || null,
+            reference: String(item.reference || ''),
+            notes: String(item.notes || ''),
+            status: item.status === 'reversed' ? 'reversed' : 'active',
+            reversed_at: item.reversedAt ? SupabaseSync._isoTs(item.reversedAt) : null,
+            reverse_reason: String(item.reverseReason || '')
+          };
+        case 'expenses':
+          return {
+            id: item.id,
+            expense_no: String(item.expenseNo || ''),
+            date: SupabaseSync._isoDate(item.date),
+            timestamp: SupabaseSync._isoTs(item.timestamp),
+            category: String(item.category || 'custom'),
+            custom_category_label: String(item.customCategoryLabel || ''),
+            amount: SupabaseSync._num(item.amount),
+            mode: String(item.mode || 'cash'),
+            description: String(item.description || ''),
+            status: item.status === 'cancelled' ? 'cancelled' : 'active',
+            cancelled_at: item.cancelledAt ? SupabaseSync._isoTs(item.cancelledAt) : null
+          };
+        case 'stockMovements':
+          return {
+            id: item.id,
+            date: SupabaseSync._isoDate(item.date),
+            timestamp: SupabaseSync._isoTs(item.timestamp),
+            product_id: item.productId || null,
+            product_name_snapshot: String(item.productNameSnapshot || ''),
+            type: String(item.type || 'adjustment'),
+            qty_change: SupabaseSync._num(item.qtyChange),
+            prev_stock: SupabaseSync._num(item.prevStock),
+            new_stock: SupabaseSync._num(item.newStock),
+            unit_cost_snapshot: SupabaseSync._num(item.unitCostSnapshot),
+            ref_type: String(item.refType || ''),
+            ref_id: String(item.refId || ''),
+            ref_no: String(item.refNo || ''),
+            reason: String(item.reason || '')
+          };
+        case 'activityLogs':
+          return {
+            id: item.id,
+            timestamp: SupabaseSync._isoTs(item.timestamp),
+            date: SupabaseSync._isoDate(item.date || item.timestamp),
+            action: String(item.action || ''),
+            module: String(item.module || ''),
+            entity_type: String(item.entityType || ''),
+            entity_id: String(item.entityId || ''),
+            ref_no: String(item.refNo || ''),
+            summary: String(item.summary || ''),
+            details: String(item.details || '')
+          };
+        default:
+          return item;
+      }
+    },
+
+    fromRow(colKey, r) {
+      switch (colKey) {
+        case 'products':
+          return {
+            id: r.id,
+            sku: r.sku || '',
+            name: r.name || '',
+            nameGu: r.name_gu || '',
+            nameHi: r.name_hi || '',
+            category: r.category || '',
+            aliases: Array.isArray(r.aliases) ? r.aliases : [],
+            purchasePrice: SupabaseSync._num(r.purchase_price),
+            sellingPrice: SupabaseSync._num(r.selling_price),
+            stock: SupabaseSync._num(r.stock),
+            unit: r.unit || '',
+            minStock: SupabaseSync._num(r.min_stock, 10),
+            active: r.active !== false,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at
+          };
+        case 'customers':
+          return {
+            id: r.id,
+            name: r.name || '',
+            phone: r.phone || '',
+            address: r.address || '',
+            notes: r.notes || '',
+            openingBalance: SupabaseSync._num(r.opening_balance),
+            defaultDiscountPct: SupabaseSync._num(r.default_discount_pct),
+            customPrices: r.custom_prices && typeof r.custom_prices === 'object' ? r.custom_prices : {},
+            active: r.active !== false,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at
+          };
+        case 'suppliers':
+          return {
+            id: r.id,
+            name: r.name || '',
+            phone: r.phone || '',
+            address: r.address || '',
+            gstNumber: r.gst_number || '',
+            notes: r.notes || '',
+            openingBalance: SupabaseSync._num(r.opening_balance),
+            active: r.active !== false,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at
+          };
+        case 'sales':
+          return {
+            id: r.id,
+            invoiceNo: r.invoice_no || '',
+            date: String(r.date || '').slice(0, 10),
+            timestamp: r.timestamp,
+            customerId: r.customer_id || null,
+            customerNameSnapshot: r.customer_name_snapshot || '',
+            customerPhoneSnapshot: r.customer_phone_snapshot || '',
+            items: Array.isArray(r.items) ? r.items : [],
+            subtotal: SupabaseSync._num(r.subtotal),
+            discountType: r.discount_type || 'amount',
+            discountValue: SupabaseSync._num(r.discount_value),
+            discountAmount: SupabaseSync._num(r.discount_amount),
+            taxEnabled: Boolean(r.tax_enabled),
+            taxRate: SupabaseSync._num(r.tax_rate),
+            taxInclusive: Boolean(r.tax_inclusive),
+            taxAmount: SupabaseSync._num(r.tax_amount),
+            grandTotal: SupabaseSync._num(r.grand_total),
+            paidAmount: SupabaseSync._num(r.paid_amount),
+            dueAmount: SupabaseSync._num(r.due_amount),
+            paymentMode: r.payment_mode || 'cash',
+            paymentBreakdown: r.payment_breakdown && typeof r.payment_breakdown === 'object' ? r.payment_breakdown : { cash: 0, upi: 0, bank: 0 },
+            paymentIds: Array.isArray(r.payment_ids) ? r.payment_ids : [],
+            notes: r.notes || '',
+            source: r.source || 'manual',
+            idempotencyKey: r.idempotency_key || r.id,
+            status: r.status || 'final',
+            cancelledAt: r.cancelled_at || null,
+            cancelReason: r.cancel_reason || '',
+            reversalRefId: r.reversal_ref_id || null,
+            createdAt: r.created_at || r.timestamp
+          };
+        case 'purchases':
+          return {
+            id: r.id,
+            billNo: r.bill_no || '',
+            supplierInvoiceRef: r.supplier_invoice_ref || '',
+            date: String(r.date || '').slice(0, 10),
+            timestamp: r.timestamp,
+            supplierId: r.supplier_id || null,
+            supplierNameSnapshot: r.supplier_name_snapshot || '',
+            items: Array.isArray(r.items) ? r.items : [],
+            subtotal: SupabaseSync._num(r.subtotal),
+            discountAmount: SupabaseSync._num(r.discount_amount),
+            taxAmount: SupabaseSync._num(r.tax_amount),
+            grandTotal: SupabaseSync._num(r.grand_total),
+            paidAmount: SupabaseSync._num(r.paid_amount),
+            dueAmount: SupabaseSync._num(r.due_amount),
+            paymentMode: r.payment_mode || 'cash',
+            paymentIds: Array.isArray(r.payment_ids) ? r.payment_ids : [],
+            notes: r.notes || '',
+            idempotencyKey: r.idempotency_key || r.id,
+            status: r.status || 'final',
+            cancelledAt: r.cancelled_at || null,
+            cancelReason: r.cancel_reason || '',
+            createdAt: r.created_at || r.timestamp
+          };
+        case 'customerPayments':
+          return {
+            id: r.id,
+            receiptNo: r.receipt_no || '',
+            date: String(r.date || '').slice(0, 10),
+            timestamp: r.timestamp,
+            customerId: r.customer_id || null,
+            customerNameSnapshot: r.customer_name_snapshot || '',
+            saleId: r.sale_id || null,
+            saleInvoiceNo: r.sale_invoice_no || '',
+            amount: SupabaseSync._num(r.amount),
+            mode: r.mode || 'cash',
+            type: r.type || 'payment',
+            isInitialPayment: Boolean(r.is_initial_payment),
+            idempotencyKey: r.idempotency_key || r.id,
+            reference: r.reference || '',
+            notes: r.notes || '',
+            status: r.status || 'active',
+            reversedAt: r.reversed_at || null,
+            reverseReason: r.reverse_reason || ''
+          };
+        case 'supplierPayments':
+          return {
+            id: r.id,
+            voucherNo: r.voucher_no || '',
+            date: String(r.date || '').slice(0, 10),
+            timestamp: r.timestamp,
+            supplierId: r.supplier_id || null,
+            supplierNameSnapshot: r.supplier_name_snapshot || '',
+            purchaseId: r.purchase_id || null,
+            purchaseBillNo: r.purchase_bill_no || '',
+            amount: SupabaseSync._num(r.amount),
+            mode: r.mode || 'cash',
+            type: r.type || 'payment',
+            isInitialPayment: Boolean(r.is_initial_payment),
+            idempotencyKey: r.idempotency_key || r.id,
+            reference: r.reference || '',
+            notes: r.notes || '',
+            status: r.status || 'active',
+            reversedAt: r.reversed_at || null,
+            reverseReason: r.reverse_reason || ''
+          };
+        case 'expenses':
+          return {
+            id: r.id,
+            expenseNo: r.expense_no || '',
+            date: String(r.date || '').slice(0, 10),
+            timestamp: r.timestamp,
+            category: r.category || 'custom',
+            customCategoryLabel: r.custom_category_label || '',
+            amount: SupabaseSync._num(r.amount),
+            mode: r.mode || 'cash',
+            description: r.description || '',
+            status: r.status || 'active',
+            cancelledAt: r.cancelled_at || null
+          };
+        case 'stockMovements':
+          return {
+            id: r.id,
+            date: String(r.date || '').slice(0, 10),
+            timestamp: r.timestamp,
+            productId: r.product_id || null,
+            productNameSnapshot: r.product_name_snapshot || '',
+            type: r.type || 'adjustment',
+            qtyChange: SupabaseSync._num(r.qty_change),
+            prevStock: SupabaseSync._num(r.prev_stock),
+            newStock: SupabaseSync._num(r.new_stock),
+            unitCostSnapshot: SupabaseSync._num(r.unit_cost_snapshot),
+            refType: r.ref_type || '',
+            refId: r.ref_id || '',
+            refNo: r.ref_no || '',
+            reason: r.reason || ''
+          };
+        case 'activityLogs':
+          return {
+            id: r.id,
+            timestamp: r.timestamp,
+            date: String(r.date || '').slice(0, 10),
+            action: r.action || '',
+            module: r.module || '',
+            entityType: r.entity_type || '',
+            entityId: r.entity_id || '',
+            refNo: r.ref_no || '',
+            summary: r.summary || '',
+            details: r.details || ''
+          };
+        default:
+          return r;
+      }
+    },
+
+    buildAppStateRow(db) {
+      return {
+        id: 'main',
+        schema_version: db.schemaVersion || SCHEMA_VERSION,
+        created_at: SupabaseSync._isoTs(db.meta && db.meta.createdAt),
+        updated_at: SupabaseSync._isoTs(db.meta && db.meta.updatedAt),
+        last_backup_at: (db.meta && db.meta.lastBackupAt) ? SupabaseSync._isoTs(db.meta.lastBackupAt) : null,
+        counters: (db.meta && db.meta.counters) || {},
+        settings: db.settings || createDefaultSettings()
+      };
+    },
+
+    snapshotHashes(db) {
+      const h = { app_state: {}, daily_opening_balances: {} };
+      h.app_state.main = SupabaseSync._hash(SupabaseSync.buildAppStateRow(db));
+      SupabaseSync.COLLECTIONS.forEach(c => {
+        h[c.table] = {};
+        (db[c.key] || []).forEach(it => {
+          if (it && it.id) h[c.table][it.id] = SupabaseSync._hash(SupabaseSync.toRow(c.key, it));
+        });
+      });
+      Object.entries(db.dailyOpeningBalances || {}).forEach(([d, v]) => {
+        if (!v) return;
+        h.daily_opening_balances[d] = SupabaseSync._hash({
+          date: d,
+          cash_opening: SupabaseSync._num(v.cashOpening),
+          bank_opening: SupabaseSync._num(v.bankOpening),
+          upi_opening: SupabaseSync._num(v.upiOpening),
+          notes: String(v.notes || ''),
+          updated_at: SupabaseSync._isoTs(v.updatedAt)
+        });
+      });
+      return h;
+    },
+
+    setStatus(status, err = null) {
+      SupabaseSync.status = status;
+      SupabaseSync.lastError = err;
+      SupabaseSync.updatePill();
+    },
+
+    updatePill() {
+      const pill = document.getElementById('offline-pill');
+      const lbl = document.getElementById('offline-label');
+      if (!pill || !lbl) return;
+      const lang = (typeof getLang === 'function') ? getLang() : 'gu';
+      pill.classList.remove('sync-live', 'sync-syncing', 'sync-offline', 'sync-error');
+      let text = '';
+      if (SupabaseSync.status === 'live') {
+        pill.classList.add('sync-live');
+        text = lang === 'en' ? 'Supabase Live' : lang === 'hi' ? 'Supabase लाइव' : 'Supabase લાઇવ';
+      } else if (SupabaseSync.status === 'syncing') {
+        pill.classList.add('sync-syncing');
+        text = lang === 'en' ? 'Syncing...' : lang === 'hi' ? 'सिंक हो रहा...' : 'સિંક થાય છે...';
+      } else if (SupabaseSync.status === 'error') {
+        pill.classList.add('sync-error');
+        text = lang === 'en' ? 'Sync Error' : lang === 'hi' ? 'सिंक त्रुटि' : 'સિંક ભૂલ';
+      } else if (SupabaseSync.status === 'connecting') {
+        pill.classList.add('sync-syncing');
+        text = lang === 'en' ? 'Connecting...' : lang === 'hi' ? 'कनेक्ट हो रहा...' : 'કનેક્ટ થાય છે...';
+      } else {
+        pill.classList.add('sync-offline');
+        text = lang === 'en' ? 'Offline (Local)' : lang === 'hi' ? 'ऑफ़लाइन (लोकल)' : 'ઑફલાઇન (લોકલ)';
+      }
+      lbl.textContent = text;
+      const lastTxt = SupabaseSync.lastSyncAt ? ` · Last: ${new Date(SupabaseSync.lastSyncAt).toLocaleTimeString('en-IN')}` : '';
+      pill.title = (SupabaseSync.lastError ? `Error: ${SupabaseSync.lastError}` : 'Supabase Cloud Sync (ક્લિક કરીને સિંક કરો)') + lastTxt;
+    },
+
+    async fetchAllRows(table, orderCol = null, asc = true) {
+      const PAGE = 1000;
+      let all = [];
+      let from = 0;
+      while (true) {
+        let q = SupabaseSync.client.from(table).select('*').range(from, from + PAGE - 1);
+        if (orderCol) q = q.order(orderCol, { ascending: asc });
+        const { data, error } = await q;
+        if (error) throw error;
+        if (!data || !data.length) break;
+        all = all.concat(data);
+        if (data.length < PAGE) break;
+        from += PAGE;
+      }
+      return all;
+    },
+
+    async batchUpsert(table, rows, conflictCol = 'id') {
+      if (!rows.length) return;
+      const BATCH = 200;
+      for (let i = 0; i < rows.length; i += BATCH) {
+        const chunk = rows.slice(i, i + BATCH);
+        const { error } = await SupabaseSync.client.from(table).upsert(chunk, { onConflict: conflictCol });
+        if (error) throw error;
+      }
+    },
+
+    async batchDelete(table, pkCol, ids) {
+      if (!ids.length) return;
+      const BATCH = 200;
+      for (let i = 0; i < ids.length; i += BATCH) {
+        const chunk = ids.slice(i, i + BATCH);
+        const { error } = await SupabaseSync.client.from(table).delete().in(pkCol, chunk);
+        if (error) throw error;
+      }
+    },
+
+    isDbEmpty(db) {
+      if (!db) return true;
+      return !((db.products && db.products.length) ||
+               (db.customers && db.customers.length) ||
+               (db.suppliers && db.suppliers.length) ||
+               (db.sales && db.sales.length) ||
+               (db.purchases && db.purchases.length) ||
+               (db.expenses && db.expenses.length));
+    },
+
+    async init() {
+      if (!navigator.onLine) {
+        SupabaseSync.setStatus('offline');
+      } else {
+        SupabaseSync.setStatus('connecting');
+      }
+
+      window.addEventListener('online', () => {
+        if (!SupabaseSync.client) {
+          SupabaseSync.init();
+        } else {
+          SupabaseSync.syncNow(false);
+        }
+      });
+      window.addEventListener('offline', () => {
+        SupabaseSync.setStatus('offline');
+      });
+
+      const waitForSdk = () => new Promise(resolve => {
+        if (window.supabase && window.supabase.createClient) return resolve(true);
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          if (window.supabase && window.supabase.createClient) { clearInterval(t); resolve(true); }
+          else if (tries > 50) { clearInterval(t); resolve(false); }
+        }, 100);
+      });
+
+      const ok = await waitForSdk();
+      if (!ok) {
+        SupabaseSync.setStatus('offline', 'Supabase SDK could not load (offline mode active).');
+        return;
+      }
+
+      try {
+        const cfg = SupabaseSync.getConfig();
+        SupabaseSync.client = window.supabase.createClient(cfg.url, cfg.publishableKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+        SupabaseSync._syncedHashes = SupabaseSync.snapshotHashes(AppState.db);
+        if (navigator.onLine) {
+          await SupabaseSync.initialSync();
+        }
+        SupabaseSync.subscribeRealtime();
+      } catch (err) {
+        console.warn('[SupabaseSync init]', err);
+        SupabaseSync.setStatus('error', err && err.message ? err.message : String(err));
+      }
+    },
+
+    async initialSync() {
+      SupabaseSync.setStatus('syncing');
+      try {
+        const remoteDb = await SupabaseSync.fetchCloudDB();
+        const remoteEmpty = SupabaseSync.isDbEmpty(remoteDb) && !remoteDb._hasAppState;
+        const localEmpty = SupabaseSync.isDbEmpty(AppState.db);
+
+        if (remoteEmpty && !localEmpty) {
+          // Push existing local data into empty Supabase project
+          await SupabaseSync.pushAll(AppState.db);
+          SupabaseSync.lastSyncAt = new Date().toISOString();
+          SupabaseSync.setStatus('live');
+          if (typeof UI !== 'undefined' && UI.toast) {
+            UI.toast('લોકલ POS ડેટા Supabase માં અપલોડ થઈ ગયો! ☁️', 'success', 4000);
+          }
+          return;
+        }
+
+        if (!remoteEmpty && localEmpty) {
+          // Pull cloud data down into empty browser
+          SupabaseSync.applyRemoteDB(remoteDb);
+          SupabaseSync.lastSyncAt = new Date().toISOString();
+          SupabaseSync.setStatus('live');
+          if (typeof UI !== 'undefined' && UI.toast) {
+            UI.toast('Supabase માંથી લાઇવ ડેટા લોડ થઈ ગયો! ☁️', 'success', 3500);
+          }
+          return;
+        }
+
+        if (!remoteEmpty && !localEmpty) {
+          // Merge safely: remote wins when newer or missing locally; local-only rows are pushed up
+          const merged = SupabaseSync.mergeDBs(AppState.db, remoteDb);
+          SupabaseSync.applyRemoteDB(merged);
+          await SupabaseSync.pushDiff(merged);
+          SupabaseSync.lastSyncAt = new Date().toISOString();
+          SupabaseSync.setStatus('live');
+          return;
+        }
+
+        // Both empty -> initialize app_state row in Supabase so Admin Panel shows shop profile immediately
+        await SupabaseSync.pushAll(AppState.db);
+        SupabaseSync.lastSyncAt = new Date().toISOString();
+        SupabaseSync.setStatus('live');
+      } catch (err) {
+        console.warn('[SupabaseSync initialSync]', err);
+        SupabaseSync._dirty = true;
+        SupabaseSync.setStatus(navigator.onLine ? 'error' : 'offline', err && err.message ? err.message : String(err));
+      }
+    },
+
+    async fetchCloudDB() {
+      const db = createEmptyDB();
+      let hasAppState = false;
+      const { data: stateRows, error: stErr } = await SupabaseSync.client
+        .from('app_state').select('*').eq('id', 'main').limit(1);
+      if (stErr) throw stErr;
+      if (stateRows && stateRows.length) {
+        hasAppState = true;
+        const sr = stateRows[0];
+        db.schemaVersion = sr.schema_version || SCHEMA_VERSION;
+        db.meta = {
+          createdAt: sr.created_at || db.meta.createdAt,
+          updatedAt: sr.updated_at || db.meta.updatedAt,
+          lastBackupAt: sr.last_backup_at || null,
+          counters: Object.assign({}, db.meta.counters, sr.counters || {})
+        };
+        db.settings = Object.assign({}, createDefaultSettings(), sr.settings || {});
+      }
+
+      const results = await Promise.all(
+        SupabaseSync.COLLECTIONS.map(c => SupabaseSync.fetchAllRows(c.table, c.orderCol, c.asc))
+      );
+      SupabaseSync.COLLECTIONS.forEach((c, idx) => {
+        db[c.key] = (results[idx] || []).map(r => SupabaseSync.fromRow(c.key, r));
+      });
+
+      const dobRows = await SupabaseSync.fetchAllRows('daily_opening_balances', 'date', true);
+      dobRows.forEach(r => {
+        const d = String(r.date || '').slice(0, 10);
+        if (!d) return;
+        db.dailyOpeningBalances[d] = {
+          date: d,
+          cashOpening: SupabaseSync._num(r.cash_opening),
+          bankOpening: SupabaseSync._num(r.bank_opening),
+          upiOpening: SupabaseSync._num(r.upi_opening),
+          notes: r.notes || '',
+          updatedAt: r.updated_at
+        };
+      });
+
+      db._hasAppState = hasAppState;
+      return db;
+    },
+
+    mergeDBs(local, remote) {
+      const out = createEmptyDB();
+      const lTs = new Date((local.meta && local.meta.updatedAt) || 0).getTime();
+      const rTs = new Date((remote.meta && remote.meta.updatedAt) || 0).getTime();
+      out.settings = Object.assign({}, createDefaultSettings(), rTs >= lTs ? remote.settings : local.settings);
+      out.meta.createdAt = (local.meta && local.meta.createdAt) || (remote.meta && remote.meta.createdAt);
+      out.meta.updatedAt = new Date(Math.max(lTs, rTs)).toISOString();
+      out.meta.lastBackupAt = (remote.meta && remote.meta.lastBackupAt) || (local.meta && local.meta.lastBackupAt) || null;
+      const counterKeys = new Set([...Object.keys((local.meta && local.meta.counters) || {}), ...Object.keys((remote.meta && remote.meta.counters) || {})]);
+      counterKeys.forEach(k => {
+        out.meta.counters[k] = Math.max(
+          SupabaseSync._num(local.meta && local.meta.counters && local.meta.counters[k]),
+          SupabaseSync._num(remote.meta && remote.meta.counters && remote.meta.counters[k])
+        );
+      });
+
+      SupabaseSync.COLLECTIONS.forEach(c => {
+        const map = new Map();
+        (local[c.key] || []).forEach(it => { if (it && it.id) map.set(it.id, it); });
+        (remote[c.key] || []).forEach(rit => {
+          if (!rit || !rit.id) return;
+          const lit = map.get(rit.id);
+          if (!lit) {
+            map.set(rit.id, rit);
+          } else {
+            const lt = new Date(lit.updatedAt || lit.cancelledAt || lit.reversedAt || lit.timestamp || lit.createdAt || 0).getTime();
+            const rt = new Date(rit.updatedAt || rit.cancelledAt || rit.reversedAt || rit.timestamp || rit.createdAt || 0).getTime();
+            if (rt >= lt) map.set(rit.id, rit);
+          }
+        });
+        const arr = Array.from(map.values());
+        if (c.orderCol === 'timestamp') {
+          arr.sort((a, b) => new Date(b.timestamp || b.createdAt || 0) - new Date(a.timestamp || a.createdAt || 0));
+        } else {
+          arr.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+        }
+        out[c.key] = arr;
+      });
+
+      const dobDates = new Set([...Object.keys(local.dailyOpeningBalances || {}), ...Object.keys(remote.dailyOpeningBalances || {})]);
+      dobDates.forEach(d => {
+        const lv = local.dailyOpeningBalances[d];
+        const rv = remote.dailyOpeningBalances[d];
+        if (lv && !rv) out.dailyOpeningBalances[d] = lv;
+        else if (rv && !lv) out.dailyOpeningBalances[d] = rv;
+        else if (lv && rv) {
+          out.dailyOpeningBalances[d] = new Date(rv.updatedAt || 0) >= new Date(lv.updatedAt || 0) ? rv : lv;
+        }
+      });
+
+      return out;
+    },
+
+    applyRemoteDB(db) {
+      delete db._hasAppState;
+      const norm = Storage.normalizeDB(db);
+      AppState.db = norm;
+      SupabaseSync._syncedHashes = SupabaseSync.snapshotHashes(norm);
+      SupabaseSync._suppressPush = true;
+      try { Storage.save(norm); } finally { SupabaseSync._suppressPush = false; }
+      if (typeof App !== 'undefined') {
+        App.renderShell();
+        if (!SupabaseSync.isUserEditingForm()) App.renderView();
+        if (App.updateStorageMeter) App.updateStorageMeter();
+      }
+    },
+
+    isUserEditingForm() {
+      if (document.querySelector('#modal-root .modal-overlay')) return true;
+      if (AppState.view === 'billing' && AppState.pos.items && AppState.pos.items.length > 0) return true;
+      const el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return true;
+      return false;
+    },
+
+    schedulePush(db) {
+      if (SupabaseSync._suppressPush) return;
+      if (!SupabaseSync.client) {
+        SupabaseSync._dirty = true;
+        return;
+      }
+      SupabaseSync._dirty = true;
+      clearTimeout(SupabaseSync._pushTimer);
+      SupabaseSync._pushTimer = setTimeout(() => {
+        SupabaseSync._enqueuePush();
+      }, 280);
+    },
+
+    _enqueuePush() {
+      SupabaseSync._pushChain = SupabaseSync._pushChain
+        .catch(() => {})
+        .then(async () => {
+          if (!SupabaseSync.client || !navigator.onLine) {
+            SupabaseSync.setStatus('offline');
+            return;
+          }
+          try {
+            SupabaseSync.setStatus('syncing');
+            await SupabaseSync.pushDiff(AppState.db);
+            SupabaseSync._dirty = false;
+            SupabaseSync.lastSyncAt = new Date().toISOString();
+            SupabaseSync.setStatus('live');
+          } catch (err) {
+            console.warn('[SupabaseSync pushDiff]', err);
+            SupabaseSync._dirty = true;
+            SupabaseSync.setStatus(navigator.onLine ? 'error' : 'offline', err && err.message ? err.message : String(err));
+          }
+        });
+      return SupabaseSync._pushChain;
+    },
+
+    async pushDiff(db) {
+      const nextHashes = SupabaseSync.snapshotHashes(db);
+      const prevHashes = SupabaseSync._syncedHashes || {};
+
+      // 1. app_state
+      if ((prevHashes.app_state && prevHashes.app_state.main) !== nextHashes.app_state.main) {
+        const { error } = await SupabaseSync.client.from('app_state').upsert([SupabaseSync.buildAppStateRow(db)], { onConflict: 'id' });
+        if (error) throw error;
+      }
+
+      // 2. Collections (upserts & deletes)
+      for (const c of SupabaseSync.COLLECTIONS) {
+        const pMap = prevHashes[c.table] || {};
+        const nMap = nextHashes[c.table] || {};
+        const upserts = [];
+        (db[c.key] || []).forEach(it => {
+          if (!it || !it.id) return;
+          if (pMap[it.id] !== nMap[it.id]) upserts.push(SupabaseSync.toRow(c.key, it));
+        });
+        const deletes = Object.keys(pMap).filter(id => !Object.prototype.hasOwnProperty.call(nMap, id));
+        if (upserts.length) await SupabaseSync.batchUpsert(c.table, upserts, c.pk);
+        if (deletes.length) await SupabaseSync.batchDelete(c.table, c.pk, deletes);
+      }
+
+      // 3. daily_opening_balances
+      const pDob = prevHashes.daily_opening_balances || {};
+      const nDob = nextHashes.daily_opening_balances || {};
+      const dobUpserts = [];
+      Object.entries(db.dailyOpeningBalances || {}).forEach(([d, v]) => {
+        if (!v) return;
+        if (pDob[d] !== nDob[d]) {
+          dobUpserts.push({
+            date: d,
+            cash_opening: SupabaseSync._num(v.cashOpening),
+            bank_opening: SupabaseSync._num(v.bankOpening),
+            upi_opening: SupabaseSync._num(v.upiOpening),
+            notes: String(v.notes || ''),
+            updated_at: SupabaseSync._isoTs(v.updatedAt)
+          });
+        }
+      });
+      const dobDeletes = Object.keys(pDob).filter(d => !Object.prototype.hasOwnProperty.call(nDob, d));
+      if (dobUpserts.length) await SupabaseSync.batchUpsert('daily_opening_balances', dobUpserts, 'date');
+      if (dobDeletes.length) await SupabaseSync.batchDelete('daily_opening_balances', 'date', dobDeletes);
+
+      SupabaseSync._syncedHashes = nextHashes;
+    },
+
+    async pushAll(db) {
+      const { error } = await SupabaseSync.client.from('app_state').upsert([SupabaseSync.buildAppStateRow(db)], { onConflict: 'id' });
+      if (error) throw error;
+      for (const c of SupabaseSync.COLLECTIONS) {
+        const rows = (db[c.key] || []).filter(it => it && it.id).map(it => SupabaseSync.toRow(c.key, it));
+        if (rows.length) await SupabaseSync.batchUpsert(c.table, rows, c.pk);
+      }
+      const dobRows = Object.entries(db.dailyOpeningBalances || {}).filter(([, v]) => v).map(([d, v]) => ({
+        date: d,
+        cash_opening: SupabaseSync._num(v.cashOpening),
+        bank_opening: SupabaseSync._num(v.bankOpening),
+        upi_opening: SupabaseSync._num(v.upiOpening),
+        notes: String(v.notes || ''),
+        updated_at: SupabaseSync._isoTs(v.updatedAt)
+      }));
+      if (dobRows.length) await SupabaseSync.batchUpsert('daily_opening_balances', dobRows, 'date');
+      SupabaseSync._syncedHashes = SupabaseSync.snapshotHashes(db);
+    },
+
+    async replaceAllCloud(db) {
+      if (!SupabaseSync.client || !navigator.onLine) return;
+      SupabaseSync.setStatus('syncing');
+      try {
+        for (const c of SupabaseSync.COLLECTIONS) {
+          await SupabaseSync.client.from(c.table).delete().not(c.pk, 'is', null);
+        }
+        await SupabaseSync.client.from('daily_opening_balances').delete().not('date', 'is', null);
+        await SupabaseSync.pushAll(db);
+        SupabaseSync._dirty = false;
+        SupabaseSync.lastSyncAt = new Date().toISOString();
+        SupabaseSync.setStatus('live');
+      } catch (err) {
+        console.warn('[SupabaseSync replaceAllCloud]', err);
+        SupabaseSync.setStatus('error', err && err.message ? err.message : String(err));
+      }
+    },
+
+    subscribeRealtime() {
+      if (!SupabaseSync.client) return;
+      if (SupabaseSync.channel) {
+        try { SupabaseSync.client.removeChannel(SupabaseSync.channel); } catch (_) {}
+      }
+      SupabaseSync.channel = SupabaseSync.client
+        .channel('panghar-pos-live')
+        .on('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
+          SupabaseSync.handleRealtimeEvent(payload);
+        })
+        .subscribe((status) => {
+          SupabaseSync._realtimeConnected = (status === 'SUBSCRIBED');
+          if (status === 'SUBSCRIBED') {
+            if (!SupabaseSync._dirty) SupabaseSync.setStatus('live');
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            SupabaseSync.setStatus(navigator.onLine ? 'error' : 'offline', 'Realtime channel: ' + status);
+          }
+        });
+    },
+
+    handleRealtimeEvent(payload) {
+      const table = payload.table;
+      const ev = payload.eventType;
+      const rec = ev === 'DELETE' ? payload.old : payload.new;
+      if (!rec) return;
+
+      let changed = false;
+      if (table === 'app_state' && rec.id === 'main' && ev !== 'DELETE') {
+        const nextHash = SupabaseSync._hash(rec);
+        if (SupabaseSync._syncedHashes.app_state && SupabaseSync._syncedHashes.app_state.main === nextHash) return;
+        AppState.db.schemaVersion = rec.schema_version || SCHEMA_VERSION;
+        AppState.db.meta.updatedAt = rec.updated_at || AppState.db.meta.updatedAt;
+        AppState.db.meta.lastBackupAt = rec.last_backup_at || AppState.db.meta.lastBackupAt;
+        if (rec.counters) AppState.db.meta.counters = Object.assign({}, AppState.db.meta.counters, rec.counters);
+        if (rec.settings) AppState.db.settings = Object.assign({}, createDefaultSettings(), rec.settings);
+        if (!SupabaseSync._syncedHashes.app_state) SupabaseSync._syncedHashes.app_state = {};
+        SupabaseSync._syncedHashes.app_state.main = nextHash;
+        changed = true;
+      } else if (table === 'daily_opening_balances') {
+        const d = String(rec.date || '').slice(0, 10);
+        if (!d) return;
+        if (ev === 'DELETE') {
+          if (AppState.db.dailyOpeningBalances[d]) {
+            delete AppState.db.dailyOpeningBalances[d];
+            if (SupabaseSync._syncedHashes.daily_opening_balances) delete SupabaseSync._syncedHashes.daily_opening_balances[d];
+            changed = true;
+          }
+        } else {
+          const h = SupabaseSync._hash({
+            date: d,
+            cash_opening: SupabaseSync._num(rec.cash_opening),
+            bank_opening: SupabaseSync._num(rec.bank_opening),
+            upi_opening: SupabaseSync._num(rec.upi_opening),
+            notes: String(rec.notes || ''),
+            updated_at: SupabaseSync._isoTs(rec.updated_at)
+          });
+          if (SupabaseSync._syncedHashes.daily_opening_balances && SupabaseSync._syncedHashes.daily_opening_balances[d] === h) return;
+          AppState.db.dailyOpeningBalances[d] = {
+            date: d,
+            cashOpening: SupabaseSync._num(rec.cash_opening),
+            bankOpening: SupabaseSync._num(rec.bank_opening),
+            upiOpening: SupabaseSync._num(rec.upi_opening),
+            notes: rec.notes || '',
+            updatedAt: rec.updated_at
+          };
+          if (!SupabaseSync._syncedHashes.daily_opening_balances) SupabaseSync._syncedHashes.daily_opening_balances = {};
+          SupabaseSync._syncedHashes.daily_opening_balances[d] = h;
+          changed = true;
+        }
+      } else {
+        const col = SupabaseSync.COLLECTIONS.find(c => c.table === table);
+        if (!col) return;
+        const arr = AppState.db[col.key] || [];
+        if (!SupabaseSync._syncedHashes[table]) SupabaseSync._syncedHashes[table] = {};
+
+        if (ev === 'DELETE') {
+          const id = rec.id;
+          const idx = arr.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            arr.splice(idx, 1);
+            delete SupabaseSync._syncedHashes[table][id];
+            changed = true;
+          }
+        } else {
+          const item = SupabaseSync.fromRow(col.key, rec);
+          const normRow = SupabaseSync.toRow(col.key, item);
+          const h = SupabaseSync._hash(normRow);
+          if (SupabaseSync._syncedHashes[table][item.id] === h) return;
+          const idx = arr.findIndex(x => x.id === item.id);
+          if (idx !== -1) arr[idx] = item;
+          else if (col.orderCol === 'timestamp') arr.unshift(item);
+          else arr.push(item);
+          SupabaseSync._syncedHashes[table][item.id] = h;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        SupabaseSync.lastSyncAt = new Date().toISOString();
+        SupabaseSync._suppressPush = true;
+        try { Storage.save(AppState.db); } finally { SupabaseSync._suppressPush = false; }
+        clearTimeout(SupabaseSync._refreshTimer);
+        SupabaseSync._refreshTimer = setTimeout(() => {
+          SupabaseSync.updatePill();
+          if (typeof App !== 'undefined' && !SupabaseSync.isUserEditingForm()) {
+            App.renderShell();
+            App.renderView();
+          }
+        }, 160);
+      }
+    },
+
+    async syncNow(showToast = true) {
+      if (!navigator.onLine) {
+        SupabaseSync.setStatus('offline');
+        if (showToast && typeof UI !== 'undefined') UI.toast('ઇન્ટરનેટ બંધ છે — ડેટા લોકલી સુરક્ષિત છે.', 'warning');
+        return;
+      }
+      if (!SupabaseSync.client) {
+        await SupabaseSync.init();
+        return;
+      }
+      try {
+        SupabaseSync.setStatus('syncing');
+        await SupabaseSync.pushDiff(AppState.db);
+        const remoteDb = await SupabaseSync.fetchCloudDB();
+        const merged = SupabaseSync.mergeDBs(AppState.db, remoteDb);
+        SupabaseSync.applyRemoteDB(merged);
+        await SupabaseSync.pushDiff(merged);
+        SupabaseSync._dirty = false;
+        SupabaseSync.lastSyncAt = new Date().toISOString();
+        SupabaseSync.setStatus('live');
+        if (showToast && typeof UI !== 'undefined') UI.toast('Supabase લાઇવ સિંક પૂર્ણ થયું! ✅', 'success');
+      } catch (err) {
+        console.warn('[SupabaseSync syncNow]', err);
+        SupabaseSync.setStatus('error', err && err.message ? err.message : String(err));
+        if (showToast && typeof UI !== 'undefined') UI.toast('સિંક ભૂલ: ' + (err.message || err), 'error', 5000);
+      }
+    },
+
+    async pullFromCloud(showToast = true) {
+      if (!SupabaseSync.client || !navigator.onLine) {
+        if (showToast && typeof UI !== 'undefined') UI.toast('ઇન્ટરનેટ/Supabase કનેક્ટ નથી.', 'warning');
+        return;
+      }
+      try {
+        SupabaseSync.setStatus('syncing');
+        const remoteDb = await SupabaseSync.fetchCloudDB();
+        SupabaseSync.applyRemoteDB(remoteDb);
+        SupabaseSync._dirty = false;
+        SupabaseSync.lastSyncAt = new Date().toISOString();
+        SupabaseSync.setStatus('live');
+        if (showToast && typeof UI !== 'undefined') UI.toast('ક્લાઉડથી તાજો ડેટા લોડ થઈ ગયો! ☁️', 'success');
+      } catch (err) {
+        SupabaseSync.setStatus('error', err && err.message ? err.message : String(err));
+        if (showToast && typeof UI !== 'undefined') UI.toast('ડેટા લોડ ભૂલ: ' + (err.message || err), 'error', 5000);
+      }
+    },
+
+    async pushAllToCloud(showToast = true) {
+      if (!SupabaseSync.client || !navigator.onLine) {
+        if (showToast && typeof UI !== 'undefined') UI.toast('ઇન્ટરનેટ/Supabase કનેક્ટ નથી.', 'warning');
+        return;
+      }
+      try {
+        SupabaseSync.setStatus('syncing');
+        await SupabaseSync.pushAll(AppState.db);
+        SupabaseSync._dirty = false;
+        SupabaseSync.lastSyncAt = new Date().toISOString();
+        SupabaseSync.setStatus('live');
+        if (showToast && typeof UI !== 'undefined') UI.toast('બધો લોકલ ડેટા Supabase માં પુશ થઈ ગયો! ✅', 'success');
+      } catch (err) {
+        SupabaseSync.setStatus('error', err && err.message ? err.message : String(err));
+        if (showToast && typeof UI !== 'undefined') UI.toast('પુશ ભૂલ: ' + (err.message || err), 'error', 5000);
+      }
+    }
+  };
+
+  /* =========================================================================
      MODULE 5: ACCOUNTING — Pure, deterministic financial calculations
   ========================================================================= */
   const Accounting = {
@@ -3188,6 +4946,7 @@
         UI.toast(res.error || 'Failed to save data to browser storage', 'error', 5000);
       }
       if (typeof App !== 'undefined' && App.updateStorageMeter) App.updateStorageMeter();
+      if (typeof SupabaseSync !== 'undefined') SupabaseSync.schedulePush(AppState.db);
       return res;
     },
 
@@ -4564,7 +6323,7 @@
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       const ico = type === 'success' ? Icons.check : type === 'error' ? Icons.alert : type === 'warning' ? Icons.alert : Icons.info;
-      el.innerHTML = `${Icons.svg(ico, 17)}<span>${Utils.escapeHtml(message)}</span>`;
+      el.innerHTML = `${Icons.svg(ico, 17)}<span>${Utils.escapeHtml(AppI18n.tr(message))}</span>`;
       root.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -4577,12 +6336,13 @@
     openModal({ title, bodyHtml, footerHtml = '', size = '', onClose = null, onMount = null, closeOnOverlay = true }) {
       const root = document.getElementById('modal-root');
       if (!root) return null;
+      const trTitle = AppI18n.tr(title);
       const overlay = document.createElement('div');
       overlay.className = 'modal-overlay';
       overlay.innerHTML = `
-        <div class="modal ${size ? 'modal-' + size : ''}" role="dialog" aria-modal="true" aria-label="${Utils.escapeHtml(title)}">
+        <div class="modal ${size ? 'modal-' + size : ''}" role="dialog" aria-modal="true" aria-label="${Utils.escapeHtml(trTitle)}">
           <div class="modal-head">
-            <h2>${Utils.escapeHtml(title)}</h2>
+            <h2>${Utils.escapeHtml(trTitle)}</h2>
             <button type="button" class="btn btn-ghost btn-icon sm" data-modal-close aria-label="Close">${Icons.svg(Icons.close, 18)}</button>
           </div>
           <div class="modal-body">${bodyHtml}</div>
@@ -4602,7 +6362,11 @@
         overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
       }
       root.appendChild(overlay);
-      if (typeof onMount === 'function') onMount(overlay, close);
+      AppI18n.apply(overlay);
+      if (typeof onMount === 'function') {
+        onMount(overlay, close);
+        AppI18n.apply(overlay);
+      }
       return { overlay, close };
     },
 
@@ -4866,14 +6630,14 @@
     getFieldTitle(select) {
       if (select.id) {
         const lbl = document.querySelector(`label[for="${select.id}"]`);
-        if (lbl) return lbl.textContent.trim();
+        if (lbl) return AppI18n.tr(lbl.textContent.trim());
       }
       const field = select.closest('.field');
       if (field) {
         const lbl = field.querySelector('label');
-        if (lbl) return lbl.textContent.trim();
+        if (lbl) return AppI18n.tr(lbl.textContent.trim());
       }
-      return select.getAttribute('aria-label') || select.title || 'Select Option';
+      return AppI18n.tr(select.getAttribute('aria-label') || select.title || 'Select Option');
     },
 
     positionPopover(trigger, popover) {
@@ -5451,7 +7215,7 @@
           ctx.fillStyle = color;
           ctx.textAlign = align;
           ctx.textBaseline = 'top';
-          ctx.fillText(str, x, y);
+          ctx.fillText(AppI18n.tr(str), x, y);
         };
 
         // Header
@@ -5634,7 +7398,7 @@
         ctx.fillStyle = color;
         ctx.textAlign = align;
         ctx.textBaseline = 'top';
-        ctx.fillText(str, x, yy);
+        ctx.fillText(AppI18n.tr(str), x, yy);
       };
 
       // ---- COLOURFUL HEADER (gradient | tint | clean) ----
@@ -7312,7 +9076,7 @@
                 <span class="${dueAmt > 0 ? 'due' : 'muted'}">${t('due')}: <strong class="num">${Utils.formatINR(dueAmt, sym)}</strong></span>
               </div>
 
-              <input type="text" id="pos-notes" class="input input-sm" placeholder="${t('notes')} (optional)" value="${Utils.escapeHtml(AppState.pos.notes)}">
+              <input type="text" id="pos-notes" class="input input-sm" placeholder="${Utils.escapeHtml(AppI18n.tr('Optional notes'))}" value="${Utils.escapeHtml(AppState.pos.notes)}">
               <div class="xs muted">${Icons.svg(Icons.info, 12)} ${Utils.escapeHtml(t('confirmBeforeSave'))}</div>
 
               <button type="button" class="btn btn-primary btn-lg btn-block" id="pos-preview-confirm" ${AppState.pos.items.length ? '' : 'disabled'}>
@@ -7603,6 +9367,7 @@
           </button>
         `).join('');
         custResults.style.display = 'block';
+        AppI18n.apply(custResults);
         custResults.querySelectorAll('[data-pick-cust]').forEach(btn => {
           btn.addEventListener('mousedown', (e) => {
             e.preventDefault(); // prevent input blur before click
@@ -9856,7 +11621,11 @@
               <button type="button" class="btn btn-primary btn-sm" id="set-bt-open">${Icons.svg(Icons.usb, 14)} Open RP3150Star Manager &amp; Test Print</button>
               <button type="button" class="btn btn-secondary btn-sm" id="set-bt-save">Save Printer Prefs</button>
             </div>
-            <div class="xs muted mt-2">Note: RP3150Star prints at 203 DPI monochrome hardware resolution. Our <strong>3× HiDPI supersampled raster + 48 GSM heat tuning</strong> gives maximum razor-sharp Gujarati &amp; English clarity with zero smudge.</div>
+            <div class="xs muted mt-2">${getLang() === 'gu'
+              ? 'નોંધ: RP3150Star હાર્ડવેર 203 DPI બ્લેક-એન્ડ-વ્હાઇટ પ્રિન્ટ કરે છે. અમારું <strong>3× HiDPI રાસ્ટર + 48 GSM હીટ ટ્યુનિંગ</strong> ગુજરાતી અને અંગ્રેજી અક્ષરોને એકદમ શાર્પ અને સાફ પ્રિન્ટ કરે છે.'
+              : getLang() === 'hi'
+              ? 'नोट: RP3150Star हार्डवेयर 203 DPI ब्लैक-एंड-व्हाइट प्रिंट करता है। हमारा <strong>3× HiDPI रास्टर + 48 GSM हीट ट्यूनिंग</strong> गुजराती, हिंदी और अंग्रेजी अक्षरों को बिल्कुल शार्प और साफ़ प्रिंट करता है।'
+              : 'Note: RP3150Star prints at 203 DPI monochrome hardware resolution. Our <strong>3× HiDPI supersampled raster + 48 GSM heat tuning</strong> gives maximum razor-sharp Gujarati &amp; English clarity with zero smudge.'}</div>
           </div>
 
           <div class="card card-pad">
@@ -9919,6 +11688,37 @@
           </div>
 
           <div class="card card-pad">
+            <h2 class="card-title mb-2">${Icons.svg(Icons.database)} Supabase લાઇવ ક્લાઉડ સિંક (Live Sync)</h2>
+            ${(() => {
+              const cfg = SupabaseSync.getConfig();
+              const st = SupabaseSync.status;
+              const badgeCls = st === 'live' ? 'badge-success' : st === 'syncing' || st === 'connecting' ? 'badge-warning' : st === 'error' ? 'badge-danger' : 'badge-neutral';
+              const stLbl = st === 'live' ? 'લાઇવ કનેક્ટેડ (Live)' : st === 'syncing' ? 'સિંક થાય છે...' : st === 'connecting' ? 'કનેક્ટ થાય છે...' : st === 'error' ? 'સિંક ભૂલ' : 'ઑફલાઇન (લોકલ)';
+              return `
+                <div class="flex items-center gap-2 flex-wrap mb-2">
+                  <span class="badge ${badgeCls}">${stLbl}</span>
+                  <span class="badge badge-info mono xs">${Utils.escapeHtml(cfg.url)}</span>
+                </div>
+                <div class="small secondary mb-2">
+                  છેલ્લું સિંક: <strong>${SupabaseSync.lastSyncAt ? Utils.escapeHtml(Utils.formatDateTime(SupabaseSync.lastSyncAt, s.dateFormat)) : 'હજી થયું નથી'}</strong>
+                  ${SupabaseSync.lastError ? `<div class="text-danger xs mt-1">ભૂલ: ${Utils.escapeHtml(SupabaseSync.lastError)}</div>` : ''}
+                </div>
+                <div class="grid grid-3 small mb-3" style="gap:6px;">
+                  <div class="card card-pad" style="padding:8px 10px;box-shadow:none;background:var(--surface-soft);"><div class="xs muted">બિલ / Invoices</div><strong class="num">${AppState.db.sales.length}</strong></div>
+                  <div class="card card-pad" style="padding:8px 10px;box-shadow:none;background:var(--surface-soft);"><div class="xs muted">પ્રોડક્ટ્સ</div><strong class="num">${AppState.db.products.length}</strong></div>
+                  <div class="card card-pad" style="padding:8px 10px;box-shadow:none;background:var(--surface-soft);"><div class="xs muted">ખર્ચ / Expenses</div><strong class="num">${AppState.db.expenses.length}</strong></div>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  <button type="button" class="btn btn-primary btn-sm" id="sb-sync-now">${Icons.svg(Icons.check, 14)} હવે સિંક કરો</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="sb-pull-btn">${Icons.svg(Icons.download, 14)} ક્લાઉડથી ડેટા લો</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="sb-push-btn">${Icons.svg(Icons.upload, 14)} બધું પુશ કરો</button>
+                  <a href="./admin.html" class="btn btn-secondary btn-sm" data-no-i18n="1">🛡️ એડમિન પેનલ ખોલો ↗</a>
+                </div>
+              `;
+            })()}
+          </div>
+
+          <div class="card card-pad">
             <h2 class="card-title mb-2">${Icons.svg(Icons.database)} Data Safety, Backup &amp; Storage</h2>
             <div class="mb-3">
               <div class="flex items-center gap-2 flex-wrap mb-2">
@@ -9948,11 +11748,31 @@
           <div class="card card-pad">
             <h2 class="card-title mb-2">${Icons.svg(Icons.info)} Browser Compatibility &amp; Honest Limitations</h2>
             <div class="small secondary flex-col gap-2">
-              <div><strong>Speech Recognition:</strong> ${voiceOk ? '<span class="badge badge-success">Available in this browser</span>' : '<span class="badge badge-warning">Not supported in this browser</span>'} — Chrome / Edge on desktop or Android offer the best <code>gu-IN</code> support. Firefox &amp; Safari may have limited/no support. Web Speech API uses the browser vendor's speech service and typically requires internet; manual billing works 100% offline.</div>
-              <div><strong>Wired USB Thermal Printing (RP3150Star):</strong> Default tuned for <code>78mm · 48 GSM</code> paper using <strong>3× HiDPI supersampled raster</strong> + <code>ESC 7</code> heat control at native <code>203 DPI</code> hardware resolution. Direct WebUSB/WebSerial works in Chrome/Edge (HTTPS or localhost); on standard Windows/Mac/Linux spooler setups, use <strong>Driver 78mm Print</strong>.</div>
-              <div><strong>Single-Device High-Capacity Storage:</strong> Data is stored in this browser's built-in <code>IndexedDB</code> database (typically hundreds of MB to several GB depending on free disk space), with automatic fallback to <code>LocalStorage</code> (~5 MB) if IndexedDB is blocked. It is not literally infinite and clearing browser site data will still erase records. Export JSON backups regularly and keep copies in a safe place.</div>
-              <div><strong>WhatsApp Colourful PDF Sharing:</strong> On mobile/supported browsers, opens the native Share Sheet with the <strong>actual colourful PDF file attached</strong> (pick WhatsApp → Send). On desktop browsers that block direct file sharing to WhatsApp Web, it downloads the colourful PDF and opens WhatsApp so you can attach it. Nothing is sent automatically.</div>
-              <div><strong>Accounting Basis:</strong> Gross profit uses item-level historical purchase cost snapshots captured at invoice finalization. Net profit = Gross Profit minus recorded active expenses.</div>
+              ${(() => {
+                const L = getLang();
+                const spBadge = voiceOk ? '<span class="badge badge-success">Available in this browser</span>' : '<span class="badge badge-warning">Not supported in this browser</span>';
+                if (L === 'gu') return `
+                  <div><strong>વૉઇસ ઓળખ (Speech Recognition):</strong> ${spBadge} — Chrome / Edge માં <code>gu-IN</code> સૌથી સારી રીતે ચાલે છે. મેન્યુઅલ બિલિંગ 100% ઑફલાઇન ચાલે છે.</div>
+                  <div><strong>વાયર્ડ USB થર્મલ પ્રિન્ટિંગ (RP3150Star):</strong> <code>78mm · 48 GSM</code> પેપર માટે <strong>3× HiDPI રાસ્ટર</strong> + <code>ESC 7</code> હીટ કંટ્રોલ (<code>203 DPI</code> હાર્ડવેર). સામાન્ય Windows/Mac/Linux ડ્રાઇવર માટે <strong>ડ્રાઇવર 78mm પ્રિન્ટ</strong> વાપરો.</div>
+                  <div><strong>એક-ડિવાઇસ હાઈ-કેપેસિટી સ્ટોરેજ:</strong> બધો ડેટા તમારા બ્રાઉઝરના <code>IndexedDB</code> માં સુરક્ષિત રહે છે (જરૂર પડ્યે <code>LocalStorage</code> ફોલબેક). બ્રાઉઝર ડેટા સાફ કરવાથી રેકોર્ડ ભૂંસાઈ શકે છે — નિયમિત JSON બેકઅપ લેતા રહો.</div>
+                  <div><strong>WhatsApp રંગીન PDF શેર:</strong> મોબાઇલ પર અસલી રંગીન PDF સાથે Share Sheet ખુલે છે. ડેસ્કટોપ પર PDF ડાઉનલોડ થાય છે અને WhatsApp Web ખુલે છે — તેમાં PDF જાતે અટેચ કરો. કંઈ આપમેળે મોકલાતું નથી.</div>
+                  <div><strong>એકાઉન્ટિંગ આધાર:</strong> કુલ નફો બિલ બનતી વખતના ખરીદ ભાવના સ્નેપશોટ પરથી ગણાય છે. ચોખ્ખો નફો = કુલ નફો − દુકાનના ખર્ચ.</div>
+                `;
+                if (L === 'hi') return `
+                  <div><strong>वॉइस पहचान (Speech Recognition):</strong> ${spBadge} — Chrome / Edge में <code>gu-IN</code> सबसे अच्छा चलता है। मैन्युअल बिलिंग 100% ऑफ़लाइन काम करती है।</div>
+                  <div><strong>वायर्ड USB थर्मल प्रिंटिंग (RP3150Star):</strong> <code>78mm · 48 GSM</code> पेपर के लिए <strong>3× HiDPI रास्टर</strong> + <code>ESC 7</code> हीट कंट्रोल (<code>203 DPI</code> हार्डवेयर)। सामान्य Windows/Mac/Linux ड्राइवर के लिए <strong>ड्राइवर 78mm प्रिंट</strong> उपयोग करें।</div>
+                  <div><strong>एक-डिवाइस हाई-कैपेसिटी स्टोरेज:</strong> सारा डेटा आपके ब्राउज़र के <code>IndexedDB</code> में सुरक्षित रहता है (ज़रूरत पर <code>LocalStorage</code> फ़ॉलबैक)। ब्राउज़र डेटा साफ़ करने पर रिकॉर्ड मिट सकते हैं — नियमित JSON बैकअप लें।</div>
+                  <div><strong>WhatsApp रंगीन PDF शेयर:</strong> मोबाइल पर असली रंगीन PDF के साथ Share Sheet खुलती है। डेस्कटॉप पर PDF डाउनलोड होती है और WhatsApp Web खुलती है — उसमें PDF अटैच करें। कुछ भी अपने आप नहीं भेजा जाता।</div>
+                  <div><strong>अकाउंटिंग आधार:</strong> सकल लाभ बिल बनाते समय के खरीद मूल्य स्नैपशॉट से गिना जाता है। शुद्ध लाभ = सकल लाभ − दुकान का खर्च।</div>
+                `;
+                return `
+                  <div><strong>Speech Recognition:</strong> ${spBadge} — Chrome / Edge on desktop or Android offer the best <code>gu-IN</code> support. Firefox &amp; Safari may have limited/no support. Manual billing works 100% offline.</div>
+                  <div><strong>Wired USB Thermal Printing (RP3150Star):</strong> Default tuned for <code>78mm · 48 GSM</code> paper using <strong>3× HiDPI supersampled raster</strong> + <code>ESC 7</code> heat control at native <code>203 DPI</code> hardware resolution. Direct WebUSB/WebSerial works in Chrome/Edge (HTTPS or localhost); on standard Windows/Mac/Linux spooler setups, use <strong>Driver 78mm Print</strong>.</div>
+                  <div><strong>Single-Device High-Capacity Storage:</strong> Data is stored in this browser's built-in <code>IndexedDB</code> database (typically hundreds of MB to several GB depending on free disk space), with automatic fallback to <code>LocalStorage</code> (~5 MB). Clearing browser site data erases records — export JSON backups regularly.</div>
+                  <div><strong>WhatsApp Colourful PDF Sharing:</strong> On mobile/supported browsers, opens the native Share Sheet with the <strong>actual colourful PDF file attached</strong> (pick WhatsApp → Send). On desktop browsers that block direct file sharing to WhatsApp Web, it downloads the colourful PDF and opens WhatsApp so you can attach it. Nothing is sent automatically.</div>
+                  <div><strong>Accounting Basis:</strong> Gross profit uses item-level historical purchase cost snapshots captured at invoice finalization. Net profit = Gross Profit minus recorded active expenses.</div>
+                `;
+              })()}
             </div>
           </div>
         </div>
@@ -10039,6 +11859,7 @@
           <div style="height:4px;background:linear-gradient(90deg, ${th.primary}, ${th.accent});"></div>
         </div>
       `;
+      AppI18n.apply(prevHost);
       root.querySelectorAll('[data-pdf-preset]').forEach(btn => {
         const match = btn.dataset.prim.toLowerCase() === primColor.value.toLowerCase() && btn.dataset.acc.toLowerCase() === accColor.value.toLowerCase();
         btn.classList.toggle('active', match);
@@ -10155,8 +11976,11 @@
           onMount: (ov, close) => {
             ov.querySelector('#bk-confirm-restore').addEventListener('click', () => {
               AppState.db = val.db;
+              SupabaseSync._suppressPush = true;
               const saveRes = Store.commit();
+              SupabaseSync._suppressPush = false;
               if (!saveRes.ok) return;
+              SupabaseSync.replaceAllCloud(AppState.db);
               close();
               App.renderShell();
               App.renderView();
@@ -10166,6 +11990,28 @@
         });
       };
       reader.readAsText(file);
+    });
+
+    const sbSyncBtn = root.querySelector('#sb-sync-now');
+    if (sbSyncBtn) sbSyncBtn.addEventListener('click', async () => {
+      await SupabaseSync.syncNow(true);
+      App.renderView();
+    });
+    const sbPullBtn = root.querySelector('#sb-pull-btn');
+    if (sbPullBtn) sbPullBtn.addEventListener('click', async () => {
+      const ok = await UI.confirm({
+        title: 'Supabase માંથી ડેટા લોડ કરવો છે?',
+        message: 'આથી બ્રાઉઝરનો હાલનો ડેટા Supabase ક્લાઉડના લાઇવ ડેટાથી અપડેટ થઈ જશે.',
+        confirmText: 'ક્લાઉડથી લો'
+      });
+      if (!ok) return;
+      await SupabaseSync.pullFromCloud(true);
+      App.renderView();
+    });
+    const sbPushBtn = root.querySelector('#sb-push-btn');
+    if (sbPushBtn) sbPushBtn.addEventListener('click', async () => {
+      await SupabaseSync.pushAllToCloud(true);
+      App.renderView();
     });
 
     const reqPersistBtn = root.querySelector('#btn-req-persist');
@@ -10183,7 +12029,7 @@
         title: 'Clear All Application Data',
         size: 'sm',
         bodyHtml: `
-          <div class="alert alert-danger mb-3">${Icons.svg(Icons.alert)}<span>This permanently erases all products, bills, ledgers, expenses, and settings in browser storage (${Storage.engine === 'indexeddb' ? 'IndexedDB &amp; LocalStorage' : 'LocalStorage'})!</span></div>
+          <div class="alert alert-danger mb-3">${Icons.svg(Icons.alert)}<span>This permanently erases all products, bills, ledgers, expenses, and settings in browser storage (${Storage.engine === 'indexeddb' ? 'IndexedDB &amp; LocalStorage' : 'LocalStorage'}) AND Supabase Cloud!</span></div>
           <div class="field"><label>Type <strong>DELETE</strong> to confirm</label><input id="clear-confirm-inp" class="input" placeholder="DELETE"></div>
         `,
         footerHtml: `<button type="button" class="btn btn-secondary" data-modal-close>${t('cancel')}</button><button type="button" class="btn btn-danger" id="clear-confirm-btn">Erase Everything</button>`,
@@ -10196,8 +12042,11 @@
             AppState.db = createEmptyDB();
             AppState.pos.items = [];
             AppState.pos.customerId = '';
+            SupabaseSync._suppressPush = true;
             Store.commit();
+            SupabaseSync._suppressPush = false;
             await Storage.flushAsync();
+            await SupabaseSync.replaceAllCloud(AppState.db);
             close();
             App.renderShell();
             App.renderView();
@@ -10258,6 +12107,8 @@
       document.getElementById('menu-toggle').addEventListener('click', () => App.toggleSidebar(true));
       document.getElementById('sidebar-backdrop').addEventListener('click', () => App.toggleSidebar(false));
       document.getElementById('topbar-new-bill').addEventListener('click', () => App.navigate('billing'));
+      const syncPill = document.getElementById('offline-pill');
+      if (syncPill) syncPill.addEventListener('click', () => SupabaseSync.syncNow(true));
 
       document.querySelectorAll('.lang-switch button').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -10279,6 +12130,7 @@
       App.renderShell();
       App.renderView();
       App.updateStorageMeter();
+      SupabaseSync.init();
     },
 
     toggleSidebar(open) {
@@ -10303,10 +12155,19 @@
 
     renderShell() {
       const s = AppState.db.settings;
-      document.documentElement.lang = s.uiLanguage || 'gu';
-      document.getElementById('sidebar-biz-name').textContent = s.businessName || 'પાનઘર POS';
+      const curLang = s.uiLanguage || 'gu';
+      document.documentElement.lang = curLang;
+      document.title = curLang === 'hi'
+        ? 'पानघर POS — हिंदी वॉइस बिलिंग & अकाउंटिंग'
+        : curLang === 'en'
+        ? 'PanGhar POS — Voice Billing & Accounting'
+        : 'પાનઘર POS — ગુજરાતી વૉઇસ બિલિંગ & એકાઉન્ટિંગ';
+      const bizEl = document.getElementById('sidebar-biz-name');
+      bizEl.setAttribute('data-no-i18n', '1');
+      bizEl.textContent = s.businessName || 'પાનઘર POS';
       document.getElementById('sidebar-biz-sub').textContent = t('appTagline');
-      document.getElementById('offline-label').textContent = t('offlineReady');
+      if (typeof SupabaseSync !== 'undefined') SupabaseSync.updatePill();
+      else document.getElementById('offline-label').textContent = t('offlineReady');
       document.getElementById('storage-mini-label').textContent = t('storage');
       document.getElementById('storage-mini-note').textContent = t('singleDeviceNote');
       document.getElementById('topbar-new-bill').innerHTML = `${Icons.svg(Icons.plus, 15)} <span class="hide-xs">${Utils.escapeHtml(t('newBill'))}</span>`;
@@ -10335,13 +12196,15 @@
       const bnav = document.getElementById('bottom-nav');
       bnav.innerHTML = `
         <button type="button" class="bnav-btn ${AppState.view === 'dashboard' ? 'active' : ''}" data-nav="dashboard">${Icons.svg(Icons.dashboard, 20)}<span>${Utils.escapeHtml(t('navDashboard'))}</span></button>
-        <button type="button" class="bnav-btn ${AppState.view === 'products' ? 'active' : ''}" data-nav="products">${Icons.svg(Icons.products, 20)}<span>Stock</span></button>
+        <button type="button" class="bnav-btn ${AppState.view === 'products' ? 'active' : ''}" data-nav="products">${Icons.svg(Icons.products, 20)}<span>${Utils.escapeHtml(AppI18n.tr('Stock'))}</span></button>
         <button type="button" class="bnav-btn bnav-cta ${AppState.view === 'billing' ? 'active' : ''}" data-nav="billing">${Icons.svg(Icons.mic, 20)}<span>POS</span></button>
         <button type="button" class="bnav-btn ${AppState.view === 'customers' ? 'active' : ''}" data-nav="customers">${Icons.svg(Icons.customers, 20)}<span>${Utils.escapeHtml(t('navCustomers'))}</span></button>
         <button type="button" class="bnav-btn" id="bnav-more">${Icons.svg(Icons.menu, 20)}<span>${Utils.escapeHtml(t('more'))}</span></button>
       `;
       bnav.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => App.navigate(btn.dataset.nav)));
       bnav.querySelector('#bnav-more').addEventListener('click', () => App.toggleSidebar(true));
+      AppI18n.apply(document.getElementById('sidebar'));
+      AppI18n.apply(document.getElementById('topbar'));
     },
 
     renderView() {
@@ -10357,6 +12220,7 @@
       });
       const bindFn = Views[AppState.view + 'Bind'];
       if (typeof bindFn === 'function') bindFn(root);
+      AppI18n.apply(root);
       CustomSelect.enhanceAll(root);
       if (prevCmdVal || prevCmdFocused) {
         const nextCmdEl = document.getElementById('voice-manual-cmd');
@@ -10771,15 +12635,19 @@
       AppState.pos.voiceHistory = [];
       AppState.pos.lastAddedProdIds = new Set();
       AppState.stockVoice = { status: 'idle', message: '', transcript: '', confidence: null, autoAdd: false, items: [], history: [] };
+      SupabaseSync._suppressPush = true;
       Store.commit();
+      SupabaseSync._suppressPush = false;
+      SupabaseSync.replaceAllCloud(AppState.db);
       App.renderShell();
       App.renderView();
-      UI.toast('Sample Gujarat Pan Shop data loaded!', 'success');
+      UI.toast('Sample Gujarat Pan Shop data loaded & synced to Supabase!', 'success');
     }
   };
 
   window.AppState = AppState;
   window.App = App;
+  window.SupabaseSync = SupabaseSync;
   document.addEventListener('DOMContentLoaded', () => App.init());
   </script>
 </body>
