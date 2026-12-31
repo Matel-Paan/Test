@@ -1853,6 +1853,15 @@
       border-radius: 6px;
       font-size: 10.5px;
     }
+    @media (max-width: 640px) {
+      .ph-toggle { height: 28px; padding: 0 7px; font-size: 10.5px; }
+      .ph-toggle .ph-label-long { display: none; }
+      .ph-chip { top: 64px; bottom: auto; right: 10px; max-width: calc(100vw - 20px); }
+    }
+    .ph-toggle .ph-label-short { display: none; }
+    @media (max-width: 640px) {
+      .ph-toggle .ph-label-short { display: inline; }
+    }
     @media print { .ph-chip, .ph-toggle { display: none !important; } }
 
   </style>
@@ -1888,7 +1897,7 @@
         </div>
         <div class="topbar-right">
           <button type="button" class="offline-pill sync-offline" id="offline-pill" title="Supabase Live Sync — ક્લિક કરીને સિંક કરો"><span class="status-dot"></span><span id="offline-label">કનેક્ટ થાય છે...</span></button>
-          <button type="button" class="ph-toggle active" id="ph-toggle" title="Gujarati Phonetic Typing ON (Space = convert · Ctrl+G = toggle)" data-no-i18n="1"><span class="ph-dot"></span><span>EN→ગુ</span></button>
+          <button type="button" class="ph-toggle active" id="ph-toggle" title="Gujarati Phonetic Typing ON (Space = convert · Ctrl+G = toggle)" data-no-i18n="1"><span class="ph-dot"></span><span class="ph-label-long">EN→ગુ LIVE</span><span class="ph-label-short">ગુ</span></button>
           <div class="lang-switch" role="group" aria-label="Language">
             <button type="button" data-lang="gu" class="active">ગુ</button>
             <button type="button" data-lang="hi">हि</button>
@@ -13184,6 +13193,18 @@
       nita: 'નીતા', kavita: 'કવિતા', sunita: 'સુનીતા', anita: 'અનિતા', meena: 'મીના',
       mina: 'મીના', hina: 'હીના', rekha: 'રેખા', radha: 'રાધા', asha: 'આશા',
       usha: 'ઉષા', pooja: 'પૂજા', puja: 'પૂજા', neha: 'નેહા', priya: 'પ્રિયા',
+      rakesh: 'રાકેશ', bhavin: 'ભાવિન', babu: 'બાબુ', lalo: 'લાલો', kalu: 'કાલુ',
+      shailesh: 'શૈલેશ', haresh: 'હરેશ', jitesh: 'જીતેશ', nikesh: 'નિકેશ', hiten: 'હિતેન',
+      jatin: 'જતિન', miten: 'મિતેન', kirit: 'કિરીટ', govind: 'ગોવિંદ', kishan: 'કિશન',
+      kanu: 'કાનુ', manu: 'મનુ', ramu: 'રામુ', shamu: 'શામુ', raju: 'રાજુ', sanju: 'સંજુ',
+      bittu: 'બિટ્ટુ', pappu: 'પપ્પુ', munno: 'મુન્નો', sonu: 'સોનુ', monu: 'મોનુ',
+      tina: 'ટીના', payal: 'પાયલ', kinjal: 'કિંજલ', kajal: 'કાજલ', komal: 'કોમલ',
+      sejal: 'સેજલ', hetal: 'હેતલ', sheetal: 'શીતલ', shital: 'શીતલ', sweta: 'શ્વેતા',
+      divya: 'દિવ્યા', krupa: 'કૃપા', daxa: 'દક્ષા', daksha: 'દક્ષા', pushpa: 'પુષ્પા',
+      lata: 'લતા', bhavna: 'ભાવના', manjula: 'મંજુલા', kanta: 'કાંતા', shanta: 'શાંતા',
+      savita: 'સવિતા', radhika: 'રાધિકા', jignasa: 'જિજ્ઞાસા', jigna: 'જિજ્ઞા',
+      chandu: 'ચંદુ', manju: 'મંજુ', vikram: 'વિક્રમ', gautam: 'ગૌતમ', kalpesh: 'કલ્પેશ',
+      dharmesh: 'ધર્મેશ', parimal: 'પરિમલ', kashyap: 'કશ્યપ',
       // Cities & areas
       gujarat: 'ગુજરાત', ahmedabad: 'અમદાવાદ', amdavad: 'અમદાવાદ', surat: 'સુરત',
       rajkot: 'રાજકોટ', vadodara: 'વડોદરા', baroda: 'વડોદરા', bhavnagar: 'ભાવનગર',
@@ -13238,7 +13259,7 @@
 
     transliterateWord(word) {
       if (!word || !/^[a-zA-Z]+$/.test(word)) return word;
-      if (word.length <= 4 && word === word.toUpperCase()) return word;
+      if (word.length >= 2 && word.length <= 4 && word === word.toUpperCase()) return word;
       const lower = word.toLowerCase();
       if (Object.prototype.hasOwnProperty.call(GujaratiIME.DICT, lower)) return GujaratiIME.DICT[lower];
       const suffixes = [['bhai', 'ભાઈ'], ['ben', 'બેન'], ['ji', 'જી'], ['vala', 'વાળા'], ['wala', 'વાળા'], ['pur', 'પુર'], ['nagar', 'નગર']];
@@ -13292,12 +13313,26 @@
       }
       if (el.dataset && el.dataset.noPhonetic === '1') return true;
       if (el.classList && el.classList.contains('mono')) return true;
-      const meta = `${el.id || ''} ${el.name || ''} ${el.placeholder || ''}`.toLowerCase();
-      if (/(sku|gst|phone|mobile|prefix|code|pin|ifsc|upi|email|url|apikey|key|password|confirm-inp|ref\b|delete)/i.test(meta)) return true;
+      // Check id/name tokens only (never skip search boxes whose placeholder mentions SKU/phone/ref!)
+      const idName = `${el.id || ''} ${el.name || ''}`.toLowerCase();
+      if (/(^|[\s_-])(sku|gst|phone|mobile|prefix|ipref|code|pin|ifsc|upi|email|url|apikey|key|password|passwd|confirm|ref|hex|delete)([\s_-]|$)/i.test(idName)) return true;
+      if (el.placeholder && el.placeholder.trim().toUpperCase() === 'DELETE') return true;
       return false;
     },
 
-    showChip(orig, gu) {
+    _compMatches(el) {
+      const c = GujaratiIME._comp;
+      if (!c || !el) return false;
+      const sameEl = (c.el === el) || (c.elId && el.id === c.elId);
+      if (!sameEl) return false;
+      let pos;
+      try { pos = el.selectionStart; } catch (_) { return false; }
+      if (typeof pos !== 'number' || el.selectionEnd !== pos) return false;
+      if (pos !== c.start + c.gu.length) return false;
+      return el.value.slice(c.start, c.start + c.gu.length) === c.gu;
+    },
+
+    showChip(orig, gu, isLive = false) {
       if (!GujaratiIME._chipEl) {
         const d = document.createElement('div');
         d.id = 'ph-chip';
@@ -13311,7 +13346,7 @@
       el.textContent = `${orig} → ${gu} `;
       const sp = document.createElement('span');
       sp.className = 'ph-undo';
-      sp.textContent = '↩ EN';
+      sp.textContent = isLive ? 'LIVE · ↩ EN' : '↩ EN';
       el.appendChild(sp);
       el.classList.add('show');
       clearTimeout(GujaratiIME._chipTimer);
@@ -13319,37 +13354,195 @@
     },
 
     undoLast() {
-      const last = GujaratiIME._last;
-      if (!last || !last.el || !document.body.contains(last.el)) return;
-      const el = last.el;
-      try {
-        const cur = el.value.slice(last.start, last.start + last.gu.length);
-        if (cur === last.gu) {
-          el.focus();
-          el.setRangeText(last.orig, last.start, last.start + last.gu.length, 'end');
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      } catch (_) {}
+      const target = GujaratiIME._comp || GujaratiIME._last;
+      if (!target) return;
+      const el = (target.el && document.body.contains(target.el))
+        ? target.el
+        : (target.elId ? document.getElementById(target.elId) : null);
+      if (el) {
+        try {
+          const orig = target.raw || target.orig;
+          const cur = el.value.slice(target.start, target.start + target.gu.length);
+          if (cur === target.gu && orig) {
+            el.focus();
+            GujaratiIME._handling = true;
+            try {
+              el.setRangeText(orig, target.start, target.start + target.gu.length, 'end');
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+            } finally {
+              GujaratiIME._handling = false;
+            }
+          }
+        } catch (_) {}
+      }
+      GujaratiIME._comp = null;
       GujaratiIME._last = null;
       if (GujaratiIME._chipEl) GujaratiIME._chipEl.classList.remove('show');
     },
 
-    convertAtCaret(el, sepLen = 0) {
+    _applyLive(el, start, oldLen, raw, emitInput = false, isLive = true) {
+      const gu = raw ? GujaratiIME.transliterateWord(raw) : '';
+      GujaratiIME._handling = true;
+      try {
+        el.setRangeText(gu, start, start + oldLen, 'end');
+        if (raw) {
+          GujaratiIME._comp = { el, elId: el.id || '', start, gu, raw };
+          GujaratiIME._last = { el, elId: el.id || '', start, gu, orig: raw, sepLen: 0 };
+          GujaratiIME.showChip(raw, gu, isLive);
+        } else {
+          GujaratiIME._comp = null;
+          if (GujaratiIME._chipEl) GujaratiIME._chipEl.classList.remove('show');
+        }
+        if (emitInput) el.dispatchEvent(new Event('input', { bubbles: true }));
+      } finally {
+        GujaratiIME._handling = false;
+      }
+    },
+
+    // Apply non-autocorrect attributes so Android Gboard / iOS Safari don't hijack English words
+    _tuneInputForMobile(el) {
+      if (!el || el._phTuned) return;
+      el._phTuned = true;
+      try {
+        el.setAttribute('autocomplete', 'off');
+        el.setAttribute('autocorrect', 'off');
+        el.setAttribute('autocapitalize', 'none');
+        el.setAttribute('spellcheck', 'false');
+      } catch (_) {}
+    },
+
+    // Convert any completed English word sitting right before trailing whitespace/punctuation
+    // (handles Android Gboard, Samsung Keyboard & Xiaomi keyboards that stay in isComposing mode!)
+    convertWordBeforeSep(el) {
       if (!GujaratiIME.enabled || GujaratiIME.shouldSkip(el)) return false;
       let pos;
       try { pos = el.selectionStart; } catch (_) { return false; }
       if (typeof pos !== 'number' || el.selectionEnd !== pos) return false;
       const before = el.value.slice(0, pos);
-      const m = before.match(/([a-zA-Z]+)$/);
+      const m = before.match(/([a-zA-Z]+)([\s,.;:!?]+)$/);
       if (!m) return false;
       const orig = m[1];
+      const sep = m[2];
       const gu = GujaratiIME.transliterateWord(orig);
       if (!gu || gu === orig) return false;
-      const start = pos - orig.length;
-      el.setRangeText(gu, start, pos, 'end');
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      GujaratiIME._last = { el, start, gu, orig, sepLen };
-      GujaratiIME.showChip(orig, gu);
+      const start = pos - orig.length - sep.length;
+      GujaratiIME._handling = true;
+      try {
+        el.setRangeText(gu, start, start + orig.length, 'end');
+        const endPos = start + gu.length + sep.length;
+        el.setSelectionRange(endPos, endPos);
+        GujaratiIME._last = { el, elId: el.id || '', start, gu, orig, sepLen: sep.length };
+        GujaratiIME._comp = null;
+        GujaratiIME.showChip(orig, gu, false);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      } finally {
+        GujaratiIME._handling = false;
+      }
+      return true;
+    },
+
+    // Capture-phase input handler: desktop live typing + mobile Gboard/Samsung composing support!
+    handleInput(e) {
+      if (GujaratiIME._handling || !GujaratiIME.enabled) return;
+      const el = e.target;
+      if (GujaratiIME.shouldSkip(el)) return;
+      if (e.inputType && (e.inputType.startsWith('delete') || e.inputType === 'historyUndo')) {
+        GujaratiIME._comp = null;
+        return;
+      }
+
+      // Mobile / IME composing path (Android Gboard, Samsung Keyboard, iOS):
+      // Never fight active underline mid-word; show live preview chip & convert once Space/punct arrives!
+      if (e.isComposing || e.inputType === 'insertCompositionText') {
+        let pos;
+        try { pos = el.selectionStart; } catch (_) { return; }
+        if (typeof pos !== 'number') return;
+        const before = el.value.slice(0, pos);
+        const sepMatch = before.match(/([a-zA-Z]+)([\s,.;:!?]+)$/);
+        if (sepMatch) {
+          // Some mobile keyboards keep isComposing=true even after Space -> finalize word cleanly!
+          GujaratiIME.convertWordBeforeSep(el);
+          return;
+        }
+        const m = before.match(/([a-zA-Z]+)$/);
+        if (m) {
+          const gu = GujaratiIME.transliterateWord(m[1]);
+          if (gu && gu !== m[1]) GujaratiIME.showChip(m[1], gu, true);
+        }
+        return;
+      }
+
+      let pos;
+      try { pos = el.selectionStart; } catch (_) { return; }
+      if (typeof pos !== 'number' || el.selectionEnd !== pos) {
+        GujaratiIME._comp = null;
+        return;
+      }
+      const val = el.value;
+      const c = GujaratiIME._comp;
+
+      // Case A: User continued typing English letters right after the active Gujarati composition
+      if (c && ((c.el === el) || (c.elId && el.id === c.elId))) {
+        const compEnd = c.start + c.gu.length;
+        if (pos > compEnd && val.slice(c.start, compEnd) === c.gu) {
+          const added = val.slice(compEnd, pos);
+          if (/^[a-zA-Z]+$/.test(added)) {
+            const nextRaw = c.raw + added;
+            GujaratiIME._applyLive(el, c.start, pos - c.start, nextRaw, false, true);
+            return;
+          }
+          GujaratiIME._last = { el, elId: el.id || '', start: c.start, gu: c.gu, orig: c.raw, sepLen: added.length };
+          GujaratiIME._comp = null;
+          if (/^[\s,.;:!?]+$/.test(added)) GujaratiIME.showChip(c.raw, c.gu, false);
+          return;
+        }
+      }
+
+      // Case B: Fresh English letters typed before caret (e.g. start of word or after space)
+      const before = val.slice(0, pos);
+      const m = before.match(/([a-zA-Z]+)$/);
+      if (m) {
+        const raw = m[1];
+        const start = pos - raw.length;
+        GujaratiIME._applyLive(el, start, raw.length, raw, false, true);
+      } else {
+        // Check if word ended with Space/punctuation (e.g., after mobile composition ended)
+        GujaratiIME.convertWordBeforeSep(el);
+        GujaratiIME._comp = null;
+      }
+    },
+
+    convertAtCaret(el, sepLen = 0) {
+      if (!GujaratiIME.enabled || GujaratiIME.shouldSkip(el)) return false;
+      if (GujaratiIME._compMatches(el)) {
+        const c = GujaratiIME._comp;
+        GujaratiIME._last = { el, elId: el.id || '', start: c.start, gu: c.gu, orig: c.raw, sepLen };
+        GujaratiIME._comp = null;
+        return false;
+      }
+      let pos;
+      try { pos = el.selectionStart; } catch (_) { return false; }
+      if (typeof pos !== 'number' || el.selectionEnd !== pos) return false;
+      const before = el.value.slice(0, pos);
+      const m = before.match(/([a-zA-Z]+)([\s,.;:!?]*)$/);
+      if (!m) return false;
+      const orig = m[1];
+      const trailingSep = m[2] || '';
+      const gu = GujaratiIME.transliterateWord(orig);
+      if (!gu || gu === orig) return false;
+      const start = pos - orig.length - trailingSep.length;
+      GujaratiIME._handling = true;
+      try {
+        el.setRangeText(gu, start, start + orig.length, 'end');
+        const endPos = start + gu.length + trailingSep.length;
+        try { el.setSelectionRange(endPos, endPos); } catch (_) {}
+        GujaratiIME._last = { el, elId: el.id || '', start, gu, orig, sepLen: trailingSep.length || sepLen };
+        GujaratiIME._comp = null;
+        GujaratiIME.showChip(orig, gu, false);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      } finally {
+        GujaratiIME._handling = false;
+      }
       return true;
     },
 
@@ -13358,19 +13551,22 @@
       if (!btn) return;
       btn.classList.toggle('active', GujaratiIME.enabled);
       btn.title = GujaratiIME.enabled
-        ? 'Gujarati Phonetic Typing ON (Space = convert · Ctrl+G = toggle)'
-        : 'Gujarati Phonetic Typing OFF (Click or Ctrl+G to enable)';
-      btn.innerHTML = `<span class="ph-dot"></span><span>${GujaratiIME.enabled ? 'EN→ગુ' : 'EN'}</span>`;
+        ? 'Live Gujarati Typing ON — English type karo, Gujarati banega (Ctrl+G = OFF)'
+        : 'English Typing ON — Click ya Ctrl+G se Gujarati chalu karo';
+      btn.innerHTML = GujaratiIME.enabled
+        ? `<span class="ph-dot"></span><span class="ph-label-long">EN→ગુ LIVE</span><span class="ph-label-short">ગુ</span>`
+        : `<span class="ph-dot"></span><span>EN</span>`;
     },
 
     toggle(showToast = true) {
       GujaratiIME.enabled = !GujaratiIME.enabled;
+      GujaratiIME._comp = null;
       try { localStorage.setItem(GujaratiIME.KEY, GujaratiIME.enabled ? '1' : '0'); } catch (_) {}
       GujaratiIME.updateButton();
       if (showToast && typeof UI !== 'undefined' && UI.toast) {
         UI.toast(
           GujaratiIME.enabled
-            ? 'ગુજરાતી ફોનેટિક ટાઇપિંગ ચાલુ! (vimal + Space → વિમલ)'
+            ? 'લાઇવ ગુજરાતી ટાઇપિંગ ચાલુ! (vimal → વિમલ)'
             : 'English ટાઇપિંગ ચાલુ (Ctrl+G થી ગુજરાતી ચાલુ કરો)',
           GujaratiIME.enabled ? 'success' : 'info',
           2600
@@ -13381,6 +13577,8 @@
     init() {
       if (GujaratiIME._inited) return;
       GujaratiIME._inited = true;
+      GujaratiIME._comp = null;
+      GujaratiIME._handling = false;
       try {
         const saved = localStorage.getItem(GujaratiIME.KEY);
         if (saved === '0') GujaratiIME.enabled = false;
@@ -13389,6 +13587,38 @@
       const btn = document.getElementById('ph-toggle');
       if (btn) btn.addEventListener('click', () => GujaratiIME.toggle(true));
 
+      // Disable mobile autocorrect/autocapitalize on eligible text fields when focused
+      document.addEventListener('focus', (e) => {
+        if (!GujaratiIME.enabled) return;
+        const el = e.target;
+        if (!GujaratiIME.shouldSkip(el)) GujaratiIME._tuneInputForMobile(el);
+      }, true);
+
+      // Mobile composition preview & commit (Android Gboard / Samsung Keyboard / iOS)
+      document.addEventListener('compositionupdate', (e) => {
+        if (!GujaratiIME.enabled || GujaratiIME._handling) return;
+        const el = e.target;
+        if (GujaratiIME.shouldSkip(el)) return;
+        const raw = String(e.data || '').trim();
+        if (/^[a-zA-Z]+$/.test(raw)) {
+          const gu = GujaratiIME.transliterateWord(raw);
+          if (gu && gu !== raw) GujaratiIME.showChip(raw, gu, true);
+        }
+      }, true);
+
+      document.addEventListener('compositionend', (e) => {
+        if (!GujaratiIME.enabled || GujaratiIME._handling) return;
+        const el = e.target;
+        if (GujaratiIME.shouldSkip(el)) return;
+        setTimeout(() => {
+          if (!GujaratiIME.enabled || GujaratiIME._handling) return;
+          GujaratiIME.convertAtCaret(el, 0);
+        }, 0);
+      }, true);
+
+      // PRIMARY: capture-phase input listener (never duplicates keys, runs before search re-render!)
+      document.addEventListener('input', (e) => GujaratiIME.handleInput(e), true);
+      // SECONDARY: Ctrl+G toggle, smooth Backspace inside active word, undo after word, Enter/Tab finalize
       document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'g') {
           e.preventDefault();
@@ -13399,26 +13629,53 @@
         const el = e.target;
         if (GujaratiIME.shouldSkip(el)) return;
 
-        // Backspace right after auto-conversion restores original English word
-        if (e.key === 'Backspace' && GujaratiIME._last && GujaratiIME._last.el === el) {
-          const last = GujaratiIME._last;
-          const pos = el.selectionStart;
-          const expectedEnd = last.start + last.gu.length + (last.sepLen || 0);
-          if (pos === expectedEnd && el.selectionEnd === pos) {
+        if (e.key === 'Backspace') {
+          if (GujaratiIME._compMatches(el)) {
             e.preventDefault();
-            const sep = el.value.slice(last.start + last.gu.length, expectedEnd);
-            el.setRangeText(last.orig + sep, last.start, expectedEnd, 'end');
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            GujaratiIME._last = null;
-            if (GujaratiIME._chipEl) GujaratiIME._chipEl.classList.remove('show');
+            const c = GujaratiIME._comp;
+            const nextRaw = c.raw.slice(0, -1);
+            GujaratiIME._applyLive(el, c.start, c.gu.length, nextRaw, true, Boolean(nextRaw));
             return;
           }
+          if (GujaratiIME._last) {
+            const last = GujaratiIME._last;
+            const sameEl = (last.el === el) || (last.elId && el.id === last.elId);
+            const pos = el.selectionStart;
+            const expectedEnd = last.start + last.gu.length + (last.sepLen || 0);
+            if (sameEl && pos === expectedEnd && el.selectionEnd === pos && el.value.slice(last.start, last.start + last.gu.length) === last.gu) {
+              e.preventDefault();
+              const sep = el.value.slice(last.start + last.gu.length, expectedEnd);
+              GujaratiIME._handling = true;
+              try {
+                el.setRangeText(last.orig + sep, last.start, expectedEnd, 'end');
+                GujaratiIME._last = null;
+                GujaratiIME._comp = null;
+                if (GujaratiIME._chipEl) GujaratiIME._chipEl.classList.remove('show');
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+              } finally {
+                GujaratiIME._handling = false;
+              }
+              return;
+            }
+          }
           GujaratiIME._last = null;
+          GujaratiIME._comp = null;
+          return;
         }
 
-        if (e.key === ' ' || e.key === 'Enter' || e.key === 'Tab' || e.key === ',' || e.key === '.') {
-          const sepLen = (e.key === ' ' || e.key === ',' || e.key === '.') ? 1 : 0;
-          GujaratiIME.convertAtCaret(el, sepLen);
+        if (e.key === 'Enter' || e.key === 'Tab') {
+          if (GujaratiIME._compMatches(el)) {
+            const c = GujaratiIME._comp;
+            GujaratiIME._last = { el, elId: el.id || '', start: c.start, gu: c.gu, orig: c.raw, sepLen: 0 };
+            GujaratiIME._comp = null;
+          } else {
+            GujaratiIME.convertAtCaret(el, 0);
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End' || e.key === 'Escape') {
+          GujaratiIME._comp = null;
         }
       }, true);
 
@@ -13426,9 +13683,27 @@
         if (!GujaratiIME.enabled) return;
         const el = e.target;
         if (GujaratiIME.shouldSkip(el)) return;
-        // Convert trailing word when leaving field (except search boxes, so typing stays responsive)
+        const c = GujaratiIME._comp;
+        // Preserve active composition across synchronous App.renderView() search-input replacement
+        if (c && c.elId && el.id === c.elId) {
+          const saved = c;
+          setTimeout(() => {
+            const ae = document.activeElement;
+            if (GujaratiIME._comp === saved && !(ae && ae.id === saved.elId)) {
+              GujaratiIME._comp = null;
+            }
+          }, 0);
+          return;
+        }
+        GujaratiIME._comp = null;
         if (el.type === 'search') return;
         GujaratiIME.convertAtCaret(el, 0);
+      }, true);
+
+      document.addEventListener('mousedown', (e) => {
+        if (GujaratiIME._comp && e.target !== GujaratiIME._comp.el) {
+          GujaratiIME._comp = null;
+        }
       }, true);
     }
   };
