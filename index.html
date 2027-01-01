@@ -13430,7 +13430,7 @@
       try {
         el.setRangeText(gu, start, start + orig.length, 'end');
         const endPos = start + gu.length + sep.length;
-        el.setSelectionRange(endPos, endPos);
+        try { el.setSelectionRange(endPos, endPos); } catch (_) {}
         GujaratiIME._last = { el, elId: el.id || '', start, gu, orig, sepLen: sep.length };
         GujaratiIME._comp = null;
         GujaratiIME.showChip(orig, gu, false);
